@@ -1,0 +1,207 @@
+PS D:\react apps\kafpoosh\dotvision> cloudflared tunnel login
+A browser window should have opened at the following URL:
+
+https://dash.cloudflare.com/argotunnel?aud=&callback=https%3A%2F%2Flogin.cloudflareaccess.org%2Fj2xOD3Bd1jRX6ltM3Nhb0K11lM85fYz2t5F2EBeoum4%3D
+
+2026-11-16T16:36:57Z INF Waiting for login...
+2026-11-16T16:37:50Z INF Waiting for login...
+2026-11-16T16:38:03Z INF You have successfully logged in.
+If you wish to copy your credentials to a server, they have been saved to:
+C:\Users\farzad\.cloudflared\cert.pem
+
+Tunnel credentials written to C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json. cloudflared chose this file based on where your origin certificate was found. Keep this file secret. To revoke these credentials, delete the tunnel.
+
+Created tunnel npv-server with id d3bf9f9c-19e1-4985-8261-ab6abff5b446
+PS D:\react apps\kafpoosh\dotvision> $c = Get-ChildItem "$env:USERPROFILE\.cloudflared\*.json" | Select-Object -First 1; @("tunnel: $($c.BaseName)", "credentials-file: $($c.FullName)", "", "ingress:", "  - hostname: dotvisionx.com", "    service: http://127.0.0.1:3000", "  - hostname: www.dotvisionx.com", "    service: http://127.0.0.1:3000", "  - service: http_status:404") | Set-Content "$env:USERPROFILE\.cloudflared\config.yml" -Encoding UTF8; Get-Content "$env:USERPROFILE\.cloudflared\config.yml"
+tunnel: d3bf9f9c-19e1-4985-8261-ab6abff5b446
+credentials-file: C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json
+ingress:
+    service: http://127.0.0.1:3000
+    service: http://127.0.0.1:3000
+  - service: http_status:404
+PS D:\react apps\kafpoosh\dotvision> cloudflared tunnel route dns npv-server dotvisionx.com
+2026-11-16T16:39:39Z INF Added CNAME dotvisionx.com which will route to this tunnel tunnelID=d3bf9f9c-19e1-4985-8261-ab6abff5b446
+PS D:\react apps\kafpoosh\dotvision> cloudflared tunnel route dns npv-server www.dotvisionx.com
+2026-11-16T16:39:57Z INF Added CNAME www.dotvisionx.com which will route to this tunnel tunnelID=d3bf9f9c-19e1-4985-8261-ab6abff5b446
+PS D:\react apps\kafpoosh\dotvision> cloudflared tunnel run npv-server
+2026-11-16T16:40:18Z INF Starting tunnel tunnelID=d3bf9f9c-19e1-4985-8261-ab6abff5b446
+2026-11-16T16:40:18Z INF Version 2026.11.0 (Checksum d5c1d82031da6253dcdcff64c944cd0fe063016edeb2e4fd088075fc9bd52d0a)
+2026-11-16T16:40:18Z INF GOOS: windows, GOVersion: go1.27.4, GoArch: amd64
+2026-11-16T16:40:18Z INF Settings: map[cred-file:C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json credentials-file:C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json]
+2026-11-16T16:40:18Z INF cloudflared will not automatically update on Windows systems.
+2026-11-16T16:40:18Z INF Generated Connector ID: 7384183e-caa7-47a0-be1b-fa7c18df0325
+2026-11-16T16:40:18Z INF Initial protocol quic
+2026-11-16T16:40:18Z INF ICMP proxy will use 192.168.1.109 as source for IPv4
+2026-11-16T16:40:18Z INF ICMP proxy will use fde0:e0fc:ea77:a500:e74c:51a3:d02b:bca1 in zone Wi-Fi as source for IPv6
+2026-11-16T16:40:19Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-11-16T16:40:19Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-11-16T16:40:19Z INF ICMP proxy will use 192.168.1.109 as source for IPv4
+2026-11-16T16:40:19Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:40:19Z INF ICMP proxy will use fde0:e0fc:ea77:a500:e74c:51a3:d02b:bca1 in zone Wi-Fi as source for IPv6
+2026-11-16T16:40:19Z INF Starting metrics server on 127.0.0.1:20241/metrics
+2026-11-16T16:40:24Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:40:24Z INF Retrying connection in up to 2s connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:40:25Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:30Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:30Z INF Retrying connection in up to 4s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:30Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:40:30Z INF |                                      CONNECTIVITY PRE-CHECKS                                       |
+2026-11-16T16:40:30Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:40:30Z INF |  COMPONENT         TARGET                     STATUS  DETAILS                                      |
+2026-11-16T16:40:30Z INF |  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully                    |
+2026-11-16T16:40:30Z INF |  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully                    |
+2026-11-16T16:40:30Z INF |  UDP Connectivity  region1.v2.argotunnel.com  FAIL    QUIC connection failed                       |
+2026-11-16T16:40:30Z INF |  UDP Connectivity  region2.v2.argotunnel.com  FAIL    QUIC connection failed                       |
+2026-11-16T16:40:30Z INF |  TCP Connectivity  region1.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |
+2026-11-16T16:40:30Z INF |  TCP Connectivity  region2.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |
+2026-11-16T16:40:30Z INF |  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable                             |
+2026-11-16T16:40:30Z INF |  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |
+2026-11-16T16:40:30Z INF |  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |
+2026-11-16T16:40:30Z INF |  ERROR: Allow outbound TCP on port 7844.                                                           |
+2026-11-16T16:40:30Z INF |  ERROR: Allow outbound TCP on port 7844.                                                           |
+2026-11-16T16:40:30Z INF |                                                                                                    |
+2026-11-16T16:40:30Z INF |  SUMMARY: Environment has critical failures. cloudflared may not be able to establish a tunnel.    |
+2026-11-16T16:40:30Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:40:30Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=pass target=region1.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=pass target=region2.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="UDP Connectivity" details="QUIC connection failed" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=fail target=region1.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="UDP Connectivity" details="QUIC connection failed" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=fail target=region2.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="TCP Connectivity" details="HTTP/2 connection is blocked or unreachable" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=fail target=region1.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="TCP Connectivity" details="HTTP/2 connection is blocked or unreachable" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=fail target=region2.v2.argotunnel.com
+2026-11-16T16:40:30Z INF precheck component="Cloudflare API" details="API is reachable" run_id=05fad1a4-255e-4d6b-937f-aa7493e10963 status=pass target=api.cloudflare.com:443
+2026-11-16T16:40:30Z INF precheck complete hard_fail=true run_id=05fad1a4-255e-4d6b-937f-aa7493e10963
+2026-11-16T16:40:30Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:40:35Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:40:35Z INF Retrying connection in up to 8s connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:40:35Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:40Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:40Z INF Retrying connection in up to 16s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:40:44Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:40:49Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:40:49Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:40:50Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:40:55Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:40:55Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:41:08Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:41:13Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:41:13Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:41:29Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.233
+2026-11-16T16:41:34Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.200.233
+2026-11-16T16:41:34Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.233
+2026-11-16T16:41:40Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:41:45Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:41:45Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:42:04Z WRN If this log occurs persistently, and cloudflared is unable to connect to Cloudflare Network with `quic` protocol, then most likely your machine/network is getting its egress UDP to port 7844 (or others) blocked or dropped. Make sure to allow egress connectivity as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/ports-and-ips/
+If you are using private routing to this Tunnel, then ICMP, UDP (and Private DNS Resolution) will not work unless your cloudflared can connect with Cloudflare Network with `quic`. connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:42:04Z INF Switching to fallback protocol http2 connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:42:04Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:42:19Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61365->198.41.200.43:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:42:19Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61365->198.41.200.43:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:42:19Z INF Retrying connection in up to 2s connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:42:20Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.23
+2026-11-16T16:42:35Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61370->198.41.200.23:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.23
+2026-11-16T16:42:35Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61370->198.41.200.23:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.23
+2026-11-16T16:42:35Z INF Retrying connection in up to 4s connIndex=0 event=0 ip=198.41.200.23
+2026-11-16T16:42:36Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:42:51Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61382->198.41.192.27:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:42:51Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61382->198.41.192.27:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:42:51Z INF Retrying connection in up to 8s connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:42:58Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:43:13Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61394->198.41.200.53:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:43:13Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61394->198.41.200.53:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:43:13Z INF Retrying connection in up to 16s connIndex=0 event=0 ip=198.41.200.53
+2026-11-16T16:43:29Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.37
+2026-11-16T16:43:44Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61432->198.41.192.37:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.37
+2026-11-16T16:43:44Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61432->198.41.192.37:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.37
+2026-11-16T16:43:44Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.37
+2026-11-16T16:43:49Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:44:04Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61455->198.41.192.47:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:44:04Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61455->198.41.192.47:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:44:04Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:44:32Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:44:47Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61485->198.41.192.57:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:44:47Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61485->198.41.192.57:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:44:47Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.57
+2026-11-16T16:45:08Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:45:24Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61497->198.41.192.47:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:45:24Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61497->198.41.192.47:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:45:24Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:45:45Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.193
+2026-11-16T16:46:00Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61523->198.41.200.193:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.193
+2026-11-16T16:46:00Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61523->198.41.200.193:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.193
+2026-11-16T16:46:00Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.193
+2026-11-16T16:46:12Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:46:28Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61539->198.41.200.13:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:46:28Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61539->198.41.200.13:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:46:28Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:46:38Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:46:53Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61561->198.41.200.43:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:46:53Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61561->198.41.200.43:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:46:53Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.43
+2026-11-16T16:47:01Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:47:16Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61563->198.41.192.27:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:47:16Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61563->198.41.192.27:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:47:16Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.27
+2026-11-16T16:47:42Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:47:57Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61576->198.41.200.13:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:47:57Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61576->198.41.200.13:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:47:57Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.200.13
+2026-11-16T16:48:01Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.107
+2026-11-16T16:48:16Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61597->198.41.192.107:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.107
+2026-11-16T16:48:16Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61597->198.41.192.107:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.107
+2026-11-16T16:48:16Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.107
+2026-11-16T16:48:20Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47=0 event=0 ip=198.41.192.47
+2026-11-16T16:48:36Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61603->198.41.192.47:7844: i/o timeout" connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:48:36Z INF Retrying connection in up to 32s connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:48:59Z INF Initiating graceful shutdown due to signal interrupt ...
+2026-11-16T16:48:59Z INF Tunnel server stopped
+2026-11-16T16:48:59Z INF Metrics server stopped
+PS D:\react apps\kafpoosh\dotvision> cloudflared tunnel --protocol http2 run npv-server
+2026-11-16T16:49:04Z INF Starting tunnel tunnelID=d3bf9f9c-19e1-4985-8261-ab6abff5b446
+2026-11-16T16:49:04Z INF Version 2026.11.0 (Checksum d5c1d82031da6253dcdcff64c944cd0fe063016edeb2e4fd088075fc9bd52d0a)
+2026-11-16T16:49:04Z INF GOOS: windows, GOVersion: go1.27.4, GoArch: amd64
+2026-11-16T16:49:04Z INF Settings: map[cred-file:C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json credentials-file:C:\Users\farzad\.cloudflared\d3bf9f9c-19e1-4985-8261-ab6abff5b446.json p:http2 protocol:http2]
+2026-11-16T16:49:04Z INF cloudflared will not automatically update on Windows systems.
+2026-11-16T16:49:04Z INF Generated Connector ID: 63676413-8f9a-4145-af80-ecbd2b5b3ceb
+2026-11-16T16:49:04Z INF Initial protocol http2
+2026-11-16T16:49:04Z INF ICMP proxy will use 192.168.1.109 as source for IPv4
+2026-11-16T16:49:04Z INF ICMP proxy will use fde0:e0fc:ea77:a500:e74c:51a3:d02b:bca1 in zone Wi-Fi as source for IPv6
+2026-11-16T16:49:05Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-11-16T16:49:05Z INF cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool
+2026-11-16T16:49:05Z INF ICMP proxy will use 192.168.1.109 as source for IPv4
+2026-11-16T16:49:05Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.113
+2026-11-16T16:49:05Z INF ICMP proxy will use fde0:e0fc:ea77:a500:e74c:51a3:d02b:bca1 in zone Wi-Fi as source for IPv6
+2026-11-16T16:49:05Z INF Starting metrics server on 127.0.0.1:20241/metrics
+2026-11-16T16:49:16Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:49:16Z INF |                                      CONNECTIVITY PRE-CHECKS                                       |
+2026-11-16T16:49:16Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:49:16Z INF |  COMPONENT         TARGET                     STATUS  DETAILS                                      |
+2026-11-16T16:49:16Z INF |  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully                    |
+2026-11-16T16:49:16Z INF |  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully                    |
+2026-11-16T16:49:16Z INF |  UDP Connectivity  region1.v2.argotunnel.com  FAIL    QUIC connection failed                       |
+2026-11-16T16:49:16Z INF |  UDP Connectivity  region2.v2.argotunnel.com  FAIL    QUIC connection failed                       |
+2026-11-16T16:49:16Z INF |  TCP Connectivity  region1.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |
+2026-11-16T16:49:16Z INF |  TCP Connectivity  region2.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |
+2026-11-16T16:49:16Z INF |  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable                             |
+2026-11-16T16:49:16Z INF |  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |
+2026-11-16T16:49:16Z INF |  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |
+2026-11-16T16:49:16Z INF |  ERROR: Allow outbound TCP on port 7844.                                                           |
+2026-11-16T16:49:16Z INF |  ERROR: Allow outbound TCP on port 7844.                                                           |
+2026-11-16T16:49:16Z INF |                                                                                                    |
+2026-11-16T16:49:16Z INF |  SUMMARY: Environment has critical failures. cloudflared may not be able to establish a tunnel.    |
+2026-11-16T16:49:16Z INF +----------------------------------------------------------------------------------------------------+
+2026-11-16T16:49:16Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=pass target=region1.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=pass target=region2.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="UDP Connectivity" details="QUIC connection failed" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=fail target=region1.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="UDP Connectivity" details="QUIC connection failed" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=fail target=region2.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="TCP Connectivity" details="HTTP/2 connection is blocked or unreachable" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=fail target=region1.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="TCP Connectivity" details="HTTP/2 connection is blocked or unreachable" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=fail target=region2.v2.argotunnel.com
+2026-11-16T16:49:16Z INF precheck component="Cloudflare API" details="API is reachable" run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c status=pass target=api.cloudflare.com:443
+2026-11-16T16:49:16Z INF precheck complete hard_fail=true run_id=c4578c72-201b-421d-9e8c-e365fc9b8d4c
+2026-11-16T16:49:20Z ERR Unable to establish connection with Cloudflare edge error="TLS handshake with edge error: read tcp 192.168.1.109:61762->198.41.200.113:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.113
+2026-11-16T16:49:20Z ERR Serve tunnel error error="TLS handshake with edge error: read tcp 192.168.1.109:61762->198.41.200.113:7844: i/o timeout" connIndex=0 event=0 ip=198.41.200.113
+2026-11-16T16:49:20Z INF Retrying connection in up to 2s connIndex=0 event=0 ip=198.41.200.113
+2026-11-16T16:49:21Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.192.47
+2026-11-16T16:49:31Z INF Initiating graceful shutdown due to signal interrupt ...
+2026-11-16T16:49:31Z INF Tunnel server stopped
+2026-11-16T16:49:31Z INF Metrics server stopped
