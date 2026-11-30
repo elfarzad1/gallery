@@ -56,10 +56,10 @@ interface RugExpoViewerProps {
 const DEFAULT_EXHIBITIONS: SmartExhibition[] = [
   {
     id: 'expo_golden',
-    nameFa: 'نمایشگاه طلایی',
-    nameEn: 'Golden Expo',
-    descriptionFa: 'نمایشگاه طلایی مجلل با جلوه سه‌بعدی و شبیه‌سازی واقعیت افزوده فرش آریا.',
-    descriptionEn: 'Curated Golden Expo showcasing the exquisite design of the premium rug in high-fidelity 3D and standalone mobile AR.',
+    nameFa: 'نمایشگاه طلایی آثار',
+    nameEn: 'Golden Art Expo',
+    descriptionFa: 'نمایشگاه طلایی با جلوه سه‌بعدی و شبیه‌سازی واقعیت افزوده آثار منتخب گالری.',
+    descriptionEn: 'Curated Golden Art Expo showcasing selected gallery pieces in high-fidelity 3D and standalone mobile AR.',
     coverUrl: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=600&q=80',
     glbUrl: '/AR%20Expo%20Rug.glb',
     usdzUrl: '/AR%20Expo%20Rug.usdz',
@@ -364,35 +364,35 @@ export default function RugExpoViewer({
   };
 
   return (
-    <div dir={isFa ? 'rtl' : 'ltr'} className={`w-full h-[100dvh] flex flex-col ${isLight ? 'bg-[#f7f9f5] text-[#243b30]' : 'bg-[#111c16] text-[#f0f5ef]'} font-sans overflow-hidden relative`}>
+    <div dir={isFa ? 'rtl' : 'ltr'} className={`w-full h-[100dvh] flex flex-col ${isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'} font-sans overflow-hidden relative`}>
       
       {/* 1. HEADER */}
       <header className={`px-3 sm:px-5 py-3 flex flex-wrap gap-2 items-center justify-between border-b shrink-0 z-[50] backdrop-blur-md transition-colors duration-300 ${
-        isLight ? 'border-[#dce7dc] bg-[#f7f9f5]/95 text-[#243b30]' : 'border-white/10 bg-[#111c16]/95 text-white'
+        isLight ? 'border-[#E2DBD0] bg-[#FAF8F4]/95 text-[#1C1B18]' : 'border-[#2E2924] bg-[#181614]/95 text-[#F7F4EE]'
       }`}>
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
             className={`flex min-h-11 items-center gap-1.5 py-1.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer active:scale-95 ${
-              isLight ? 'bg-slate-200/50 hover:bg-slate-200/80 border-slate-300 text-slate-700' : 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-300'
+              isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] border-[#D6CEC1] text-[#1C1B18]' : 'bg-[#2B2623] hover:bg-[#38322E] border-[#38322E] text-[#F7F4EE]'
             }`}
           >
             {isFa ? (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-cyan-500" />
-                <span>بازگشت به منو</span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#9C7A54]" />
+                <span>بازگشت به گالری</span>
               </>
             ) : (
               <>
-                <ChevronLeft className="w-3.5 h-3.5 text-cyan-500" />
+                <ChevronLeft className="w-3.5 h-3.5 text-[#C4A47C]" />
                 <span>Back</span>
               </>
             )}
           </button>
           <div className="flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#75987e]" />
+            <Sparkles className="w-4 h-4 text-[#9C7A54]" />
             <h1 className="text-xs sm:text-sm font-black tracking-tight">
-              {isFa ? 'نمایشگاه فرش' : 'Rug exhibition'}
+              {isFa ? 'نمایشگاه سه‌بعدی آثار' : '3D Art Exhibition'}
             </h1>
           </div>
         </div>
@@ -403,23 +403,23 @@ export default function RugExpoViewer({
             onClick={() => setIsAdminMode(prev => !prev)}
             className={`flex min-h-11 items-center gap-1 px-3 py-1.5 border rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
               isAdminMode 
-                ? 'bg-cyan-500 text-black border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.3)]' 
+                ? 'bg-[#9C7A54] text-white border-[#9C7A54]' 
                 : isLight 
-                  ? 'bg-slate-200/50 hover:bg-slate-200/80 border-slate-300 text-slate-700' 
-                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-300'
+                  ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] border-[#D6CEC1] text-[#1C1B18]' 
+                  : 'bg-[#2B2623] hover:bg-[#38322E] border-[#38322E] text-[#F7F4EE]'
             }`}
           >
             <Settings className="w-3.5 h-3.5" />
-            <span>{isFa ? (isAdminMode ? 'خروج از پنل ادمین' : 'پنل مدیریت ادمین') : (isAdminMode ? 'Exit Admin' : 'Admin Panel')}</span>
+            <span>{isFa ? (isAdminMode ? 'خروج از پنل مدیریت' : 'مدیریت نمایشگاه') : (isAdminMode ? 'Exit Admin' : 'Admin Panel')}</span>
           </button>
 
           <button
             onClick={() => setLanguage(prev => prev === 'fa' ? 'en' : 'fa')}
             className={`flex min-h-11 items-center gap-1.5 px-3 py-1.5 border rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
-              isLight ? 'bg-slate-200/50 hover:bg-slate-200/80 border-slate-300 text-slate-700' : 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-300'
+              isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] border-[#D6CEC1] text-[#1C1B18]' : 'bg-[#2B2623] hover:bg-[#38322E] border-[#38322E] text-[#F7F4EE]'
             }`}
           >
-            <Globe className="w-3 h-3 text-cyan-500" />
+            <Globe className="w-3 h-3 text-[#9C7A54]" />
             <span>{isFa ? 'English' : 'فارسی'}</span>
           </button>
         </div>
@@ -431,23 +431,23 @@ export default function RugExpoViewer({
         {/* LEFT: 3D Previewer / AR Camera Panel */}
         <div className={`w-full h-[52dvh] min-h-[320px] md:h-full md:flex-1 relative overflow-hidden flex flex-col items-center justify-center shrink-0 border-b md:border-b-0 ${
           isFa ? 'md:border-l' : 'md:border-r'
-        } ${isLight ? 'border-[#dce7dc] bg-[#e8efe6]' : 'border-white/10 bg-[#1b3024]'}`}>
+        } ${isLight ? 'border-[#E2DBD0] bg-[#EFEAE0]' : 'border-[#2E2924] bg-[#181614]'}`}>
 
           {/* Iframe Sandbox Helper */}
           {isInIframe && (
-            <div className={`absolute top-16 left-4 right-4 p-3.5 rounded-2xl backdrop-blur-xl text-center z-[60] space-y-2.5 max-w-sm mx-auto shadow-2xl border ${
+            <div className={`absolute top-16 left-4 right-4 p-3.5 rounded-2xl backdrop-blur-xl text-center z-[60] space-y-2.5 max-w-sm mx-auto shadow-xl border ${
               isLight 
-                ? 'bg-amber-50/90 border-amber-300 text-amber-900 shadow-md' 
-                : 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+                ? 'bg-[#FAF1E2]/95 border-[#A66E24]/30 text-[#1C1B18]' 
+                : 'bg-[#221D17]/95 border-[#C4A47C]/30 text-[#EFE5D8]'
             }`}>
               <p className="text-[11px] leading-relaxed font-bold font-sans">
                 {isFa 
-                  ? '⚠️ برای باز شدن دوربین و اجرای واقعیت افزوده روی سطح اتاق، لطفاً برنامه را در مرورگر مستقل گوشی باز کنید.'
-                  : '⚠️ Camera access is sandboxed inside the iframe. Please open this app directly in a mobile web browser.'}
+                  ? 'برای باز شدن دوربین و اجرای واقعیت افزوده روی سطح فضا، لطفاً برنامه را در مرورگر مستقل گوشی باز کنید.'
+                  : 'Camera access is sandboxed inside the iframe. Please open this app directly in a mobile web browser.'}
               </p>
               <button
                 onClick={handleCopyLink}
-                className="w-full py-1.5 px-3 bg-amber-400 hover:bg-amber-500 text-black text-[10px] font-black rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-lg"
+                className="w-full py-1.5 px-3 bg-[#9C7A54] hover:bg-[#7D5F3E] text-white text-[10px] font-black rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>{copied ? (isFa ? 'کپی شد!' : 'Link Copied!') : (isFa ? 'کپی لینک مستقیم برنامه برای موبایل' : 'Copy Direct Mobile Link')}</span>
@@ -470,23 +470,23 @@ export default function RugExpoViewer({
                 autoplay: true,
                 alt: activeExpo.nameEn,
                 loading: 'eager',
-                exposure: '1.35',             // Higher exposure for extreme vibrancy
-                'tone-mapping': 'commerce',   // Commerce tone mapper for non-washed out high-saturation colors
-                'shadow-intensity': '1',      // Ground the model beautifully with contact shadows
-                'environment-image': 'neutral', // Professional neutral studio lighting to keep colors bright & saturated
+                exposure: '1.35',
+                'tone-mapping': 'commerce',
+                'shadow-intensity': '1',
+                'environment-image': 'neutral',
                 style: { width: '100%', height: '100%', outline: 'none' }
               }, (
                 <div className={`absolute top-4 left-4 right-4 border p-3.5 rounded-2xl backdrop-blur-md text-center pointer-events-none space-y-1 ${
-                  isLight ? 'bg-white/80 border-slate-200 shadow-lg' : 'bg-black/60 border-white/10'
+                  isLight ? 'bg-[#FFFFFF]/90 border-[#E2DBD0] shadow-sm text-[#1C1B18]' : 'bg-[#141210]/75 border-[#2E2924] text-[#F7F4EE]'
                 }`}>
                   <h3 className="text-xs font-black flex items-center justify-center gap-1">
-                    <Layout className="w-3.5 h-3.5 text-cyan-500" />
+                    <Layout className="w-3.5 h-3.5 text-[#9C7A54]" />
                     {isFa ? activeExpo.nameFa : activeExpo.nameEn}
                   </h3>
-                  <p className="text-[10px] text-gray-400 font-medium">
+                  <p className={`text-[10px] font-medium ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
                     {isFa 
-                      ? 'مدل انیمیشن‌دار بلندر بارگذاری شده و آماده نمایش سه‌بعدی و AR است.' 
-                      : 'Baked Blender animation loaded and ready for 3D & AR simulation.'}
+                      ? 'مدل سه‌بعدی با جزئیات بافت و نورپردازی نمایشگاهی آماده نمایش در فضا است.' 
+                      : '3D artwork model loaded with museum lighting and ready for AR simulation.'}
                   </p>
                 </div>
               ))}
@@ -494,53 +494,51 @@ export default function RugExpoViewer({
               {/* Device OS Detection Status Overlay */}
               <div className="absolute bottom-3 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 flex flex-col gap-2 pointer-events-none">
                 <div className={`hidden sm:flex p-4 rounded-2xl backdrop-blur-xl border flex-col gap-2.5 ${
-                  isLight ? 'bg-white/90 border-slate-200 shadow-xl' : 'bg-black/80 border-white/10'
+                  isLight ? 'bg-[#FFFFFF]/92 border-[#E2DBD0] shadow-lg text-[#1C1B18]' : 'bg-[#181614]/88 border-[#2E2924] text-[#F7F4EE]'
                 }`}>
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
+                      <Smartphone className="w-3.5 h-3.5 text-[#9C7A54]" />
                       <span className="text-[10px] font-black">
                         {isFa ? 'سیستم عامل شما:' : 'Detected System:'}
                       </span>
                     </div>
-                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
-                      isApple ? 'bg-amber-500/20 text-amber-400' : 'bg-cyan-500/20 text-cyan-400'
-                    }`}>
-                      {isApple ? 'iOS (Apple) 🍏' : 'Android / WebGL 🤖'}
+                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#EFE5D8] text-[#7D5F3E]">
+                      {isApple ? 'iOS (Apple)' : 'Android / WebGL'}
                     </span>
                   </div>
 
                   <div className="text-[11px] leading-relaxed font-bold">
                     {isApple 
                       ? (isFa 
-                        ? 'فرمت رندر واقعیت افزوده: USDZ متحرک اختصاصی اپل (بدون افت فریم)' 
+                        ? 'فرمت رندر واقعیت افزوده: USDZ اختصاصی اپل با نرخ فریم پایدار' 
                         : 'AR Format: Apple-optimized USDZ animated loop (maximum stability)')
                       : (isFa 
-                        ? 'فرمت رندر واقعیت افزوده: GLB انیمیشن‌دار (مخصوص اندروید و وب)' 
+                        ? 'فرمت رندر واقعیت افزوده: GLB تعاملی (مخصوص اندروید و وب)' 
                         : 'AR Format: GLB animated sequence (for Android Scene Viewer)')}
                   </div>
 
-                  <div className="text-[9px] text-gray-400 leading-relaxed font-medium">
+                  <div className={`text-[9px] leading-relaxed font-medium ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
                     {isFa 
-                      ? 'مدل‌ها به صورت فیزیکال، با ابعاد واقعی، جزئیات بافت ابریشمی و انعکاس نور رندر شده‌اند.'
-                      : 'All models are set to real world scales, with fine silk normal textures and custom reflectivity.'}
+                      ? 'آثار در مقیاس واقعی، با جزئیات بافت اصیل و انعکاس نور طبیعی بازآفرینی شده‌اند.'
+                      : 'All artworks are calibrated to real-world scales with authentic texture depth and lighting.'}
                   </div>
                 </div>
 
                 {/* Instant AR Launch Action */}
                 <button
                   onClick={startARSession}
-                  className="min-h-12 w-full py-3 px-4 bg-[#304b3d] hover:bg-[#405f4d] text-white text-sm font-bold rounded-2xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-lg pointer-events-auto"
+                  className="min-h-12 w-full py-3 px-4 bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-sm font-bold rounded-2xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-lg pointer-events-auto"
                 >
-                  <Maximize2 className="w-4 h-4" />
-                  <span>{isFa ? 'مشاهده واقعیت افزوده روی سطح اتاق (AR)' : 'Launch Realtime Floor AR'}</span>
+                  <Maximize2 className="w-4 h-4 text-[#C4A47C]" />
+                  <span>{isFa ? 'مشاهده واقعیت افزوده در فضا (AR)' : 'Launch Realtime Space AR'}</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="text-center p-6 space-y-4 max-w-sm">
-              <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto text-cyan-400">
-                <ImageIcon className="w-8 h-8 animate-pulse" />
+              <div className="w-16 h-16 rounded-full bg-[#EFE5D8] border border-[#9C7A54]/30 flex items-center justify-center mx-auto text-[#9C7A54]">
+                <ImageIcon className="w-8 h-8" />
               </div>
               <h2 className="text-sm font-black">
                 {isFa ? 'نمایشگاهی یافت نشد' : 'No Exhibition Selected'}
@@ -551,7 +549,7 @@ export default function RugExpoViewer({
 
         {/* RIGHT: Exhibition Controller and Catalog / Admin Editor */}
         <div className={`w-full md:w-[420px] shrink-0 md:h-full md:overflow-y-auto flex flex-col p-4 sm:p-6 space-y-6 ${
-          isLight ? 'bg-[#f7f9f5]' : 'bg-[#111c16]'
+          isLight ? 'bg-[#F7F4EE]' : 'bg-[#141210]'
         }`}>
           
           <AnimatePresence mode="wait">
@@ -567,17 +565,17 @@ export default function RugExpoViewer({
               >
                 {/* Header Description */}
                 <div className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[9px] font-black text-cyan-400">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#EFE5D8] border border-[#D6CEC1] text-[9px] font-black text-[#7D5F3E]">
                     <Grid className="w-3 h-3" />
-                    <span>{isFa ? 'کاتالوگ اختصاصی نمایشگاه‌های dotVisionX' : 'dotVisionX OFFICIAL SMART SHOWROOMS'}</span>
+                    <span>{isFa ? 'کاتالوگ نمایشگاه‌های سه‌بعدی گالری dotVisionX' : 'DOTVISIONX 3D GALLERY SHOWROOMS'}</span>
                   </div>
                   <h2 className="text-xl font-black tracking-tight">
-                    {isFa ? 'لیست نمایشگاه‌های هوشمند آماده' : 'Choose pre-designed Smart Showroom'}
+                    {isFa ? 'فهرست نمایشگاه‌های کیوریت‌شده' : 'Curated 3D Exhibitions'}
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-7">
+                  <p className={`text-sm leading-7 ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
                     {isFa 
-                      ? 'نمایشگاه را انتخاب کنید و با لمس تصویر، مدل سه‌بعدی را از زاویه‌های مختلف ببینید.'
-                      : 'Select an exhibition and drag the preview to explore its 3D model.'}
+                      ? 'نمایشگاه مورد نظر را انتخاب کنید و اثر سه‌بعدی را از زوایای مختلف بررسی نمایید.'
+                      : 'Select an exhibition and explore its 3D model from every angle.'}
                   </p>
                 </div>
 
@@ -606,30 +604,30 @@ export default function RugExpoViewer({
                           className={`group relative flex flex-col p-3.5 rounded-2xl border transition-all duration-300 cursor-pointer ${
                             isSelected 
                               ? isLight 
-                                ? 'bg-cyan-50/50 border-cyan-300' 
-                                : 'bg-cyan-950/10 border-cyan-500/50 shadow-[0_0_15px_rgba(34,211,238,0.1)]'
+                                ? 'bg-[#EFE5D8]/70 border-[#9C7A54]' 
+                                : 'bg-[#221D17] border-[#C4A47C]/60'
                               : isLight 
-                                ? 'bg-slate-50 border-slate-200 hover:border-slate-300' 
-                                : 'bg-white/5 border-white/5 hover:border-white/15'
+                                ? 'bg-[#FFFFFF] border-[#E2DBD0] hover:border-[#9C7A54]/50' 
+                                : 'bg-[#181614] border-[#2E2924] hover:border-[#38322E]'
                           }`}
                         >
                           <div className="flex gap-4">
                             {/* Cover image */}
-                            <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/10 relative">
-                              <img src={expo.coverUrl} alt={expo.nameEn} className="w-full h-full object-cover" />
+                            <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#E2DBD0] dark:border-[#2E2924] relative">
+                              <img src={expo.coverUrl} alt={expo.nameEn} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                               
                               {/* Favorite Button */}
                               <button
                                 onClick={(e) => toggleFavorite(expo.id, e)}
-                                className="absolute top-1 left-1 p-1 rounded-full bg-black/55 hover:bg-black/85 transition z-10"
-                                title={isFa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to Favorites'}
+                                className="absolute top-1 left-1 p-1 rounded-full bg-black/55 hover:bg-black/85 transition z-10 cursor-pointer"
+                                title={isFa ? 'افزودن به آثار منتخب' : 'Add to Favorites'}
                               >
-                                <Heart className={`w-2.5 h-2.5 ${favorites.includes(expo.id) ? 'fill-red-500 text-red-500' : 'text-slate-300'}`} />
+                                <Heart className={`w-2.5 h-2.5 ${favorites.includes(expo.id) ? 'fill-[#9E3333] text-[#9E3333]' : 'text-[#F7F4EE]'}`} />
                               </button>
 
                               {isSelected && (
-                                <div className="absolute inset-0 bg-cyan-500/10 flex items-center justify-center">
-                                  <div className="w-5 h-5 rounded-full bg-cyan-500 text-black flex items-center justify-center">
+                                <div className="absolute inset-0 bg-[#9C7A54]/20 flex items-center justify-center">
+                                  <div className="w-5 h-5 rounded-full bg-[#9C7A54] text-white flex items-center justify-center">
                                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                                   </div>
                                 </div>
@@ -640,7 +638,7 @@ export default function RugExpoViewer({
                               <h4 className="text-sm font-black flex items-center justify-between">
                                 <span>{isFa ? expo.nameFa : expo.nameEn}</span>
                               </h4>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 leading-6">
+                              <p className={`text-xs mt-1 line-clamp-2 leading-6 ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
                                 {isFa ? expo.descriptionFa : expo.descriptionEn}
                               </p>
                             </div>
@@ -651,33 +649,33 @@ export default function RugExpoViewer({
                             onClick={(e) => handleExpoAction(expo, e)}
                             className={`mt-2.5 min-h-11 w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#304b3d] hover:bg-[#405f4d] text-white shadow-md'
+                                ? 'bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] shadow-sm'
                                 : isLight
-                                  ? 'bg-slate-200 hover:bg-slate-300 text-slate-800'
-                                  : 'bg-white/10 hover:bg-white/20 text-white'
+                                  ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18]'
+                                  : 'bg-[#2B2623] hover:bg-[#38322E] text-[#F7F4EE]'
                             }`}
                           >
                             {isApple ? (
                               <>
-                                <Smartphone className="w-3.5 h-3.5 text-amber-500" />
+                                <Smartphone className="w-3.5 h-3.5 text-[#C4A47C]" />
                                 <span>{isFa ? 'ورود به واقعیت افزوده (USDZ)' : 'View iOS AR (USDZ)'}</span>
                               </>
                             ) : (
                               <>
-                                <Upload className="w-3.5 h-3.5 rotate-180 text-cyan-400" />
+                                <Upload className="w-3.5 h-3.5 rotate-180 text-[#C4A47C]" />
                                 <span>{isFa ? 'دریافت فایل سه‌بعدی (GLB)' : 'Download GLB Model'}</span>
                               </>
                             )}
                           </button>
 
                           {/* Footer details of cards */}
-                          <div className="mt-3 pt-2.5 border-t border-dashed border-gray-500/10 flex items-center justify-between text-[8px] font-black">
-                            <span className="text-gray-400">
-                              {isFa ? `شامل ${expo.includedRugs.length} فرش نفیس` : `Includes ${expo.includedRugs.length} Premium Rugs`}
+                          <div className="mt-3 pt-2.5 border-t border-dashed border-[#D6CEC1]/40 flex items-center justify-between text-[9px] font-black">
+                            <span className={isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}>
+                              {isFa ? `شامل ${expo.includedRugs.length} اثر نفیس` : `Includes ${expo.includedRugs.length} Curated Works`}
                             </span>
                             <div className="flex gap-2">
-                              <span className="bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded-full">GLB 🤖</span>
-                              <span className="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">USDZ 🍏</span>
+                              <span className="bg-[#EFEAE0] text-[#1C1B18] px-2 py-0.5 rounded-md">GLB</span>
+                              <span className="bg-[#EFE5D8] text-[#7D5F3E] px-2 py-0.5 rounded-md">USDZ</span>
                             </div>
                           </div>
                         </div>
@@ -686,27 +684,25 @@ export default function RugExpoViewer({
                   </div>
                 </div>
 
-
-
                 {/* EXPO FOOTER COMPOSER INFO */}
                 <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  isLight ? 'bg-amber-50/40 border-amber-300/60' : 'bg-amber-950/5 border-amber-500/20'
+                  isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
                 }`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center border border-amber-500/20">
-                      <img src={dotVisionXLogo} alt="dotVisionX Logo" className="w-full h-full object-contain" />
+                    <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center border border-[#E2DBD0]">
+                      <img src={dotVisionXLogo} alt="dotVisionX Logo" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
                     </div>
                     <div className="text-left">
-                      <span className="text-[8px] font-extrabold uppercase tracking-widest text-amber-500">
-                        {isFa ? 'اصالت برند و متریال هوشمند' : 'DOTVISIONX OFFICIAL SIGNATURE'}
+                      <span className="text-[8px] font-extrabold uppercase tracking-widest text-[#9C7A54]">
+                        {isFa ? 'اصالت اثر و شناسنامه دیجیتال' : 'DOTVISIONX OFFICIAL SIGNATURE'}
                       </span>
                       <h4 className="text-xs font-black mt-0.5">
-                        {isFa ? 'لوگو و هویت بصری dotVisionX' : 'dotVisionX Brand Signature'}
+                        {isFa ? 'نشان اصالت گالری dotVisionX' : 'dotVisionX Brand Signature'}
                       </h4>
                     </div>
                   </div>
-                  <div className="text-[9px] font-black text-amber-500 bg-amber-500/15 px-2.5 py-0.5 rounded-full">
-                    {isFa ? '🔒 درج خودکار' : '🔒 Auto-baked'}
+                  <div className="text-[9px] font-black text-[#7D5F3E] bg-[#EFE5D8] px-2.5 py-0.5 rounded-md">
+                    {isFa ? 'ثبت اصالت' : 'Authenticated'}
                   </div>
                 </div>
 
@@ -722,22 +718,22 @@ export default function RugExpoViewer({
                 className="space-y-6"
               >
                 <div className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/25 text-[9px] font-black text-red-400">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#EFE5D8] border border-[#D6CEC1] text-[9px] font-black text-[#7D5F3E]">
                     <Settings className="w-3 h-3" />
-                    <span>{isFa ? 'پنل مدیریت ادمین - آپلود خروجی بلندر' : 'ADMIN CONTROL PANEL & BLENDER EXPORTS'}</span>
+                    <span>{isFa ? 'پنل مدیریت نمایشگاه - فایل‌های سه‌بعدی' : 'CURATOR CONTROL PANEL & 3D EXPORTS'}</span>
                   </div>
                   <h2 className="text-sm font-black tracking-tight">
-                    {isFa ? 'مدیریت فایل‌های سه بعدی سهام نمایشگاه' : 'Configure Custom GLB & USDZ Models'}
+                    {isFa ? 'مدیریت فایل‌های سه‌بعدی نمایشگاه' : 'Configure Custom GLB & USDZ Models'}
                   </h2>
-                  <p className="text-[10px] text-gray-400 leading-relaxed">
+                  <p className={`text-[10px] leading-relaxed ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
                     {isFa 
-                      ? 'مدل‌های طراحی شده در بلندر (با انیمیشن‌های بیک شده نرم) را خروجی گرفته و آدرس آنها را وارد کنید تا مستقیماً روی دیوایس هر کاربر لود شود.' 
-                      : 'Output customized 3D animated showroom files from Blender, upload them to your host, and paste their URLs below for direct, native routing.'}
+                      ? 'مدل‌های سه‌بعدی نمایشگاهی را آماده کرده و نشانی فایل‌های GLB و USDZ را وارد کنید تا مستقیماً روی دستگاه مخاطب اجرا شود.' 
+                      : 'Upload customized 3D exhibition files and paste their URLs below for direct, native viewing.'}
                   </p>
                 </div>
 
                 {/* FORM */}
-                <form onSubmit={handleSaveExhibition} className="space-y-4 p-4 rounded-2xl border border-gray-500/10 bg-gray-500/5">
+                <form onSubmit={handleSaveExhibition} className={`space-y-4 p-4 rounded-2xl border ${isLight ? 'border-[#E2DBD0] bg-[#FAF8F4]' : 'border-[#2E2924] bg-[#181614]'}`}>
                   <h3 className="text-xs font-black flex items-center justify-between">
                     <span>{formId ? (isFa ? 'ویرایش نمایشگاه' : 'Edit Showroom') : (isFa ? 'ایجاد نمایشگاه هوشمند جدید' : 'Create New Showroom')}</span>
                     {formId && (
@@ -851,9 +847,9 @@ export default function RugExpoViewer({
                     </div>
                   </div>
 
-                  {/* Which Rugs to Select */}
+                  {/* Which Artworks to Select */}
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-bold text-gray-400">{isFa ? 'انتخاب فرش‌های موجود در این پکیج:' : 'Select Included Rugs in this Package:'}</label>
+                    <label className="text-[9px] font-bold text-[#6E675F]">{isFa ? 'انتخاب آثار موجود در این مجموعه:' : 'Select Included Artworks in this Collection:'}</label>
                     <div className="grid grid-cols-1 gap-1.5 max-h-[120px] overflow-y-auto pr-1">
                       {RUG_MATERIALS.map(rug => {
                         const isChecked = formIncludedRugs.includes(rug.id);
@@ -861,16 +857,16 @@ export default function RugExpoViewer({
                           <div 
                             key={rug.id}
                             onClick={() => handleToggleRugSelection(rug.id)}
-                            className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 cursor-pointer text-[10px] font-bold"
+                            className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#9C7A54]/40 cursor-pointer text-[10px] font-bold"
                           >
                             <div className="flex items-center gap-2">
                               <div className="w-6 h-6 rounded overflow-hidden">
-                                <img src={rug.imageUrl} alt={rug.nameEn} className="w-full h-full object-cover" />
+                                <img src={rug.imageUrl} alt={rug.nameEn} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                               </div>
                               <span>{isFa ? rug.nameFa : rug.nameEn}</span>
                             </div>
                             <div className={`w-4 h-4 rounded border flex items-center justify-center ${
-                              isChecked ? 'bg-cyan-500 border-cyan-500 text-black' : 'border-gray-500/45'
+                              isChecked ? 'bg-[#9C7A54] border-[#9C7A54] text-white' : 'border-[#8A8177]/45'
                             }`}>
                               {isChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                             </div>
@@ -883,7 +879,7 @@ export default function RugExpoViewer({
                   {/* Save Action */}
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                    className="w-full py-2.5 bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                   >
                     <Save className="w-4 h-4" />
                     <span>{formId ? (isFa ? 'بروزرسانی نمایشگاه' : 'Update Showroom') : (isFa ? 'ذخیره و ثبت نمایشگاه' : 'Save Exhibition')}</span>
@@ -894,12 +890,12 @@ export default function RugExpoViewer({
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <h3 className="text-xs font-black">
-                      {isFa ? 'نمایشگاه‌های تعریف شده' : 'Defined Showrooms'}
+                      {isFa ? 'نمایشگاه‌های تعریف‌شده' : 'Defined Showrooms'}
                     </h3>
                     <button
                       type="button"
                       onClick={resetToDefaultExhibitions}
-                      className="text-[9px] font-black text-amber-500 hover:underline cursor-pointer"
+                      className="text-[9px] font-black text-[#9C7A54] hover:underline cursor-pointer"
                     >
                       {isFa ? 'بازنشانی پیش‌فرض‌ها' : 'Reset to Defaults'}
                     </button>
@@ -909,15 +905,15 @@ export default function RugExpoViewer({
                     {exhibitions.map((expo) => (
                       <div 
                         key={expo.id}
-                        className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-4"
+                        className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-4"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/10">
-                            <img src={expo.coverUrl} alt={expo.nameEn} className="w-full h-full object-cover" />
+                            <img src={expo.coverUrl} alt={expo.nameEn} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                           </div>
                           <div className="text-left">
                             <h4 className="text-[11px] font-black">{isFa ? expo.nameFa : expo.nameEn}</h4>
-                            <p className="text-[9px] text-gray-400 truncate max-w-[180px]">GLB: {expo.glbUrl}</p>
+                            <p className="text-[9px] text-[#8A8177] truncate max-w-[180px]">GLB: {expo.glbUrl}</p>
                           </div>
                         </div>
 
@@ -925,7 +921,7 @@ export default function RugExpoViewer({
                           <button
                             type="button"
                             onClick={() => handleEditExhibition(expo)}
-                            className="p-1.5 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition cursor-pointer"
+                            className="p-1.5 rounded-full hover:bg-[#9C7A54]/20 text-[#C4A47C] transition cursor-pointer"
                             title={isFa ? 'ویرایش' : 'Edit'}
                           >
                             <Edit className="w-3.5 h-3.5" />
@@ -933,7 +929,7 @@ export default function RugExpoViewer({
                           <button
                             type="button"
                             onClick={(e) => handleDeleteExhibition(expo.id, e)}
-                            className="p-1.5 rounded-full hover:bg-red-500/20 text-red-400 transition cursor-pointer"
+                            className="p-1.5 rounded-full hover:bg-[#9E3333]/20 text-[#E6A3A3] transition cursor-pointer"
                             title={isFa ? 'حذف' : 'Delete'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />

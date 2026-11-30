@@ -37,6 +37,8 @@ import { localReviewsRouter } from "./backend/localReviews";
 import { localAddressesRouter } from "./backend/localAddresses";
 import { localCouponsRouter } from "./backend/localCoupons";
 import { localQuestionsRouter } from "./backend/localQuestions";
+import { storePath, productPath } from "./src/utils/productPath";
+import type { ProductItem, UserProfile } from "./src/types/database";
 
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
   dotenv.config({ path: path.join(process.cwd(), ".env.local") });
@@ -155,53 +157,53 @@ const ARTICLES_FILE = path.join(DATA_DIR, "articles-db.json");
 const INITIAL_SERVER_ARTICLES = [
   {
     id: 'art-1',
-    titleFa: 'راهنمای کامل انتخاب کاغذدیواری و پارکت با واقعیت افزوده (AR)',
-    titleEn: 'Complete Guide to Wallpapers & Parquet with AR',
-    slug: 'guide-wallpaper-parquet-ar',
-    categoryFa: 'راهنمای چیدمان',
+    titleFa: 'راهنمای کامل پیش‌نمایش آثار هنری روی دیوار و کف با واقعیت افزوده (AR)',
+    titleEn: 'Complete Guide to Artworks & Wall Pieces in AR',
+    slug: 'guide-artwork-spatial-ar',
+    categoryFa: 'کیوریشن و چیدمان هنر',
     readTimeFa: '۵ دقیقه مطالعه',
-    targetKeywords: ['واقعیت افزوده دکوراسیون', 'تست آنلاین کاغذ دیواری', 'خط‌کش هوشمند AR', 'خرید پارکت پذیرایی'],
+    targetKeywords: ['واقعیت افزوده هنر', 'پیش‌نمایش تابلو روی دیوار', 'مقیاس واقعی اثر هنری', 'گالری آنلاین dotVisionX'],
     seoScore: 99,
     estimatedMonthlyTraffic: 4200,
-    summaryFa: 'چگونه قبل از خرید کاغذدیواری و پارکت، با دوربین گوشی طرح و بافت دقیق آن را روی دیوار و کف خانه شبیه‌سازی کنیم؟',
-    contentFa: `انتخاب پوشش مناسب برای دیوار و کف یکی از حساس‌ترین مراحل دکوراسیون داخلی است. با توسعه فناوری واقعیت افزوده (AR) و شبیه‌ساز سه‌بعدی dotVisionX، دیگر نیازی به حدس زدن نتیجه یا نگرانی از عدم هماهنگی رنگ‌ها نیست.\n\n### ۱. اندازه‌گیری دقیق ابعاد با خط‌کش هوشمند AR\nشبیه‌ساز dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر محصول را به سانتی‌متر تنظیم کنید و بافت کاغذدیواری یا کاشی را با بندکشی دقیق مشاهده نمایید.\n\n### ۲. تست نورپردازی روز، غروب و شب\nیکی از برتری‌های پلتفرم dotVisionX، امکان تغییر نورپردازی محیط از روز به غروب و شب است تا تاثیر نور محیط روی جلوه بافت مشخص شود.\n\n### ۳. پرو آنلاین با دوربین موبایل\nبا کلیک روی گزینه AR، می‌توانید طرح مورد نظر را مستقیماً روی دیوار واقعی منزل خود قرار داده و تصویر آن را با دوستان و طراح دکوراسیون به اشتراک بگذارید.`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'چگونه پیش از انتخاب اثر هنری یا دیوارکوب، ابعاد دقیق، نورپردازی و بافت آن را با دوربین موبایل در فضای خودتان ببینید؟',
+    contentFa: `انتخاب یک اثر هنری برای فضای زندگی یا کار نیازمند دیدن تناسب ابعاد، رنگ و نور در محیط واقعی است. با فناوری واقعیت افزوده (AR) و استودیوی سه‌بعدی dotVisionX، بدون حدس زدن نتیجه می‌توانید اثر را در فضای خود تجربه کنید.\n\n### ۱. سنجش دقیق ابعاد با مقیاس سانتی‌متری\nاستودیوی نمایش dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر تابلو یا اثر بافت‌دار را با دقت میلی‌متری در فضا بسنجید.\n\n### ۲. آزمایش نور گالری در روز، غروب و شب\nیکی از قابلیت‌های منحصربه‌فرد dotVisionX، تغییر نورپردازی نمایشگاهی از روشنایی روز به غروب و شب است تا بازتاب رنگ‌دانه‌ها و بافت اثر به‌درستی دیده شود.\n\n### ۳. پیش‌نمایش زنده با دوربین موبایل\nبا انتخاب گزینه نمایش در فضا (AR)، می‌توانید اثر مورد نظر را مستقیماً روی دیوار یا کف محیط خود قرار داده و تصویر نهایی را با دوستان یا معماران به اشتراک بگذارید.`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۱۵',
-    coverImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1577720643272-265f09367456?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   },
   {
     id: 'art-2',
-    titleFa: 'چگونه فرش مناسب دکوراسیون پذیرایی را آنلاین پرو کنیم؟',
-    titleEn: 'How to Online Try-On the Perfect Rug for Living Room',
-    slug: 'try-on-rug-living-room',
-    categoryFa: 'خرید هوشمند فرش',
+    titleFa: 'چگونه آثار هنر کف و تابلوهای دست‌بافت را برای فضای معاصر انتخاب کنیم؟',
+    titleEn: 'Curating Contemporary Floor Art and Handwoven Tapestries',
+    slug: 'curating-floor-art-contemporary-space',
+    categoryFa: 'مجموعه‌داری و هنر',
     readTimeFa: '۴ دقیقه مطالعه',
-    targetKeywords: ['شبیه‌ساز آنلاین فرش', 'پرو فرش دستباف', 'چیدمان پذیرایی', 'تست زیر پایه مبلمان'],
+    targetKeywords: ['هنر کف معاصر', 'تابلو هنری دست‌بافت', 'چیدمان گالری در خانه', 'انتخاب اثر کلکسیونی'],
     seoScore: 97,
     estimatedMonthlyTraffic: 3800,
-    summaryFa: 'تکنیک‌های سنجش ابعاد و رنگ فرش دستباف و ماشینی در سالن پذیرایی با شبیه‌ساز سه‌بعدی.',
-    contentFa: `فرش به عنوان نقطه عطف دکوراسیون خانه‌های ایرانی محسوب می‌شود. تناسب ابعاد فرش با مبلمان و رنگ کف‌پوش اهمیت فوق‌العاده‌ای دارد.\n\n### تکنیک‌های کلیدی:\n• رعایت فاصله حداقل ۳۰ سانتی‌متری فرش از پایه‌های مبل جهت ایجاد تعادل بصری.\n• تست طرح‌های افشان و ترنج‌دار: فرش‌های ترنج‌دار مرکزیت بصری ایجاد می‌کنند و فرش‌های افشان محیط را بزرگتر نشان می‌دهند.\n• استفاده از پرو هوشمند dotVisionX: بدون جابجا کردن وسایل، فرش مورد نظر را زیر پایه مبلمان شبیه‌سازی کنید.`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'اصول کیوریشن، تناسب رنگ و انتخاب ابعاد آثار هنری کف و دیواری در فضاهای مینیمال و مدرن.',
+    contentFa: `آثار هنر کف و بافت‌های دست‌ساز نقطه کانونی هر معماری معاصر هستند. هماهنگی پالت رنگی اثر با مبلمان و نور محیط، جان تازه‌ای به فضا می‌بخشد.\n\n### نکات کیوریتورهای گالری:\n• ایجاد حاشیه تنفس بصری در پیرامون اثر برای دیده‌شدن قاب و نقوش مرکزی.\n• انتخاب میان آثار ترنج‌محور برای تمرکز فضا یا آثار انتزاعی و افشان برای وسعت‌بخشی بصری.\n• استفاده از مقایسه آتلیه‌ای dotVisionX برای سنجش هم‌زمان چند اثر از هنرمندان مختلف پیش از تصمیم نهایی.`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۱۸',
-    coverImage: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   },
   {
     id: 'art-3',
-    titleFa: 'مزایای دیوارپوش بتن اکسپوز و سنگ اسلب در دکوراسیون مدرن',
-    titleEn: 'Exposed Concrete & Slab Stone Wall Panels Benefits',
-    slug: 'exposed-concrete-stone-slabs',
-    categoryFa: 'معماری مدرن',
+    titleFa: 'نقش دیوارنگاره‌ها و آثار میکس‌مدیا در هویت‌بخشی به معماری داخلی',
+    titleEn: 'Murals & Mixed-Media Artworks in Modern Architecture',
+    slug: 'murals-mixed-media-architecture',
+    categoryFa: 'هنر و معماری',
     readTimeFa: '۶ دقیقه مطالعه',
-    targetKeywords: ['دیوارپوش بتن اکسپوز', 'سنگ اسلب مرمر', 'دکوراسیون لوکس مدرن', 'شبیه‌ساز آتلیه dotVisionX'],
+    targetKeywords: ['دیوارنگاره هنری', 'تابلو میکس مدیا', 'گالری هنر مدرن', 'استودیو سه بعدی dotVisionX'],
     seoScore: 96,
     estimatedMonthlyTraffic: 2900,
-    summaryFa: 'بررسی مقاومت، انعکاس نور و نحوه اجرای دیوارپوش‌های سنگی و بتنی با شبیه‌ساز سه بعدی.',
-    contentFa: `دیوارپوش‌های بتن اکسپوز و اسلب‌های مرمر بزرگ، حس لوکس و مدرن به فضاهای اداری و مسکونی می‌بخشند.\n\n### ویژگی‌های برجسته:\n• طول عمر بالا و نگهداری آسان\n• قابلیت شبیه‌سازی رگه‌های سنگ و جلاپذیری صیقلی در آتلیه dotVisionX\n• قابلیت بندکشی اختصاصی و چیدمان پترن‌های متنوع`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'بررسی تاثیر بافت‌های برجسته، سنگ‌نگاره و آثار دیواری معاصر در فضاهای گالری و مسکونی.',
+    contentFa: `دیوارنگاره‌ها و آثار میکس‌مدیا با ترکیب بافت، عمق و نور، دیوارهای ساده را به روایت‌های زنده هنری تبدیل می‌کنند.\n\n### ویژگی‌های کلیدی:\n• اصالت بافت و جزئیات لمس‌پذیر در مقیاس بزرگ\n• شبیه‌سازی بازتاب نور روی سطوح مات و برنز در استودیوی dotVisionX\n• قابلیت مشاهده ابعاد واقعی و هماهنگی با سایر آثار کلکسیون`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۲۰',
-    coverImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   }
 ];
@@ -1064,9 +1066,76 @@ function appendServerLog(
       express.static(path.join(localData, 'uploads'), {
         dotfiles: 'deny',
         index: false,
-        setHeaders: (res) => {
+        setHeaders: (res, filePath) => {
           res.setHeader('X-Content-Type-Options', 'nosniff');
-          res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+          if (filePath.toLowerCase().endsWith('.glb')) {
+            res.setHeader('Content-Type', 'model/gltf-binary');
+          } else {
+            res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+          }
+        },
+      }),
+      (_req, res) => res.sendStatus(404)
+    );
+  } else {
+    app.post(
+      '/api/preview-media/glb',
+      express.raw({ type: 'application/octet-stream', limit: '50mb' }),
+      async (req, res) => {
+        if (req.get('x-requested-with') !== 'XMLHttpRequest') {
+          return res.status(403).json({ error: 'Invalid upload request header.' });
+        }
+        if (!Buffer.isBuffer(req.body) || req.body.length < 20 || req.body.length > 50 * 1024 * 1024) {
+          return res.status(400).json({ error: 'حجم یا ساختار فایل GLB نامعتبر است (حداکثر ۵۰ مگابایت).' });
+        }
+        if (req.body.readUInt32LE(0) !== 0x46546c67 || req.body.readUInt32LE(4) !== 2) {
+          return res.status(400).json({ error: 'فایل انتخابی استاندارد glTF 2.0 (GLB) نیست.' });
+        }
+        const declaredLen = req.body.readUInt32LE(8);
+        if (declaredLen < 20 || declaredLen > req.body.length) {
+          return res.status(400).json({ error: 'ساختار باینری فایل GLB ناقص است.' });
+        }
+        try {
+          const previewDir = path.resolve(DATA_DIR, 'uploads', 'preview');
+          await fs.promises.mkdir(previewDir, { recursive: true });
+          const fileName = `${crypto.randomUUID()}.glb`;
+          const targetPath = path.resolve(previewDir, fileName);
+          if (!targetPath.startsWith(previewDir + path.sep)) {
+            return res.status(400).json({ error: 'Invalid target path.' });
+          }
+          await fs.promises.writeFile(targetPath, req.body, { flag: 'wx', mode: 0o600 });
+          return res.status(201).json({ url: `/media/preview/${fileName}`, sizeBytes: req.body.length });
+        } catch {
+          return res.status(503).json({ error: 'ذخیره فایل GLB با خطا مواجه شد.' });
+        }
+      }
+    );
+    app.delete('/api/preview-media/glb/:file', async (req, res) => {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.glb$/i.test(req.params.file || '')) {
+        return res.sendStatus(400);
+      }
+      try {
+        const previewDir = path.resolve(DATA_DIR, 'uploads', 'preview');
+        const targetPath = path.resolve(previewDir, req.params.file);
+        if (!targetPath.startsWith(previewDir + path.sep)) return res.sendStatus(400);
+        await fs.promises.unlink(targetPath);
+        return res.json({ ok: true });
+      } catch (err: any) {
+        return res.status(err?.code === 'ENOENT' ? 404 : 503).json({ ok: false });
+      }
+    });
+    app.use(
+      '/media',
+      express.static(path.join(DATA_DIR, 'uploads'), {
+        dotfiles: 'deny',
+        index: false,
+        setHeaders: (res, filePath) => {
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          if (filePath.toLowerCase().endsWith('.glb')) {
+            res.setHeader('Content-Type', 'model/gltf-binary');
+          } else {
+            res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+          }
         },
       }),
       (_req, res) => res.sendStatus(404)
@@ -1272,7 +1341,7 @@ function appendServerLog(
       status: "ok",
       mode: localAuthEnabled ? "postgres" : "preview",
       nodeEnv: process.env.NODE_ENV,
-      vercel: !!process.env.VERCEL,
+      runtime: "docker-node",
     });
   });
 
@@ -3171,11 +3240,11 @@ Sitemap: ${baseUrl}/sitemap.xml
     const baseUrl = resolvePublicBaseUrl(req);
     const now = new Date().toISOString();
 
-    let categorySlugs = ['wall-covering', 'floor-covering', 'rug', 'table-rug'];
+    let categorySlugs = ['rug', 'table-rug', 'sculpture'];
     const studioSlugs = ['rug-expo', 'final-selection-test'];
     let sitemapArticles = magazineArticlesDb;
-    let storeIds: string[] = [];
-    let productIds: string[] = [];
+    let storeUrls: string[] = [];
+    let productUrls: string[] = [];
 
     if (localAuthEnabled) {
       try {
@@ -3183,26 +3252,55 @@ Sitemap: ${baseUrl}/sitemap.xml
         const [artRes, catRes, storeRes, prodRes] = await Promise.all([
           localPool.query('SELECT id, slug FROM public.magazine_articles'),
           localPool.query('SELECT slug FROM public.categories WHERE is_active = true ORDER BY sort_order, id'),
-          localPool.query("SELECT uid FROM public.users WHERE role = 'seller' AND NOT is_suspended ORDER BY COALESCE(store_sort_order, 1000) ASC, created_at DESC LIMIT 300"),
-          localPool.query("SELECT id FROM public.products WHERE approved = true AND stock_status = 'in_stock' ORDER BY created_at DESC LIMIT 500"),
+          localPool.query("SELECT uid, display_name, display_name_en FROM public.users WHERE role = 'seller' AND NOT is_suspended ORDER BY COALESCE(store_sort_order, 1000) ASC, created_at DESC LIMIT 300"),
+          localPool.query("SELECT id, title_fa, title_en, category, category_slug, seller_id, seller_name, seller_name_en FROM public.products WHERE approved = true AND stock_status = 'in_stock' ORDER BY created_at DESC LIMIT 500"),
         ]);
         sitemapArticles = artRes.rows;
         if (catRes.rows.length > 0) {
           categorySlugs = Array.from(new Set(catRes.rows.map((r: any) => String(r.slug || '').trim()).filter(Boolean)));
         }
-        storeIds = storeRes.rows.map((r: any) => String(r.uid || '').trim()).filter(Boolean);
-        productIds = prodRes.rows.map((r: any) => String(r.id || '').trim()).filter(Boolean);
+        const sellerProfiles: UserProfile[] = storeRes.rows
+          .filter((r: any) => String(r.uid || '').trim())
+          .map((r: any) => ({
+            uid: String(r.uid || '').trim(),
+            email: '',
+            displayName: String(r.display_name || ''),
+            displayNameEn: r.display_name_en ? String(r.display_name_en) : undefined,
+            role: 'seller',
+            favorites: [],
+            createdAt: 0,
+          }));
+        const sitemapProducts: ProductItem[] = prodRes.rows
+          .filter((r: any) => String(r.id || '').trim())
+          .map((r: any) => ({
+            id: String(r.id || '').trim(),
+            titleFa: String(r.title_fa || ''),
+            titleEn: String(r.title_en || ''),
+            category: String(r.category || 'rug'),
+            categorySlug: r.category_slug ? String(r.category_slug) : undefined,
+            sellerId: r.seller_id ? String(r.seller_id) : undefined,
+            sellerName: r.seller_name ? String(r.seller_name) : undefined,
+            sellerNameEn: r.seller_name_en ? String(r.seller_name_en) : undefined,
+            descriptionFa: '',
+            descriptionEn: '',
+            imageUrl: '',
+            tags: [],
+            color: '',
+            material: '',
+            createdAt: 0,
+          }));
+
+        storeUrls = sellerProfiles.map((seller) =>
+          `<url><loc>${escapeXml(baseUrl)}${escapeXml(storePath(seller, sellerProfiles))}</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>`
+        );
+        productUrls = sitemapProducts.map((prod) =>
+          `<url><loc>${escapeXml(baseUrl)}${escapeXml(productPath(prod, sellerProfiles, sitemapProducts))}</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`
+        );
       } catch { return res.status(503).send('Sitemap unavailable.'); }
     }
 
     const articleUrls = sitemapArticles.map(art =>
       `<url><loc>${escapeXml(baseUrl)}/blog/${encodeURIComponent(art.slug || art.id)}</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`
-    );
-    const storeUrls = storeIds.map(uid =>
-      `<url><loc>${escapeXml(baseUrl)}/store/${encodeURIComponent(uid)}</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>`
-    );
-    const productUrls = productIds.map(pid =>
-      `<url><loc>${escapeXml(baseUrl)}/product/${encodeURIComponent(pid)}</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`
     );
 
     const urls = [
@@ -3257,15 +3355,15 @@ Sitemap: ${baseUrl}/sitemap.xml
     const xml = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
 <channel>
- <title>${escapeXml(`دیوار پوش و کف پوش ${SEO_SITE_NAME_FA} | شبیه‌ساز سه‌بعدی`)}</title>
- <description>جدیدترین محصولات و شبیه‌سازی‌های ۳ بعدی و واقعیت افزوده فرش، دیوارپوش و کفپوش</description>
+ <title>${escapeXml(`گالری هنر ${SEO_SITE_NAME_FA} | نمایش سه‌بعدی و واقعیت افزوده آثار هنری`)}</title>
+ <description>جدیدترین آثار هنری، کالکشن‌های هنرمندان و پیش‌نمایش سه‌بعدی و واقعیت افزوده در گالری هنر dotVisionX</description>
  <link>${escapeXml(baseUrl)}</link>
  <lastBuildDate>${now}</lastBuildDate>
  <pubDate>${now}</pubDate>
  <ttl>1800</ttl>
  <item>
-  <title>${escapeXml(`شبیه‌ساز واقعیت افزوده فرش و دیوارپوش ${SEO_SITE_NAME_FA}`)}</title>
-  <description>مشاهده آنلاین و سه‌بعدی محصولات دکوراسیون در منزل شما قبل از خرید</description>
+  <title>${escapeXml(`استودیو نمایش سه‌بعدی و واقعیت افزوده آثار هنری ${SEO_SITE_NAME_FA}`)}</title>
+  <description>پیش‌نمایش آنلاین و سه‌بعدی آثار هنری و دیوارکوب‌ها در فضای واقعی شما</description>
   <link>${escapeXml(baseUrl)}</link>
   <pubDate>${now}</pubDate>
  </item>
@@ -3402,13 +3500,13 @@ ${articleItems.join("\n")}
         id: String(a.id || ""),
         title: String(a.titleFa || a.title_fa || ""),
         slug: String(a.slug || a.id || ""),
-        category: String(a.categoryFa || a.category_fa || "دکوراسیون داخلی"),
+        category: String(a.categoryFa || a.category_fa || "هنر و کیوریشن"),
         excerpt: String(a.summaryFa || a.summary_fa || ""),
         publishedAt: String(a.publishedAt || a.published_at || ""),
         seoScore: Number(a.seoScore || a.seo_score || 0),
       }));
 
-      let sitemapCategorySlugs = ["wall-covering", "floor-covering", "rug", "table-rug"];
+      let sitemapCategorySlugs = ["rug", "table-rug", "sculpture"];
       let sitemapStoreIds: string[] = [];
       let sitemapProductIds: string[] = [];
       let sitemapArticleSlugs: string[] = sampleArticles.map((a) => a.slug || a.id).filter(Boolean);
@@ -3458,7 +3556,7 @@ ${articleItems.join("\n")}
             LIMIT 300
           `),
           localPool.query(`
-            SELECT id, title_fa, title_en, COALESCE(category_slug, category) AS effective_cat, seller_name, description_fa, price, stock_status, width, height, tags
+            SELECT id, title_fa, title_en, category, category_slug, COALESCE(category_slug, category) AS effective_cat, seller_id, seller_name, seller_name_en, description_fa, price, stock_status, width, height, tags
             FROM public.products
             WHERE approved = true AND stock_status = 'in_stock'
             ORDER BY created_at DESC
@@ -3499,26 +3597,57 @@ ${articleItems.join("\n")}
           descriptionEn: r.description_en ? String(r.description_en) : null,
           productCount: Number(r.product_count || 0),
           priceInquiryOnly: Boolean(r.price_inquiry_only),
-          unitLabelFa: String(r.unit_label_fa || "متر مربع"),
+          unitLabelFa: String(r.unit_label_fa || "اثر"),
         }));
 
-        sitemapStoreIds = storeRowsRes.rows.map((r: any) => String(r.uid || "").trim()).filter(Boolean);
-        storeEntries = storeRowsRes.rows.slice(0, 25).map((r: any) => ({
+        const summarySellerProfiles: UserProfile[] = storeRowsRes.rows
+          .filter((r: any) => String(r.uid || "").trim())
+          .map((r: any) => ({
+            uid: String(r.uid || "").trim(),
+            email: "",
+            displayName: String(r.display_name || ""),
+            displayNameEn: r.display_name_en ? String(r.display_name_en) : undefined,
+            role: "seller",
+            favorites: [],
+            createdAt: 0,
+          }));
+        const summaryProductsList: ProductItem[] = sampleProdRes.rows
+          .filter((r: any) => String(r.id || "").trim())
+          .map((r: any) => ({
+            id: String(r.id || "").trim(),
+            titleFa: String(r.title_fa || ""),
+            titleEn: String(r.title_en || ""),
+            category: String(r.category || "rug"),
+            categorySlug: r.category_slug ? String(r.category_slug) : undefined,
+            sellerId: r.seller_id ? String(r.seller_id) : undefined,
+            sellerName: r.seller_name ? String(r.seller_name) : undefined,
+            sellerNameEn: r.seller_name_en ? String(r.seller_name_en) : undefined,
+            descriptionFa: "",
+            descriptionEn: "",
+            imageUrl: "",
+            tags: [],
+            color: "",
+            material: "",
+            createdAt: 0,
+          }));
+
+        sitemapStoreIds = summarySellerProfiles.map((seller) => storePath(seller, summarySellerProfiles));
+        storeEntries = storeRowsRes.rows.slice(0, 25).map((r: any, idx: number) => ({
           uid: String(r.uid || ""),
           displayName: String(r.display_name || ""),
           displayNameEn: String(r.display_name_en || ""),
-          slug: String(r.uid || ""),
+          slug: sitemapStoreIds[idx] || String(r.uid || ""),
           hasLogo: Boolean(String(r.company_logo || "").trim()),
           productCount: Number(r.product_count || 0),
           allowDirectChat: Boolean(r.allow_direct_chat),
         }));
 
-        sitemapProductIds = sampleProdRes.rows.map((r: any) => String(r.id || "").trim()).filter(Boolean);
-        sampleProducts = sampleProdRes.rows.slice(0, 25).map((r: any) => ({
+        sitemapProductIds = summaryProductsList.map((prod) => productPath(prod, summarySellerProfiles, summaryProductsList));
+        sampleProducts = sampleProdRes.rows.slice(0, 25).map((r: any, idx: number) => ({
           id: String(r.id || ""),
           titleFa: String(r.title_fa || ""),
           titleEn: String(r.title_en || ""),
-          slug: String(r.id || ""),
+          slug: sitemapProductIds[idx] || String(r.id || ""),
           categorySlug: String(r.effective_cat || "rug"),
           price: r.price != null ? Number(r.price) : null,
           sellerName: String(r.seller_name || ""),
@@ -3534,7 +3663,7 @@ ${articleItems.join("\n")}
           id: String(r.id || ""),
           title: String(r.title_fa || ""),
           slug: String(r.slug || r.id || ""),
-          category: String(r.category_fa || "دکوراسیون داخلی"),
+          category: String(r.category_fa || "هنر و کیوریشن"),
           excerpt: String(r.summary_fa || ""),
           publishedAt: String(r.published_at || ""),
           seoScore: Number(r.seo_score || 0),
@@ -3549,8 +3678,8 @@ ${articleItems.join("\n")}
         { loc: `${baseUrl}/blog`, changefreq: "daily", priority: "0.85" },
         ...sitemapCategorySlugs.map((cat) => ({ loc: `${baseUrl}/dotgallery/dotvisionx/${encodeURIComponent(cat)}`, changefreq: "daily", priority: "0.9" })),
         ...studioSlugs.map((st) => ({ loc: `${baseUrl}/${st}`, changefreq: "weekly", priority: "0.8" })),
-        ...sitemapStoreIds.map((uid) => ({ loc: `${baseUrl}/store/${encodeURIComponent(uid)}`, changefreq: "daily", priority: "0.85" })),
-        ...sitemapProductIds.map((pid) => ({ loc: `${baseUrl}/product/${encodeURIComponent(pid)}`, changefreq: "weekly", priority: "0.8" })),
+        ...sitemapStoreIds.map((pathStr) => ({ loc: `${baseUrl}${pathStr}`, changefreq: "daily", priority: "0.85" })),
+        ...sitemapProductIds.map((pathStr) => ({ loc: `${baseUrl}${pathStr}`, changefreq: "weekly", priority: "0.8" })),
         ...sitemapArticleSlugs.map((slug) => ({ loc: `${baseUrl}/blog/${encodeURIComponent(slug)}`, changefreq: "weekly", priority: "0.75" })),
       ];
 
@@ -3664,17 +3793,17 @@ ${articleItems.join("\n")}
       const resolvedSiteUrl = currentUrl || PUBLIC_SITE_URL || "https://dotvisionx.com";
       const prompt = `شما یک مهندس ارشد سئو فنی (Senior Technical SEO & Webmaster Architect) برای برند ${SEO_SITE_NAME_FA} (${SEO_SITE_NAME_EN}) هستید.
 اطلاعات واقعی پایگاه‌داده کنونی:
-- عنوان صفحه: "${pageTitle || siteName || `دیوار پوش و کف پوش ${SEO_SITE_NAME_FA}`}"
+- عنوان صفحه: "${pageTitle || siteName || `گالری هنر ${SEO_SITE_NAME_FA}`}"
 - توضیحات متای کنونی: "${metaDescription || ''}"
-- تعداد محصولات تاییدشده: ${liveApprovedProducts}
-- تعداد محصولات موجود: ${liveInStockProducts}
-- تعداد غرفه‌های فعال: ${liveActiveStores}
+- تعداد آثار تاییدشده: ${liveApprovedProducts}
+- تعداد آثار موجود: ${liveInStockProducts}
+- تعداد گالری‌های فعال: ${liveActiveStores}
 - تعداد دسته‌بندی‌های فعال: ${liveActiveCategories}
 - تعداد مقالات مجله: ${liveArticlesCount}
-- محصولات تاییدشده بدون توضیحات فارسی: ${liveMissingDescFa}
+- آثار تاییدشده بدون توضیحات فارسی: ${liveMissingDescFa}
 - دامنه/آدرس هدف: "${resolvedSiteUrl}"
 
-لطفاً تحلیل ۲۴ ساعته دقیق از سئو فنی، ایندکس گوگل، جستجوگرهای AI (SearchGPT, Perplexity, Google AI Overviews)، اسکیما Schema.org، صفحات محصول/غرفه و آدرس‌های AR ارائه دهید. پاسخ را دقیقاً مطابق اسکیمای JSON برگردانید.`;
+لطفاً تحلیل ۲۴ ساعته دقیق از سئو فنی، ایندکس گوگل، جستجوگرهای AI (SearchGPT, Perplexity, Google AI Overviews)، اسکیما Schema.org، صفحات اثر هنری/گالری و آدرس‌های AR ارائه دهید. پاسخ را دقیقاً مطابق اسکیمای JSON برگردانید.`;
 
       const response = await ai.models.generateContent({
         model: GEMINI_SEO_MODEL,
@@ -3832,7 +3961,7 @@ ${articleItems.join("\n")}
 - نوع صفحه: ${entityType}
 - نام فارسی: ${entityNameFa}
 - نام انگلیسی: ${entityNameEn}
-- فروشگاه: ${sellerName}
+- گالری / هنرمند: ${sellerName}
 - دسته‌بندی: ${categoryName}
 - عنوان فعلی: ${currentTitle}
 - توضیحات فعلی: ${currentDescription}
@@ -4212,7 +4341,7 @@ ${articleItems.join("\n")}
           const seller = await localPool.query("SELECT allow_direct_chat, is_suspended FROM public.users WHERE uid = $1 AND role = 'seller'", [rawSellerId]);
           sellerAllowsChat = Boolean(seller.rows[0]?.allow_direct_chat && !seller.rows[0]?.is_suspended);
         } catch {
-          return res.status(503).json({ error: 'امکان بررسی دسترسی فروشنده وجود ندارد.' });
+          return res.status(503).json({ error: 'امکان بررسی دسترسی گالری وجود ندارد.' });
         }
       } else if (hasExplicitPolicy) {
         sellerAllowsChat = Boolean(chatSettingsDb.sellerDirectChatMap?.[rawSellerId]);
@@ -4269,7 +4398,7 @@ ${articleItems.join("\n")}
         level: "info",
         category: "chat",
         action: "CHAT_MESSAGE_SENT",
-        message: `پیام جدید از ${uName} به ${effectiveTargetRole === "seller" ? rawSellerName || "فروشنده" : "مدیریت dotVisionX"}`,
+        message: `پیام جدید از ${uName} به ${effectiveTargetRole === "seller" ? rawSellerName || "گالری / هنرمند" : "مدیریت dotVisionX"}`,
         actorId: uId,
         actorName: uName,
         actorRole: authUser.role,
@@ -4471,10 +4600,10 @@ ${articleItems.join("\n")}
       : ((req.body?.sellerId as string) || "").trim();
     const sName = isSellerCaller
       ? authCtx.authUser.displayName
-      : ((req.body?.sellerName as string) || authCtx.authUser.displayName || "فروشنده همکار").trim();
+      : ((req.body?.sellerName as string) || authCtx.authUser.displayName || "گالری همکار").trim();
 
     if (sId && chatSettingsDb.suspendedUsersMap?.[sId]?.isSuspended) {
-      return res.status(403).json({ error: "حساب غرفه شما مسدود شده است." });
+      return res.status(403).json({ error: "حساب گالری شما مسدود شده است." });
     }
     const hasPolicy = sId && chatSettingsDb.sellerDirectChatMap && Object.prototype.hasOwnProperty.call(chatSettingsDb.sellerDirectChatMap, sId);
     const allowed = hasPolicy
@@ -4484,7 +4613,7 @@ ${articleItems.join("\n")}
       : false;
 
     if (!allowed && authCtx.authUser.role !== "admin") {
-      return res.status(403).json({ error: "دسترسی چت مستقیم این فروشگاه توسط مدیرکل غیرفعال است." });
+      return res.status(403).json({ error: "دسترسی چت مستقیم این گالری توسط مدیرکل غیرفعال است." });
     }
     if (!threadId || (!text && !attachmentUrl)) {
       return res.status(400).json({ error: "threadId and text/attachmentUrl are required" });
@@ -4498,7 +4627,7 @@ ${articleItems.join("\n")}
       (threadSellerId && threadSellerId === sId);
 
     if (isSellerCaller && !belongsToSeller) {
-      return res.status(403).json({ error: "شما فقط مجاز به پاسخگویی به گفتگوهای غرفه خود هستید." });
+      return res.status(403).json({ error: "شما فقط مجاز به پاسخگویی به گفتگوهای گالری خود هستید." });
     }
 
     const targetUserId = existingThreadMsgs[0]?.userId || trimmedThreadId.split("__seller__")[0] || trimmedThreadId;
@@ -4516,7 +4645,7 @@ ${articleItems.join("\n")}
       userId: targetUserId,
       userName: targetUserName,
       senderRole: "seller",
-      senderName: sName || existingThreadMsgs[0]?.sellerName || "فروشنده همکار",
+      senderName: sName || existingThreadMsgs[0]?.sellerName || "گالری همکار",
       targetRole: "seller",
       sellerId: (sId || threadSellerId || "").trim() || undefined,
       sellerName: (sName || existingThreadMsgs[0]?.sellerName || "").trim() || undefined,
@@ -4537,7 +4666,7 @@ ${articleItems.join("\n")}
         level: "info",
         category: "chat",
         action: "SELLER_CHAT_REPLY",
-        message: `پاسخ فروشنده (${replyMsg.senderName}) در گفتگو ثبت شد`,
+        message: `پاسخ گالری (${replyMsg.senderName}) در گفتگو ثبت شد`,
         actorId: authCtx.authUser.uid,
         actorName: replyMsg.senderName,
         actorRole: authCtx.authUser.role,
@@ -4661,10 +4790,10 @@ ${articleItems.join("\n")}
 
     const scopeLabel =
       scope === "sellers"
-        ? "همه فروشندگان"
+        ? "همه گالری‌ها و هنرمندان"
         : scope === "customers"
-        ? "همه مشتریان"
-        : "همه فروشندگان و مشتریان";
+        ? "همه مجموعه‌داران"
+        : "همه گالری‌ها و مجموعه‌داران";
 
     const broadcastMsg: ServerChatMessage = {
       id: `broadcast-${crypto.randomUUID()}`,
@@ -4823,13 +4952,13 @@ ${articleItems.join("\n")}
         (typeof categoryName === 'string' && categoryName.trim()) ||
         (typeof category === 'string' && category.trim()) ||
         liveCategories[0] ||
-        'دکوراسیون داخلی';
+        'هنر و کیوریشن';
 
       const chosenKeyword =
         (typeof targetKeyword === 'string' && targetKeyword.trim()) ||
         (typeof topic === 'string' && topic.trim()) ||
         [focusedCategory, mergedProducts[0], focusedStore].filter(Boolean).join(' - ') ||
-        "شبیه‌ساز آنلاین فرش و کاغذ دیواری با واقعیت افزوده AR";
+        "پیش‌نمایش سه‌بعدی و واقعیت افزوده آثار هنری";
 
       const articleId = `art-gemini-${Date.now()}`;
       const nowStr = new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -4841,8 +4970,8 @@ ${articleItems.join("\n")}
             focusedStore,
             ...mergedProducts.slice(0, 3),
             ...liveStores.slice(0, 2),
-            'واقعیت افزوده دکوراسیون',
-            `شبیه‌ساز سه بعدی ${SEO_SITE_NAME_FA}`,
+            'واقعیت افزوده هنر',
+            `گالری سه بعدی ${SEO_SITE_NAME_FA}`,
           ].filter(Boolean)
         )
       ).slice(0, 10);
@@ -4854,18 +4983,18 @@ ${articleItems.join("\n")}
         }
       });
 
-      const prompt = `شما سردبیر ارشد مجله تخصصی دکوراسیون داخلی و کارشناس سئو ارشد موتورهای جستجو برای برند ${SEO_SITE_NAME_FA} (${SEO_SITE_NAME_EN}) هستید.
-لطفاً یک مقاله فوق‌العاده تخصصی، جذاب و کامل (حدود ۴۵۰ تا ۶۵۰ کلمه) به زبان فارسی سئومحور بنویسید که مستقیماً از داده‌های واقعی کاتالوگ فروشگاه‌های سایت استفاده کند:
+      const prompt = `شما سردبیر ارشد مجله تخصصی هنر، کیوریشن و گالری معاصر و کارشناس سئو ارشد موتورهای جستجو برای برند ${SEO_SITE_NAME_FA} (${SEO_SITE_NAME_EN}) هستید.
+لطفاً یک مقاله فوق‌العاده تخصصی، جذاب و کامل (حدود ۴۵۰ تا ۶۵۰ کلمه) به زبان فارسی سئومحور بنویسید که مستقیماً از داده‌های واقعی گالری، هنرمندان و آثار ثبت‌شده در سایت استفاده کند:
 - کلیدواژه اصلی: "${chosenKeyword}"
 - دسته‌بندی کانونی: "${focusedCategory}"
-- سایر دسته‌بندی‌های فعال سایت: ${liveCategories.slice(0, 8).join('، ') || focusedCategory}
-- اسامی فروشگاه‌ها/برندهای واقعی ثبت‌شده: ${liveStores.slice(0, 8).join('، ') || focusedStore || 'غرفه‌های معتبر پلتفرم'}
-- اسامی کالاها/طرح‌های واقعی کاتالوگ: ${mergedProducts.slice(0, 10).join('، ') || 'محصولات منتخب'}
-${focusedStore ? `- تمرکز ویژه روی معرفی فروشگاه: "${focusedStore}"` : ''}
+- سایر دسته‌بندی‌های فعال گالری: ${liveCategories.slice(0, 8).join('، ') || focusedCategory}
+- اسامی هنرمندان/نگارخانه‌های واقعی ثبت‌شده: ${liveStores.slice(0, 8).join('، ') || focusedStore || 'هنرمندان برگزیده گالری'}
+- اسامی آثار هنری واقعی کاتالوگ: ${mergedProducts.slice(0, 10).join('، ') || 'آثار منتخب گالری'}
+${focusedStore ? `- تمرکز ویژه روی معرفی هنرمند / نگارخانه: "${focusedStore}"` : ''}
 
 الزامات مقاله:
-۱. حتماً به اسامی فروشگاه‌ها، دسته‌بندی‌ها و نام کالاهای واقعی فهرست بالا به‌صورت طبیعی و حرفه‌ای در متن اشاره کنید تا صفحات فروشگاهی و محصولی از نظر سئو تقویت شوند.
-۲. قابلیت‌های شبیه‌ساز سه‌بعدی و واقعیت افزوده (AR) پلتفرم DotKala / ${SEO_SITE_NAME_FA} را برای تست ابعاد، رنگ و بافت کالاها قبل از خرید توضیح دهید.
+۱. حتماً به اسامی هنرمندان، دسته‌بندی‌های هنری و نام آثار واقعی فهرست بالا به‌صورت طبیعی و حرفه‌ای در متن اشاره کنید تا صفحات هنرمندان و آثار از نظر سئو تقویت شوند.
+۲. قابلیت‌های استودیوی سه‌بعدی و واقعیت افزوده (AR) پلتفرم dotgallery / ${SEO_SITE_NAME_FA} را برای بررسی ابعاد واقعی، نورپردازی و جای‌گذاری اثر در فضای واقعی توضیح دهید.
 ۳. متن contentFa را با زیرعنوان‌های ### و پاراگراف‌های خوانا و کاربردی تنظیم کنید.`;
 
       const response = await ai.models.generateContent({
@@ -4923,10 +5052,10 @@ ${focusedStore ? `- تمرکز ویژه روی معرفی فروشگاه: "${foc
       const finalArticle = {
         id: articleId,
         titleFa: String(parsed.titleFa).trim(),
-        titleEn: String(parsed.titleEn || `Decor Guide: ${chosenKeyword}`).trim(),
+        titleEn: String(parsed.titleEn || `Gallery Curatorial Essay: ${chosenKeyword}`).trim(),
         slug: `${cleanSlug}-${String(Date.now()).slice(-4)}`,
         categoryFa: String(parsed.categoryFa || focusedCategory).trim(),
-        categoryEn: "Interior Decor Guide",
+        categoryEn: "Art Gallery & Curation",
         readTimeFa: String(parsed.readTimeFa || "۵ دقیقه مطالعه").trim(),
         targetKeywords: Array.isArray(parsed.targetKeywords) && parsed.targetKeywords.length
           ? Array.from(new Set([...parsed.targetKeywords.map((k: any) => String(k).trim()).filter(Boolean), ...dynamicKeywords.slice(0, 4)])).slice(0, 10)
@@ -5018,7 +5147,7 @@ ${focusedStore ? `- تمرکز ویژه روی معرفی فروشگاه: "${foc
         }
       });
 
-      const prompt = `شما ناظر محتوا و فیلترینگ هوشمند یک پلاتفرم بزرگ دکوراسیون داخلی هستید.
+      const prompt = `شما ناظر محتوا و فیلترینگ هوشمند یک گالری و پلتفرم تخصصی هنر هستید.
 وظیفه شما بررسی لیست نظرات زیر و شناسایی مواردی است که حاوی:
 ۱. الفاظ رکیک، جنسی و کلمات نامناسب
 ۲. تهدید، توهین شخصی و فحاشی
@@ -5447,12 +5576,14 @@ Return strictly JSON matching this structure:
     }
   });
 
-  // Vite middleware for development & listener setup (except when hosted as serverless on Vercel)
-  if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+  // Vite middleware for development & listener setup
+  if (process.env.NODE_ENV !== "production" || process.env.DISABLE_SERVER_LISTEN !== "1") {
     (async () => {
       if (localAuthEnabled && localPool) {
         await localPool.query(`
           ALTER TABLE IF EXISTS public.users ADD COLUMN IF NOT EXISTS store_sort_order integer NOT NULL DEFAULT 1000;
+          ALTER TABLE IF EXISTS public.users ADD COLUMN IF NOT EXISTS sculpture_ar_enabled boolean NOT NULL DEFAULT false;
+          ALTER TABLE IF EXISTS public.users ADD COLUMN IF NOT EXISTS sculpture_ar_limit integer NOT NULL DEFAULT 0;
           DO $$
           DECLARE
             had_col boolean;
@@ -5480,6 +5611,8 @@ Return strictly JSON matching this structure:
           ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS unit_label_en text;
           ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS max_order_qty integer;
           ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS size_variants jsonb NOT NULL DEFAULT '[]'::jsonb;
+          ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS glb_file_url text;
+          ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS glb_file_size_bytes bigint;
           ALTER TABLE IF EXISTS public.categories ADD COLUMN IF NOT EXISTS price_inquiry_only boolean DEFAULT false;
           ALTER TABLE IF EXISTS public.categories ADD COLUMN IF NOT EXISTS show_last_price_on_inquiry boolean DEFAULT false;
           ALTER TABLE IF EXISTS public.categories ADD COLUMN IF NOT EXISTS unit_label_fa text;
@@ -5577,6 +5710,24 @@ Return strictly JSON matching this structure:
               ALTER TABLE public.product_reviews ALTER COLUMN moderation_status SET DEFAULT 'pending';
             END IF;
           END $$;
+          DELETE FROM public.products WHERE category IN ('floor-covering', 'wall-covering');
+          DELETE FROM public.categories WHERE id IN ('floor-covering', 'wall-covering') OR base_type IN ('floor-covering', 'wall-covering');
+          UPDATE public.users
+          SET allowed_categories = array_remove(array_remove(allowed_categories, 'floor-covering'), 'wall-covering')
+          WHERE 'floor-covering' = ANY(allowed_categories) OR 'wall-covering' = ANY(allowed_categories);
+          ALTER TABLE IF EXISTS public.categories DROP CONSTRAINT IF EXISTS categories_base_type_check;
+          ALTER TABLE IF EXISTS public.categories ADD CONSTRAINT categories_base_type_check CHECK (base_type IN ('rug', 'table-rug', 'sculpture'));
+          INSERT INTO public.categories (id, slug, name_fa, name_en, description_fa, description_en, base_type, filters_config, hashtags, materials_config, sort_order, is_active, has_size_variants)
+          VALUES (
+            'sculpture', 'sculpture', 'مجسمه و آثار حجمی', 'Sculpture & 3D Works',
+            'آثار حجمی، تندیس‌ها و مجسمه‌های هنری با نمایشگر تعاملی سه‌بعدی و واقعیت افزوده (GLB).',
+            'Three-dimensional sculptures & spatial art with interactive GLB viewer and live AR.',
+            'sculpture',
+            '["color","material","price","collection","hashtags"]'::jsonb,
+            '[{"fa":"مجسمه","en":"sculpture"},{"fa":"آثار_حجمی","en":"3d_art"},{"fa":"واقعیت_افزوده","en":"ar_sculpture"}]'::jsonb,
+            '[{"value":"bronze","labelFa":"برنز","labelEn":"Bronze"},{"value":"stone","labelFa":"سنگ طبیعی","labelEn":"Natural Stone"},{"value":"ceramic","labelFa":"سرامیک و سفال","labelEn":"Ceramic"},{"value":"wood","labelFa":"چوب","labelEn":"Wood"},{"value":"mixed-media","labelFa":"میکسدمدیا","labelEn":"Mixed Media"}]'::jsonb,
+            3, true, false
+          ) ON CONFLICT (id) DO UPDATE SET base_type = 'sculpture', is_active = true;
         `).catch((err) => console.warn("[Schema Auto-Upgrade Warning]", err?.message));
       }
 
@@ -5591,7 +5742,7 @@ Return strictly JSON matching this structure:
           if (!resolvedFile.startsWith(uploadsRoot + path.sep)) return;
           if (localAuthEnabled && localPool) {
             const used = await localPool.query(
-              "SELECT 1 FROM public.products WHERE image_url = $1 UNION ALL SELECT 1 FROM public.hero_slides WHERE image_url = $1 UNION ALL SELECT 1 FROM public.categories WHERE cover_image = $1 UNION ALL SELECT 1 FROM public.users WHERE company_logo = $1 UNION ALL SELECT 1 FROM public.magazine_articles WHERE cover_image = $1 OR article_data->>'coverImage' = $1 UNION ALL SELECT 1 FROM public.chat_messages WHERE attachment_url = $1 LIMIT 1",
+              "SELECT 1 FROM public.products WHERE image_url = $1 OR glb_file_url = $1 UNION ALL SELECT 1 FROM public.hero_slides WHERE image_url = $1 UNION ALL SELECT 1 FROM public.categories WHERE cover_image = $1 UNION ALL SELECT 1 FROM public.users WHERE company_logo = $1 UNION ALL SELECT 1 FROM public.magazine_articles WHERE cover_image = $1 OR article_data->>'coverImage' = $1 UNION ALL SELECT 1 FROM public.chat_messages WHERE attachment_url = $1 LIMIT 1",
               [url]
             );
             if (used.rowCount && used.rowCount > 0) return;

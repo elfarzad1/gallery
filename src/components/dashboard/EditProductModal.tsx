@@ -15,8 +15,17 @@ import {
 } from '../../utils/productVisibility';
 import { getMaterialsForCategory, getPredefinedTags } from '../../utils/hashtagHelper';
 import { translateText } from '../../utils/translationHelper';
-import { uploadImageWithDetails } from '../../utils/storageUploader';
-import { Edit, X, Upload, Image as ImageIcon, Sparkles, Check, Trash2, Lock, Percent, Plus, Layers } from 'lucide-react';
+import {
+  formatGlbSizeMb,
+  MAX_GLB_FILE_BYTES,
+  uploadGlbWithDetails,
+  uploadImageWithDetails,
+} from '../../utils/storageUploader';
+import {
+  GLB_INPUT_ACCEPT,
+  isValidGlbFilename,
+} from '../../utils/sculptureHelpers';
+import { Edit, X, Upload, Image as ImageIcon, Sparkles, Check, Trash2, Lock, Percent, Plus, Layers, Box } from 'lucide-react';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { showAppToast } from '../common/Toast';
 import {
@@ -97,11 +106,23 @@ export function EditProductModal({
   const [sizeVariants, setSizeVariants] = useState<ProductSizeVariant[]>(() =>
     Array.isArray(product.sizeVariants) ? product.sizeVariants.map((v) => ({ ...v })) : []
   );
+  const [glbFileUrl, setGlbFileUrl] = useState(product.glbFileUrl || '');
+  const [glbFileSizeBytes, setGlbFileSizeBytes] = useState<number | null>(
+    typeof product.glbFileSizeBytes === 'number' ? product.glbFileSizeBytes : null
+  );
+  const [uploadingGlb, setUploadingGlb] = useState(false);
 
   const selectedCategoryDef = categories.find((c) => c.slug === categorySlug);
+  const isSculpture = resolveBaseType(categorySlug, categories) === 'sculpture';
   const supportsSizeVariants = Boolean(selectedCategoryDef?.hasSizeVariants) || sizeVariants.length > 0;
   const availableMaterials = getMaterialsForCategory(categorySlug, categories);
   const suggestedHashtags = getPredefinedTags(categorySlug, material, categories);
+
+  useEffect(() => {
+    if (isSculpture || glbFileUrl) {
+      import('@google/model-viewer').catch(() => {});
+    }
+  }, [isSculpture, glbFileUrl]);
 
   useEffect(() => {
     if (imageUrl) {
@@ -142,6 +163,7 @@ export function EditProductModal({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const glbFileInputRef = useRef<HTMLInputElement>(null);
 
   const handleTranslate = async (text: string, targetLang: 'fa' | 'en', setter: (val: string) => void) => {
     if (!text) return;
@@ -195,6 +217,45 @@ export function EditProductModal({
       } finally {
         setUploadingImage(false);
       }
+    }
+  };
+
+  const handleGlbFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isImageLocked) return;
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isValidGlbFilename(file.name)) {
+      setStatusMsg(isFa ? 'فقط فایل سه‌بعدی استاندارد با پسوند .glb مجاز است.' : 'Only standard .glb 3D files are supported.');
+      return;
+    }
+    if (file.size > MAX_GLB_FILE_BYTES) {
+      setStatusMsg(
+        isFa
+          ? `حجم فایل GLB نباید بیشتر از ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} مگابایت باشد.`
+          : `GLB file exceeds ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} MB maximum.`
+      );
+      return;
+    }
+    try {
+      setUploadingGlb(true);
+      setStatusMsg(
+        isFa
+          ? `در حال آپلود مدل سه‌بعدی (${formatGlbSizeMb(file.size)})...`
+          : `Uploading 3D GLB model (${formatGlbSizeMb(file.size)})...`
+      );
+      const res = await uploadGlbWithDetails(file);
+      setGlbFileUrl(res.url);
+      setGlbFileSizeBytes(res.sizeBytes);
+      setStatusMsg(
+        isFa
+          ? `مدل سه‌بعدی GLB با موفقیت ذخیره شد (${formatGlbSizeMb(res.sizeBytes)}).`
+          : `3D GLB model uploaded (${formatGlbSizeMb(res.sizeBytes)}).`
+      );
+    } catch (err: any) {
+      setStatusMsg(err?.message || (isFa ? 'خطا در آپلود فایل GLB' : 'Failed to upload GLB file'));
+    } finally {
+      setUploadingGlb(false);
     }
   };
 
@@ -287,6 +348,12 @@ export function EditProductModal({
       );
       return;
     }
+    if (isSculpture && !glbFileUrl.trim()) {
+      setStatusMsg(
+        isFa ? 'برای دسته مجسمه و آثار حجمی، فایل سه‌بعدی GLB الزامی است.' : 'A .glb 3D model file is required for sculptures.'
+      );
+      return;
+    }
     setSaving(true);
     try {
       const parsedTags = tagsInput
@@ -357,6 +424,11 @@ export function EditProductModal({
         material,
         color,
         ...(!isImageLocked ? { imageUrl } : {}),
+        ...(isSculpture
+          ? !isImageLocked
+            ? { glbFileUrl: glbFileUrl.trim(), glbFileSizeBytes: glbFileSizeBytes ?? null }
+            : {}
+          : { glbFileUrl: null, glbFileSizeBytes: null }),
         tags: parsedTags.filter((tag) => !tag.startsWith('collection:')),
         width: parseFloat(width) || 100,
         height: parseFloat(height) || 100,
@@ -410,9 +482,9 @@ export function EditProductModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl my-8">
-        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-slate-950/60">
-          <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+      <div className="bg-[#181614] border border-[#2E2924] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl my-8">
+        <div className="p-4 border-b border-[#2E2924] flex items-center justify-between bg-[#141210]/60">
+          <div className="flex items-center gap-2 text-[#C4A47C] font-bold text-sm">
             <Edit className="w-4 h-4" />
             <span>
               {isImageLocked
@@ -424,7 +496,7 @@ export function EditProductModal({
                 : 'Edit Artwork Details & Image'}
             </span>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer">
+          <button onClick={onClose} className="p-1 rounded-lg text-[#8A8177] hover:text-white hover:bg-white/10 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -432,13 +504,13 @@ export function EditProductModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[75vh] overflow-y-auto scrollbar-thin">
           <div className="space-y-1">
             <label className="block space-y-1">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#8A8177]">
                 {isFa ? 'کالکشن گالری (اختیاری)' : 'Gallery Collection (optional)'}
               </span>
               <select
                 value={collectionId}
                 onChange={(event) => setCollectionId(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                className="w-full rounded-xl border border-[#2E2924] bg-[#141210] px-3 py-2 text-xs text-[#F7F4EE]"
               >
                 <option value="">{isFa ? 'بدون کالکشن' : 'No Collection'}</option>
                 {sellerStoreCollections.map((col) => (
@@ -449,7 +521,7 @@ export function EditProductModal({
               </select>
             </label>
             {legacyCollectionTag && !collectionId && (
-              <p className="text-[10px] text-amber-400">
+              <p className="text-[10px] text-[#C4A47C]">
                 {isFa
                   ? `برچسب کالکشن قدیمی: «${legacyCollectionTag}» (با ذخیره کردن، می‌توانید کالکشن رسمی انتخاب کنید)`
                   : `Legacy collection tag: "${legacyCollectionTag}"`}
@@ -458,7 +530,7 @@ export function EditProductModal({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#8A8177]">
                 {catRules.priceInquiryOnly
                   ? isFa
                     ? 'قیمت مرجع / آخرین قیمت ثبت‌شده (تومان - اختیاری)'
@@ -481,12 +553,12 @@ export function EditProductModal({
                 value={formatPriceInput(price)}
                 onChange={event => setPrice(priceDigits(event.target.value))}
                 placeholder={catRules.priceInquiryOnly ? (isFa ? 'اختیاری (به‌عنوان آخرین قیمت)' : 'Optional') : undefined}
-                className={`w-full bg-slate-950 border rounded-xl px-3 py-2 text-xs text-slate-100 ${
-                  isRestocking && !catRules.priceInquiryOnly ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-white/10'
+                className={`w-full bg-[#141210] border rounded-xl px-3 py-2 text-xs text-[#F7F4EE] ${
+                  isRestocking && !catRules.priceInquiryOnly ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-[#2E2924]'
                 }`}
               />
               {catRules.priceInquiryOnly && (
-                <span className="block text-[10px] text-amber-300 leading-4">
+                <span className="block text-[10px] text-[#C4A47C] leading-4">
                   {isFa
                     ? 'این دسته‌بندی روی «استعلام قیمت» تنظیم شده است و وارد کردن قیمت اختیاری است.'
                     : 'This category is set to Price Inquiry Only; price is optional.'}
@@ -495,13 +567,13 @@ export function EditProductModal({
             </label>
 
             <label className="block space-y-1">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#8A8177]">
                 {isFa ? 'وضعیت موجودی اثر' : 'Stock Status'}
               </span>
               <select
                 value={stockStatus}
                 onChange={(e) => setStockStatus(e.target.value as ProductStockStatus)}
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] font-bold"
               >
                 <option value="in_stock">
                   {isFa ? 'موجود (فعال در ویترین)' : 'In Stock (Active)'}
@@ -510,38 +582,38 @@ export function EditProductModal({
                   {isFa ? 'ناموجود (قابل تمدید - مهلت ۱ ماهه)' : 'Out of Stock (Renewable - 30d)'}
                 </option>
                 <option value="out_of_stock_permanent">
-                  {isFa ? 'ناموجود دائمی (مخفی برای مشتریان)' : 'Out of Stock Permanently (Hidden)'}
+                  {isFa ? 'ناموجود دائمی (مخفی برای مخاطبان)' : 'Out of Stock Permanently (Hidden)'}
                 </option>
               </select>
             </label>
           </div>
 
           {stockStatus === 'out_of_stock_renewable' && (
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold leading-5">
+            <div className="p-2.5 rounded-xl bg-[#9C7A54]/15 border border-[#9C7A54]/35 text-[#C4A47C] text-[11px] font-bold leading-5">
               {expiredRenewable
                 ? isFa
-                  ? 'مهلت ۱ ماهه این اثر به پایان رسیده و از ویترین مشتریان مخفی است. برای فعال‌سازی مجدد، وضعیت را روی «موجود» گذاشته و قیمت جدید ثبت کنید.'
+                  ? 'مهلت ۱ ماهه این اثر به پایان رسیده و از نمایش عمومی گالری مخفی است. برای فعال‌سازی مجدد، وضعیت را روی «موجود» گذاشته و قیمت جدید ثبت کنید.'
                   : 'The 30-day renewal deadline has expired; switch to In Stock and confirm a new price to publish.'
                 : initialStockStatus === 'out_of_stock_renewable' && remainingDays != null
                 ? isFa
                   ? `این اثر در حالت ناموجود قابل تمدید است (${remainingDays} روز تا پایان مهلت ۱ ماهه باقی مانده).`
                   : `Renewable out-of-stock (${remainingDays} days remaining).`
                 : isFa
-                ? 'با ذخیره این حالت، شما ۱ ماه فرصت دارید موجودی را تمدید و قیمت جدید ثبت کنید؛ در غیر این صورت اثر از ویترین مشتریان مخفی می‌شود.'
-                : 'You will have 30 days to restock and set a new price before this item is hidden from customers.'}
+                ? 'با ذخیره این حالت، شما ۱ ماه فرصت دارید موجودی را تمدید و قیمت جدید ثبت کنید؛ در غیر این صورت اثر از نمایش عمومی گالری مخفی می‌شود.'
+                : 'You will have 30 days to restock and set a new price before this item is hidden from visitors.'}
             </div>
           )}
 
           {stockStatus === 'out_of_stock_permanent' && (
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px] font-bold leading-5">
+            <div className="p-2.5 rounded-xl bg-[#9E3333]/15 border border-[#9E3333]/35 text-[#FAEAEA] text-[11px] font-bold leading-5">
               {isFa
-                ? 'این اثر به‌صورت دائمی ناموجود ثبت شده و بلافاصله از نمایش عمومی مشتریان و جستجو مخفی می‌گردد.'
-                : 'This artwork will be immediately hidden from all customer views and search.'}
+                ? 'این اثر به‌صورت دائمی ناموجود ثبت شده و بلافاصله از نمایش عمومی مخاطبان و جستجو مخفی می‌گردد.'
+                : 'This artwork will be immediately hidden from all visitor views and search.'}
             </div>
           )}
 
           {isRestocking && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold leading-5">
+            <div className="p-2.5 rounded-xl bg-[#2F684E]/20 border border-[#2F684E]/40 text-[#E8F2EC] text-[11px] font-bold leading-5">
               {isFa
                 ? 'برای بازگشت اثر به وضعیت «موجود»، قیمت جدید اثر را در کادر قیمت بررسی/وارد کرده و ذخیره کنید.'
                 : 'Please verify or enter a new price in the Price field to restock this artwork.'}
@@ -549,7 +621,7 @@ export function EditProductModal({
           )}
 
           {statusMsg && (
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center font-bold">
+            <div className="p-2.5 rounded-xl bg-[#9C7A54]/15 border border-[#9C7A54]/30 text-[#C4A47C] text-xs text-center font-bold">
               {statusMsg}
             </div>
           )}
@@ -580,9 +652,9 @@ export function EditProductModal({
             );
 
             return (
-              <div className="rounded-xl border border-amber-500/25 bg-slate-950/80 p-3.5 space-y-3">
+              <div className="rounded-xl border border-[#9C7A54]/30 bg-[#141210]/80 p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#C4A47C]">
                     <Percent className="w-3.5 h-3.5" />
                     <span>{isFa ? 'تخفیف زمان‌دار اختصاصی اثر (اختیاری)' : 'Timed Artwork Discount (Optional)'}</span>
                   </div>
@@ -594,7 +666,7 @@ export function EditProductModal({
                         setDiscountStartsAtInput('');
                         setDiscountEndsAtInput('');
                       }}
-                      className="text-[11px] font-bold text-rose-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#FAEAEA] hover:underline cursor-pointer"
                     >
                       {isFa ? 'حذف تخفیف اثر' : 'Clear discount'}
                     </button>
@@ -603,7 +675,7 @@ export function EditProductModal({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#8A8177]">
                       {isFa ? 'درصد تخفیف (۰ تا ۹۹٪)' : 'Discount % (0–99)'}
                     </span>
                     <input
@@ -614,12 +686,12 @@ export function EditProductModal({
                       value={discountPercentInput}
                       onChange={(e) => setDiscountPercentInput(e.target.value)}
                       placeholder="0"
-                      className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-100 tabular-nums"
+                      className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-3 py-2 text-xs font-bold text-[#F7F4EE] tabular-nums"
                     />
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#8A8177]">
                       {isFa ? 'شروع تخفیف (اختیاری)' : 'Start Time (Optional)'}
                     </span>
                     <input
@@ -628,12 +700,12 @@ export function EditProductModal({
                       value={discountStartsAtInput}
                       onChange={(e) => setDiscountStartsAtInput(e.target.value)}
                       disabled={draftPct <= 0}
-                      className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 disabled:opacity-40"
+                      className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-2.5 py-2 text-[11px] text-[#F7F4EE] disabled:opacity-40"
                     />
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#8A8177]">
                       {isFa ? 'پایان تخفیف (اختیاری)' : 'End Time (Optional)'}
                     </span>
                     <input
@@ -642,33 +714,33 @@ export function EditProductModal({
                       value={discountEndsAtInput}
                       onChange={(e) => setDiscountEndsAtInput(e.target.value)}
                       disabled={draftPct <= 0}
-                      className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 disabled:opacity-40"
+                      className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-2.5 py-2 text-[11px] text-[#F7F4EE] disabled:opacity-40"
                     />
                   </label>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/80 border border-white/5 px-3 py-2 text-[11px]">
-                  <span className="text-slate-300 leading-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#181614] border border-[#2E2924] px-3 py-2 text-[11px]">
+                  <span className="text-[#D6CEC1] leading-5">
                     {isFa
                       ? 'قانون عدم تداخل: فقط یک تخفیف اعمال می‌شود؛ در صورت فعال بودن هم‌زمان تخفیف کالکشن، آخرین تخفیف ثبت‌شده اولویت دارد.'
                       : 'Only one discount applies at a time: if both collection and artwork discounts are active, the most recently updated one wins.'}
                   </span>
                   {previewEffective.hasDiscount && previewEffective.originalPrice != null && previewEffective.finalPrice != null ? (
                     <div className="flex items-center gap-2 font-bold tabular-nums shrink-0">
-                      <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">
+                      <span className="px-2 py-0.5 rounded bg-[#9E3333]/25 text-[#FAEAEA]">
                         {isFa
                           ? `${previewEffective.discountPercent}٪ (${previewEffective.source === 'product' ? 'تخفیف اثر' : 'تخفیف کالکشن'})`
                           : `${previewEffective.discountPercent}% (${previewEffective.source})`}
                       </span>
-                      <span className="line-through text-slate-500">
+                      <span className="line-through text-[#8A8177]">
                         {previewEffective.originalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                       </span>
-                      <span className="text-emerald-400">
+                      <span className="text-[#E8F2EC]">
                         {previewEffective.finalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'T'}
                       </span>
                     </div>
                   ) : draftPct > 0 ? (
-                    <span className="text-amber-300 font-bold shrink-0">
+                    <span className="text-[#C4A47C] font-bold shrink-0">
                       {scheduleState === 'scheduled'
                         ? isFa
                           ? 'زمان‌بندی شده (هنوز شروع نشده)'
@@ -689,7 +761,7 @@ export function EditProductModal({
 
           {/* Image Upload & Preview */}
           <div className="space-y-2">
-            <label className="text-[11px] text-slate-400 font-bold flex items-center gap-1.5">
+            <label className="text-[11px] text-[#8A8177] font-bold flex items-center gap-1.5">
               <span>
                 {isImageLocked
                   ? isFa
@@ -699,25 +771,25 @@ export function EditProductModal({
                   ? 'تصویر اثر (ذخیره‌سازی مستقیم در فضای ابری)'
                   : 'Artwork Image (Cloud Storage)'}
               </span>
-              {isImageLocked && <Lock className="w-3.5 h-3.5 text-amber-400" />}
+              {isImageLocked && <Lock className="w-3.5 h-3.5 text-[#C4A47C]" />}
             </label>
-            <div className="flex flex-col sm:flex-row items-center gap-4 p-3 bg-slate-950 rounded-xl border border-white/10">
-              <div className="w-24 h-24 rounded-lg overflow-hidden bg-black border border-white/10 shrink-0 relative group flex items-center justify-center">
+            <div className="flex flex-col sm:flex-row items-center gap-4 p-3 bg-[#141210] rounded-xl border border-[#2E2924]">
+              <div className="w-24 h-24 rounded-lg overflow-hidden bg-black border border-[#2E2924] shrink-0 relative group flex items-center justify-center">
                 {imageUrl ? (
-                  <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                  <img src={imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                 ) : (
-                  <ImageIcon className="w-8 h-8 text-slate-700 m-auto" />
+                  <ImageIcon className="w-8 h-8 text-[#6E675F] m-auto" />
                 )}
                 {uploadingImage && (
                   <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                    <div className="w-5 h-5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-[#C4A47C] border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
               </div>
 
               {isImageLocked ? (
-                <div className="flex-1 w-full rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 space-y-1">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                <div className="flex-1 w-full rounded-xl border border-[#9C7A54]/30 bg-[#9C7A54]/10 p-3 space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#C4A47C]">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {isFa
@@ -725,7 +797,7 @@ export function EditProductModal({
                         : 'Image Locked After Admin Approval'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <p className="text-[11px] text-[#D6CEC1] leading-relaxed">
                     {isFa
                       ? 'امکان ویرایش یا جایگزینی تصویر برای آثار تاییدشده در پنل هنرمند غیرفعال است؛ سایر مشخصات (قیمت، موجودی، توضیحات و...) همچنان قابل ویرایش هستند.'
                       : 'Image editing is disabled once approved by Admin. You may still update price, stock status, title, and details.'}
@@ -745,12 +817,12 @@ export function EditProductModal({
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploadingImage}
-                      className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       {isFa ? 'آپلود تصویر جدید به فضای ابری' : 'Upload New Image to Cloud Storage'}
                     </button>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-[#8A8177] font-mono">
                       {isFa ? '(سقف ۱۰ مگابایت، فشرده‌سازی خودکار)' : '(10MB max, auto-compressed)'}
                     </span>
                   </div>
@@ -759,9 +831,9 @@ export function EditProductModal({
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     placeholder="یا لینک مستقیمی مانند https://..."
-                    className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-200"
+                    className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-3 py-1.5 text-xs text-[#F7F4EE]"
                   />
-                  <span className="text-[9px] text-slate-400 block">
+                  <span className="text-[9px] text-[#8A8177] block">
                     {user?.role !== 'admin' && product.approved === false
                       ? isFa
                         ? '⏳ این اثر هنوز در صف تایید است؛ تا پیش از تایید ادمین می‌توانید تصویر آن را ویرایش کنید.'
@@ -775,6 +847,73 @@ export function EditProductModal({
             </div>
           </div>
 
+          {isSculpture && (
+            <div className="bg-[#141210] border border-[#9C7A54]/35 rounded-2xl p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#C4A47C]">
+                  <Box className="w-4 h-4" />
+                  <span>{isFa ? 'مدل سه‌بعدی مجسمه (GLB) برای واقعیت افزوده' : '3D Sculpture Model (.glb) for AR'}</span>
+                </div>
+                {glbFileSizeBytes != null && glbFileSizeBytes > 0 && (
+                  <span className="px-2 py-0.5 rounded-lg bg-[#9C7A54]/20 border border-[#9C7A54]/40 text-[11px] font-bold text-[#F7F4EE] tabular-nums" dir="ltr">
+                    {formatGlbSizeMb(glbFileSizeBytes)}
+                  </span>
+                )}
+              </div>
+
+              {glbFileUrl && (
+                <div className="h-48 w-full rounded-xl overflow-hidden border border-[#2E2924] bg-[#1D1B18]">
+                  {React.createElement('model-viewer', {
+                    src: glbFileUrl,
+                    alt: titleFa || titleEn || 'Sculpture 3D Model',
+                    'camera-controls': true,
+                    'auto-rotate': true,
+                    'shadow-intensity': '1',
+                    style: { width: '100%', height: '100%' },
+                  })}
+                </div>
+              )}
+
+              {!isImageLocked && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <input
+                    type="file"
+                    ref={glbFileInputRef}
+                    onChange={handleGlbFileChange}
+                    accept={GLB_INPUT_ACCEPT}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingGlb}
+                    onClick={() => glbFileInputRef.current?.click()}
+                    className="px-3 py-2 rounded-xl bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>
+                      {uploadingGlb
+                        ? isFa
+                          ? 'در حال آپلود GLB...'
+                          : 'Uploading GLB...'
+                        : glbFileUrl
+                        ? isFa
+                          ? 'تغییر فایل GLB'
+                          : 'Replace GLB File'
+                        : isFa
+                        ? 'آپلود فایل .glb *'
+                        : 'Upload .glb File *'}
+                    </span>
+                  </button>
+                  <span className="text-[11px] text-[#8A8177] tabular-nums">
+                    {isFa
+                      ? `فرمت باینری استاندارد .glb (حداکثر ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} مگابایت)`
+                      : `Binary .glb up to ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} MB`}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Titles */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -782,18 +921,18 @@ export function EditProductModal({
                 <button
                   type="button"
                   onClick={() => handleTranslate(titleFa, 'en', setTitleEn)}
-                  className="text-[9px] text-amber-400 hover:underline cursor-pointer"
+                  className="text-[9px] text-[#C4A47C] hover:underline cursor-pointer"
                 >
                   {isFa ? '✨ ترجمه به انگلیسی' : '✨ Translate to EN'}
                 </button>
-                <label className="text-[11px] text-slate-400">{isFa ? 'عنوان فارسی' : 'Title (Farsi)'}</label>
+                <label className="text-[11px] text-[#8A8177]">{isFa ? 'عنوان فارسی' : 'Title (Farsi)'}</label>
               </div>
               <input
                 type="text"
                 value={titleFa}
                 onChange={(e) => setTitleFa(e.target.value)}
                 required
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE]"
               />
             </div>
 
@@ -802,13 +941,13 @@ export function EditProductModal({
                 <button
                   type="button"
                   onClick={() => handleTranslate(titleEn, 'fa', setTitleFa)}
-                  className="text-[9px] text-amber-400 hover:underline cursor-pointer"
+                  className="text-[9px] text-[#C4A47C] hover:underline cursor-pointer"
                 >
                   {isFa ? '✨ ترجمه به فارسی' : '✨ Translate to FA'}
                 </button>
-                <label className="text-[11px] text-slate-300 font-bold flex items-center gap-1">
+                <label className="text-[11px] text-[#D6CEC1] font-bold flex items-center gap-1">
                   <span>{isFa ? 'عنوان انگلیسی اثر:' : 'Artwork Title (English):'}</span>
-                  <span className="text-rose-400">*</span>
+                  <span className="text-[#9E3333]">*</span>
                 </label>
               </div>
               <input
@@ -816,7 +955,7 @@ export function EditProductModal({
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
                 required
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE]"
               />
             </div>
           </div>
@@ -824,21 +963,21 @@ export function EditProductModal({
           {/* Descriptions */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] text-slate-400 block">{isFa ? 'توضیحات فارسی' : 'Description (Farsi)'}</label>
+              <label className="text-[11px] text-[#8A8177] block">{isFa ? 'توضیحات فارسی' : 'Description (Farsi)'}</label>
               <textarea
                 value={descFa}
                 onChange={(e) => setDescFa(e.target.value)}
                 rows={2}
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 resize-none"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] resize-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] text-slate-400 block">{isFa ? 'توضیحات انگلیسی' : 'Description (English)'}</label>
+              <label className="text-[11px] text-[#8A8177] block">{isFa ? 'توضیحات انگلیسی' : 'Description (English)'}</label>
               <textarea
                 value={descEn}
                 onChange={(e) => setDescEn(e.target.value)}
                 rows={2}
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 resize-none"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] resize-none"
               />
             </div>
           </div>
@@ -846,9 +985,9 @@ export function EditProductModal({
           {/* Category & Material */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] text-amber-400 font-bold block flex items-center justify-between">
+              <label className="text-[11px] text-[#C4A47C] font-bold block flex items-center justify-between">
                 <span>{isFa ? 'دسته‌بندی اصلی (قابل تغییر)' : 'Main Category (Editable)'}</span>
-                <span className="text-[9px] text-slate-500 font-mono">({isFa ? 'تغییر نوع اثر' : 'Change Type'})</span>
+                <span className="text-[9px] text-[#8A8177] font-mono">({isFa ? 'تغییر نوع اثر' : 'Change Type'})</span>
               </label>
               <select
                 value={categorySlug}
@@ -860,15 +999,20 @@ export function EditProductModal({
                     setMaterial(nextMaterials[0]?.value || 'carpet');
                   }
                 }}
-                className="w-full bg-slate-950 border border-amber-500/30 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold focus:border-amber-500 focus:outline-none"
+                className="w-full bg-[#141210] border border-[#9C7A54]/35 rounded-xl px-3 py-2 text-xs text-[#F7F4EE] font-bold focus:border-[#C4A47C] focus:outline-none"
               >
                 {categories
                   .filter((c) => c.isActive || c.slug === categorySlug)
                   .map((cat) => {
+                    const initialBase = resolveBaseType(initialCategorySlug, categories);
+                    const targetBase = resolveBaseType(cat.slug, categories);
+                    const lockedAcrossSculpture =
+                      isImageLocked && (initialBase === 'sculpture') !== (targetBase === 'sculpture');
                     const isAllowed =
-                      user?.role === 'admin' ||
-                      cat.slug === initialCategorySlug ||
-                      allowedCategories.includes(cat.slug);
+                      !lockedAcrossSculpture &&
+                      (user?.role === 'admin' ||
+                        cat.slug === initialCategorySlug ||
+                        allowedCategories.includes(cat.slug));
                     return (
                       <option key={cat.slug} value={cat.slug} disabled={!isAllowed}>
                         {isFa ? cat.nameFa : cat.nameEn}
@@ -879,11 +1023,11 @@ export function EditProductModal({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] text-slate-400 block">{isFa ? 'جنس / متریال' : 'Material'}</label>
+              <label className="text-[11px] text-[#8A8177] block">{isFa ? 'جنس / متریال' : 'Material'}</label>
               <select
                 value={material}
                 onChange={(e) => setMaterial(e.target.value)}
-                className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold focus:border-amber-500 focus:outline-none"
+                className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] font-bold focus:border-[#C4A47C] focus:outline-none"
               >
                 {availableMaterials.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -901,30 +1045,30 @@ export function EditProductModal({
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-400 block">{isFa ? 'عرض (سانتی‌متر)' : 'Width (cm)'}</label>
+                <label className="text-[11px] text-[#8A8177] block">{isFa ? 'عرض (سانتی‌متر)' : 'Width (cm)'}</label>
                 <input
                   type="number"
                   value={width}
                   onChange={(e) => handleWidthChange(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] font-bold focus:outline-none focus:border-[#C4A47C]"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-400 block">{isFa ? 'طول (سانتی‌متر)' : 'Height (cm)'}</label>
+                <label className="text-[11px] text-[#8A8177] block">{isFa ? 'طول (سانتی‌متر)' : 'Height (cm)'}</label>
                 <input
                   type="number"
                   value={height}
                   onChange={(e) => handleHeightChange(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] font-bold focus:outline-none focus:border-[#C4A47C]"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-slate-400 block">{isFa ? 'هشتگ‌ها (با ویرگول)' : 'Tags (comma separated)'}</label>
+                <label className="text-[11px] text-[#8A8177] block">{isFa ? 'هشتگ‌ها (با ویرگول)' : 'Tags (comma separated)'}</label>
                 <input
                   type="text"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100"
+                  className="w-full bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE]"
                 />
               </div>
             </div>
@@ -949,8 +1093,8 @@ export function EditProductModal({
                       }}
                       className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-amber-500 text-slate-950 border-amber-500'
-                          : 'bg-slate-950 text-slate-300 border-white/10 hover:border-amber-500/50'
+                          ? 'bg-[#9C7A54] text-[#F7F4EE] border-[#9C7A54]'
+                          : 'bg-[#141210] text-[#D6CEC1] border-[#2E2924] hover:border-[#C4A47C]/60'
                       }`}
                     >
                       #{tagVal}
@@ -960,9 +1104,9 @@ export function EditProductModal({
               </div>
             )}
             {imageAspect && (
-              <div className="flex items-center justify-between p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#9C7A54]/15 border border-[#9C7A54]/30 text-[11px] text-[#C4A47C]">
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C4A47C]" />
                   <span>
                     {isFa 
                       ? `نسبت ابعاد عکس: ۱ به ${(1 / imageAspect).toFixed(2)} (همگام با تصویر)`
@@ -975,7 +1119,7 @@ export function EditProductModal({
                     const wNum = parseFloat(width) || 150;
                     setHeight(Math.round(wNum / imageAspect).toString());
                   }}
-                  className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[#9C7A54]/25 hover:bg-[#9C7A54]/40 text-[#F7F4EE] text-[10px] font-bold transition-all cursor-pointer"
                 >
                   {isFa ? 'تطبیق ابعاد' : 'Sync Ratio'}
                 </button>
@@ -984,12 +1128,12 @@ export function EditProductModal({
           </div>
 
           {/* Per-product Ordering Unit & Max Qty Override */}
-          <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-[#2E2924] bg-[#141210]/70 p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-200">
-                {isFa ? 'واحد شمارش و سقف خرید اختصاصی این اثر (اختیاری)' : 'Artwork Ordering Unit & Max Quantity Override (Optional)'}
+              <span className="text-[11px] font-bold text-[#F7F4EE]">
+                {isFa ? 'واحد شمارش و سقف انتخاب اختصاصی این اثر (اختیاری)' : 'Artwork Ordering Unit & Max Quantity Override (Optional)'}
               </span>
-              <span className="text-[10px] text-slate-400 tabular-nums">
+              <span className="text-[10px] text-[#8A8177] tabular-nums">
                 {isFa
                   ? `پیش‌فرض دسته: ${catRules.unitLabelFa} · ${catRules.maxOrderQty != null ? `حداکثر ${catRules.maxOrderQty}` : 'نامحدود'}`
                   : `Effective: ${catRules.unitLabelEn} · ${catRules.maxOrderQty ?? 'Unlimited'}`}
@@ -997,28 +1141,28 @@ export function EditProductModal({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-[10px] text-slate-400">{isFa ? 'واحد فارسی (مثلاً رول، تخته)' : 'Unit (Persian)'}</span>
+                <span className="text-[10px] text-[#8A8177]">{isFa ? 'واحد فارسی (مثلاً عدد، تابلو، قاب)' : 'Unit (Persian)'}</span>
                 <input
                   type="text"
                   value={unitLabelFa}
                   onChange={e => setUnitLabelFa(e.target.value)}
                   placeholder={catRules.unitLabelFa}
-                  className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100"
+                  className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE]"
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[10px] text-slate-400">{isFa ? 'واحد انگلیسی (مثلاً Roll)' : 'Unit (English)'}</span>
+                <span className="text-[10px] text-[#8A8177]">{isFa ? 'واحد انگلیسی (مثلاً Piece)' : 'Unit (English)'}</span>
                 <input
                   type="text"
                   dir="ltr"
                   value={unitLabelEn}
                   onChange={e => setUnitLabelEn(e.target.value)}
                   placeholder={catRules.unitLabelEn}
-                  className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100"
+                  className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE]"
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[10px] text-slate-400">{isFa ? 'سقف خرید در هر سبد (خالی = پیش‌فرض)' : 'Max Order Qty (empty = inherit)'}</span>
+                <span className="text-[10px] text-[#8A8177]">{isFa ? 'سقف انتخاب در هر سبد (خالی = پیش‌فرض)' : 'Max Order Qty (empty = inherit)'}</span>
                 <input
                   type="number"
                   min="1"
@@ -1026,16 +1170,16 @@ export function EditProductModal({
                   value={maxOrderQty}
                   onChange={e => setMaxOrderQty(e.target.value)}
                   placeholder={catRules.maxOrderQty != null ? String(catRules.maxOrderQty) : (isFa ? 'پیش‌فرض دسته' : 'Category default')}
-                  className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-100 tabular-nums"
+                  className="w-full bg-[#181614] border border-[#2E2924] rounded-xl px-3 py-2 text-xs text-[#F7F4EE] tabular-nums"
                 />
               </label>
             </div>
           </div>
 
           {supportsSizeVariants && (
-            <div className="rounded-xl border border-amber-500/30 bg-slate-950/80 p-3.5 space-y-3">
+            <div className="rounded-xl border border-[#9C7A54]/30 bg-[#141210]/80 p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#C4A47C]">
                   <Layers className="w-3.5 h-3.5" />
                   <span>
                     {isFa
@@ -1057,7 +1201,7 @@ export function EditProductModal({
                       },
                     ])
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] text-[11px] font-black flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{isFa ? 'افزودن سایز و قیمت جدید' : 'Add Size Variant'}</span>
@@ -1065,7 +1209,7 @@ export function EditProductModal({
               </div>
 
               {sizeVariants.length === 0 ? (
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#8A8177]">
                   {isFa
                     ? 'در صورت نیاز، اندازه‌های مختلف اثر و قیمت هرکدام را اضافه کنید.'
                     : 'Add multiple sizes with distinct dimensions and prices for this artwork.'}
@@ -1075,10 +1219,10 @@ export function EditProductModal({
                   {sizeVariants.map((variant, idx) => (
                     <div
                       key={variant.id}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-white/10 bg-slate-900 p-2.5"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-[#2E2924] bg-[#181614] p-2.5"
                     >
                       <label className="sm:col-span-4 space-y-1 block">
-                        <span className="text-[10px] text-slate-400">{isFa ? 'نام اندازه (مثلاً ۵۰ × ۷۰ سانتی‌متر)' : 'Size Label'}</span>
+                        <span className="text-[10px] text-[#8A8177]">{isFa ? 'نام اندازه (مثلاً ۵۰ × ۷۰ سانتی‌متر)' : 'Size Label'}</span>
                         <input
                           type="text"
                           value={variant.label}
@@ -1088,11 +1232,11 @@ export function EditProductModal({
                             )
                           }
                           placeholder={isFa ? 'مثلاً ۵۰ × ۷۰ سانتی‌متر' : 'e.g. 50 × 70 cm'}
-                          className="w-full bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-100"
+                          className="w-full bg-[#141210] border border-[#2E2924] rounded-lg px-2.5 py-1.5 text-xs text-[#F7F4EE]"
                         />
                       </label>
                       <label className="sm:col-span-2 space-y-1 block">
-                        <span className="text-[10px] text-slate-400">{isFa ? 'عرض (cm)' : 'W (cm)'}</span>
+                        <span className="text-[10px] text-[#8A8177]">{isFa ? 'عرض (cm)' : 'W (cm)'}</span>
                         <input
                           type="number"
                           min="1"
@@ -1104,11 +1248,11 @@ export function EditProductModal({
                               )
                             )
                           }
-                          className="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-100 tabular-nums"
+                          className="w-full bg-[#141210] border border-[#2E2924] rounded-lg px-2 py-1.5 text-xs text-[#F7F4EE] tabular-nums"
                         />
                       </label>
                       <label className="sm:col-span-2 space-y-1 block">
-                        <span className="text-[10px] text-slate-400">{isFa ? 'طول (cm)' : 'H (cm)'}</span>
+                        <span className="text-[10px] text-[#8A8177]">{isFa ? 'طول (cm)' : 'H (cm)'}</span>
                         <input
                           type="number"
                           min="1"
@@ -1120,11 +1264,11 @@ export function EditProductModal({
                               )
                             )
                           }
-                          className="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-100 tabular-nums"
+                          className="w-full bg-[#141210] border border-[#2E2924] rounded-lg px-2 py-1.5 text-xs text-[#F7F4EE] tabular-nums"
                         />
                       </label>
                       <label className="sm:col-span-3 space-y-1 block">
-                        <span className="text-[10px] text-slate-400">{isFa ? 'قیمت (تومان)' : 'Price'}</span>
+                        <span className="text-[10px] text-[#8A8177]">{isFa ? 'قیمت (تومان)' : 'Price'}</span>
                         <input
                           type="text"
                           inputMode="numeric"
@@ -1137,7 +1281,7 @@ export function EditProductModal({
                               )
                             );
                           }}
-                          className="w-full bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 tabular-nums"
+                          className="w-full bg-[#141210] border border-[#2E2924] rounded-lg px-2.5 py-1.5 text-xs text-[#F7F4EE] tabular-nums"
                         />
                       </label>
                       <div className="sm:col-span-1 flex justify-end">
@@ -1145,7 +1289,7 @@ export function EditProductModal({
                           type="button"
                           onClick={() => setSizeVariants((prev) => prev.filter((_, i) => i !== idx))}
                           title={isFa ? 'حذف سایز' : 'Remove size'}
-                          className="p-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 cursor-pointer"
+                          className="p-2 rounded-lg bg-[#9E3333]/20 text-[#FAEAEA] hover:bg-[#9E3333]/35 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1157,13 +1301,13 @@ export function EditProductModal({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
+          <div className="flex items-center justify-between pt-4 border-t border-[#2E2924]">
             {onDelete ? (
               <button
                 type="button"
                 onClick={handleDeleteProductClick}
                 disabled={deleting}
-                className="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#9E3333]/20 text-[#FAEAEA] hover:bg-[#9E3333]/35 text-xs font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleting ? (isFa ? 'در حال حذف...' : 'Deleting...') : (isFa ? 'حذف اثر' : 'Delete Artwork')}
@@ -1174,17 +1318,17 @@ export function EditProductModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#221F1C] hover:bg-[#2B2623] text-[#D6CEC1] text-xs font-bold transition-all cursor-pointer"
               >
                 {isFa ? 'انصراف' : 'Cancel'}
               </button>
               <button
                 type="submit"
-                disabled={saving || uploadingImage}
-                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                disabled={saving || uploadingImage || uploadingGlb}
+                className="px-5 py-2 rounded-xl bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 {saving ? (
-                  <div className="w-3 h-3 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-3 h-3 border-2 border-[#F7F4EE] border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <Check className="w-3.5 h-3.5" />

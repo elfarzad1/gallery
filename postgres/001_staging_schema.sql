@@ -29,7 +29,9 @@ create table if not exists public.users (
   max_collections integer not null default 5,
   allow_direct_chat boolean not null default false,
   ban_reason text,
-  store_sort_order integer not null default 1000
+  store_sort_order integer not null default 1000,
+  sculpture_ar_enabled boolean not null default false,
+  sculpture_ar_limit integer not null default 0
 );
 
 create table if not exists public.categories (
@@ -39,7 +41,7 @@ create table if not exists public.categories (
   name_en text not null,
   description_fa text,
   description_en text,
-  base_type text not null check (base_type in ('rug', 'table-rug', 'floor-covering', 'wall-covering')),
+  base_type text not null check (base_type in ('rug', 'table-rug', 'sculpture')),
   filters_config jsonb not null default '["color","material","weave","size","price","collection","hashtags"]'::jsonb,
   hashtags jsonb not null default '[]'::jsonb,
   materials_config jsonb not null default '[]'::jsonb,
@@ -97,7 +99,9 @@ create table if not exists public.products (
   discount_starts_at bigint,
   discount_ends_at bigint,
   discount_updated_at bigint,
-  size_variants jsonb not null default '[]'::jsonb
+  size_variants jsonb not null default '[]'::jsonb,
+  glb_file_url text,
+  glb_file_size_bytes bigint
 );
 
 create table if not exists public.hero_slides (
@@ -313,8 +317,12 @@ alter table if exists public.users add column if not exists max_collections inte
 alter table if exists public.users add column if not exists allow_direct_chat boolean not null default false;
 alter table if exists public.users add column if not exists ban_reason text;
 alter table if exists public.users add column if not exists store_sort_order integer not null default 1000;
+alter table if exists public.users add column if not exists sculpture_ar_enabled boolean not null default false;
+alter table if exists public.users add column if not exists sculpture_ar_limit integer not null default 0;
 alter table if exists public.categories add column if not exists has_size_variants boolean not null default false;
 alter table if exists public.products add column if not exists size_variants jsonb not null default '[]'::jsonb;
+alter table if exists public.products add column if not exists glb_file_url text;
+alter table if exists public.products add column if not exists glb_file_size_bytes bigint;
 alter table if exists public.order_items add column if not exists variant_id text;
 alter table if exists public.order_items add column if not exists variant_label text;
 alter table if exists public.products add column if not exists seller_name_en text;

@@ -84,12 +84,12 @@ export default function ProductReviewsModal({
       setNewRating(5);
       setSuccessMsg(
         isFa
-          ? 'نظر شما ثبت شد و پس از تایید مدیریت در صفحه محصول منتشر می‌شود (وضعیت در بخش «نظرات من» قابل پیگیری است).'
-          : 'Your review was saved and awaits admin approval.'
+          ? 'یادداشت شما ثبت شد و پس از تایید کیوریتور در شناسنامه اثر منتشر می‌شود (وضعیت در حساب کاربری قابل پیگیری است).'
+          : 'Your review was saved and awaits curatorial approval.'
       );
       setTimeout(() => setSuccessMsg(''), 5000);
     } catch (err: any) {
-      setErrorMsg(err.message || 'خطا در ثبت نظر');
+      setErrorMsg(err.message || 'خطا در ثبت دیدگاه');
     } finally {
       setSubmitting(false);
     }
@@ -101,7 +101,7 @@ export default function ProductReviewsModal({
     } catch (err: any) {
       showAppToast({
         type: 'error',
-        title: isFa ? 'خطا در حذف نظر' : 'Delete error',
+        title: isFa ? 'خطا در حذف دیدگاه' : 'Delete error',
         message: err.message,
       });
     }
@@ -117,40 +117,40 @@ export default function ProductReviewsModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           dir={isFa ? 'rtl' : 'ltr'}
-          className="npv-dialog relative w-full max-w-2xl bg-[#f7f6f2] border border-[#dce4db] rounded-3xl shadow-2xl overflow-hidden text-[#25332d] flex flex-col max-h-[90dvh]"
+          className="relative w-full max-w-2xl bg-[#F7F4EE] border border-[#E2DBD0] rounded-3xl shadow-2xl overflow-hidden text-[#1C1B18] flex flex-col max-h-[90dvh]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/80">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2DBD0] bg-[#FAF8F4]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
+              <div className="w-10 h-10 rounded-xl bg-[#EFE5D8] border border-[#9C7A54]/30 flex items-center justify-center text-[#9C7A54]">
+                <Star className="w-5 h-5 fill-[#9C7A54] text-[#9C7A54]" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  {isFa ? 'نظرات و امتیاز خریداران' : 'Customer Reviews & Ratings'}
+                <h3 className="text-sm font-bold text-[#1C1B18] flex items-center gap-2">
+                  {isFa ? 'نقد و دیدگاه‌های مجموعه‌داران' : 'Collector Impressions & Ratings'}
                 </h3>
-                <p className="text-xs text-slate-400 truncate max-w-sm mt-0.5">{productTitle}</p>
+                <p className="text-xs text-[#6E675F] truncate max-w-sm mt-0.5">{productTitle}</p>
               </div>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-xl text-[#6E675F] hover:text-[#1C1B18] hover:bg-[#EFEAE0] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Rating Summary Bar */}
-          <div className="p-4 bg-slate-950/40 border-b border-slate-800/80 flex items-center justify-between gap-4">
+          <div className="p-4 bg-[#EFEAE0] border-b border-[#E2DBD0] flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="text-3xl font-black text-amber-400">{avgRating}</div>
+              <div className="text-3xl font-black text-[#9C7A54]">{avgRating}</div>
               <div>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -158,14 +158,14 @@ export default function ProductReviewsModal({
                       key={star}
                       className={`w-4 h-4 ${
                         star <= Math.round(avgRating)
-                          ? 'text-amber-400 fill-amber-400'
-                          : 'text-slate-700'
+                          ? 'text-[#9C7A54] fill-[#9C7A54]'
+                          : 'text-[#D6CEC1]'
                       }`}
                     />
                   ))}
                 </div>
-                <div className="text-xs text-slate-400 mt-1">
-                  {isFa ? `بر اساس ${reviewCount} نظر ثبت‌شده` : `Based on ${reviewCount} reviews`}
+                <div className="text-xs text-[#6E675F] mt-1">
+                  {isFa ? `بر اساس ${reviewCount} دیدگاه ثبت‌شده` : `Based on ${reviewCount} impressions`}
                 </div>
               </div>
             </div>
@@ -175,10 +175,10 @@ export default function ProductReviewsModal({
           {/* Body Content */}
           <div className="p-6 overflow-y-auto space-y-6 flex-1">
             {/* Submit Form */}
-            <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3">
+            <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-200">
-                  {isFa ? 'امتیاز شما به این محصول:' : 'Your Rating:'}
+                <label className="text-xs font-bold text-[#1C1B18]">
+                  {isFa ? 'امتیاز شما به این اثر هنری:' : 'Your Rating:'}
                 </label>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -188,13 +188,13 @@ export default function ProductReviewsModal({
                       onClick={() => setNewRating(star)}
                       aria-label={isFa ? `امتیاز ${star} از ۵` : `${star} out of 5 stars`}
                       aria-pressed={star === newRating}
-                      className="flex h-11 w-11 items-center justify-center hover:scale-110 transition-transform"
+                      className="flex h-11 w-11 items-center justify-center hover:scale-110 transition-transform cursor-pointer"
                     >
                       <Star
                         className={`w-6 h-6 ${
                           star <= newRating
-                            ? 'text-amber-400 fill-amber-400'
-                            : 'text-slate-700 hover:text-amber-400/50'
+                            ? 'text-[#9C7A54] fill-[#9C7A54]'
+                            : 'text-[#D6CEC1] hover:text-[#9C7A54]/60'
                         }`}
                       />
                     </button>
@@ -206,21 +206,21 @@ export default function ProductReviewsModal({
                 <textarea
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
-                  placeholder={isFa ? 'تجربه خود را از کیفیت، بافت یا تست آنلاین این محصول بنویسید...' : 'Share your experience with this product...'}
+                  placeholder={isFa ? 'تجربه و برداشت خود را از زیبایی‌شناسی، بافت یا نمایش آنلاین این اثر بنویسید...' : 'Share your impression of this artwork...'}
                   rows={3}
-                  className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl focus:outline-none focus:border-amber-500/50 text-slate-100 placeholder-slate-500 resize-none"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#9C7A54] text-[#1C1B18] placeholder-[#8A8177] resize-none"
                 />
               </div>
 
               {errorMsg && (
-                <div className="flex items-center gap-2 text-xs text-rose-400 bg-rose-500/10 p-2.5 rounded-lg border border-rose-500/20">
+                <div className="flex items-center gap-2 text-xs text-[#9E3333] bg-[#FAEAEA] p-2.5 rounded-lg border border-[#9E3333]/25">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
               {successMsg && (
-                <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 p-2.5 rounded-lg border border-emerald-500/20">
+                <div className="flex items-center gap-2 text-xs text-[#2F684E] bg-[#E8F2EC] p-2.5 rounded-lg border border-[#2F684E]/25">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{successMsg}</span>
                 </div>
@@ -230,40 +230,40 @@ export default function ProductReviewsModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex min-h-11 items-center gap-2 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white font-bold text-xs transition-colors disabled:opacity-50"
+                  className="flex min-h-11 items-center gap-2 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  {submitting ? (isFa ? 'در حال ثبت...' : 'Submitting...') : (isFa ? 'ثبت نظر و امتیاز' : 'Submit Review')}
+                  {submitting ? (isFa ? 'در حال ثبت...' : 'Submitting...') : (isFa ? 'ثبت دیدگاه و امتیاز' : 'Submit Impression')}
                 </button>
               </div>
             </form>
 
             {/* Reviews List */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-slate-300 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-amber-400" />
-                {isFa ? 'نظرات خریداران' : 'Reviews List'}
+              <h4 className="text-xs font-bold text-[#1C1B18] flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-[#9C7A54]" />
+                {isFa ? 'دیدگاه‌های مخاطبان' : 'Collector Impressions'}
               </h4>
 
               {reviews.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
-                  {isFa ? 'هنوز نظری برای این محصول ثبت نشده است. اولین نفری باشید که نظر می‌دهید!' : 'No reviews yet. Be the first to leave a review!'}
+                <div className="py-8 text-center text-xs text-[#6E675F] border border-dashed border-[#D6CEC1] rounded-xl bg-white">
+                  {isFa ? 'هنوز دیدگاهی برای این اثر ثبت نشده است. اولین نفری باشید که یادداشت می‌نویسید!' : 'No impressions yet. Be the first to share one!'}
                 </div>
               ) : (
                 <div className="space-y-2.5">
                   {reviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="p-3.5 rounded-xl bg-slate-950/40 border border-slate-800/80 space-y-2 relative group"
+                      className="p-3.5 rounded-xl bg-white border border-[#E2DBD0] space-y-2 relative group"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-amber-400 border border-slate-700">
+                          <div className="w-7 h-7 rounded-full bg-[#EFE5D8] flex items-center justify-center text-xs font-bold text-[#9C7A54] border border-[#E2DBD0]">
                             {rev.userName ? rev.userName[0].toUpperCase() : 'U'}
                           </div>
                           <div>
-                            <span className="text-xs font-bold text-slate-200">{rev.userName}</span>
-                            <span className="text-[10px] text-slate-500 block">
+                            <span className="text-xs font-bold text-[#1C1B18]">{rev.userName}</span>
+                            <span className="text-[10px] text-[#6E675F] block">
                               {new Date(rev.createdAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}
                             </span>
                           </div>
@@ -276,8 +276,8 @@ export default function ProductReviewsModal({
                                 key={s}
                                 className={`w-3.5 h-3.5 ${
                                   s <= rev.rating
-                                    ? 'text-amber-400 fill-amber-400'
-                                    : 'text-slate-800'
+                                    ? 'text-[#9C7A54] fill-[#9C7A54]'
+                                    : 'text-[#E2DBD0]'
                                 }`}
                               />
                             ))}
@@ -286,8 +286,8 @@ export default function ProductReviewsModal({
                           {canDeleteReview(rev.sellerId, rev.userId) && (
                             <button
                               onClick={() => handleDelete(rev.id)}
-                              className="p-1 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors"
-                              title={isFa ? 'حذف این نظر' : 'Delete review'}
+                              className="p-1 text-[#6E675F] hover:text-[#9E3333] hover:bg-[#FAEAEA] rounded transition-colors cursor-pointer"
+                              title={isFa ? 'حذف این دیدگاه' : 'Delete impression'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -295,7 +295,7 @@ export default function ProductReviewsModal({
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-300 leading-relaxed pr-9">{rev.comment}</p>
+                      <p className="text-xs text-[#1C1B18] leading-relaxed pr-9">{rev.comment}</p>
                     </div>
                   ))}
                 </div>

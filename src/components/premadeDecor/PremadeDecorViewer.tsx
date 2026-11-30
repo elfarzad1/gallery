@@ -754,7 +754,7 @@ export default function PremadeDecorViewer({
     }
   };
 
-  const activeRugTitle = activeRug?.titleFa || activeRug?.title || activeRug?.nameFa || (isFa ? `فرش مدل ${activeRugIndex + 1}` : `Rug #${activeRugIndex + 1}`);
+  const activeRugTitle = activeRug?.titleFa || activeRug?.title || activeRug?.nameFa || (isFa ? `اثر شماره ${activeRugIndex + 1}` : `Artwork #${activeRugIndex + 1}`);
 
   // Formatted Code String for Exporting JSON
   const exportJsonCode = JSON.stringify({
@@ -770,17 +770,17 @@ export default function PremadeDecorViewer({
   };
 
   return (
-    <div dir={isFa ? 'rtl' : 'ltr'} className={`min-h-[100dvh] w-full ${isLight ? 'bg-[#f7f6f2] text-[#25332d]' : 'bg-[#101813] text-white'} flex flex-col transition-colors select-none overflow-y-auto pb-[env(safe-area-inset-bottom)]`}>
+    <div dir={isFa ? 'rtl' : 'ltr'} className={`min-h-[100dvh] w-full ${isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'} flex flex-col transition-colors select-none overflow-y-auto pb-[env(safe-area-inset-bottom)]`}>
       {/* Header Bar */}
       <header className={`px-3 sm:px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 z-30 backdrop-blur-md ${
-        isLight ? 'bg-[#f7f6f2] border-[#e3e9e1]' : 'bg-[#17231b] border-white/10'
+        isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
       }`}>
         <div className="flex min-w-0 items-center gap-2">
           <button
             onClick={onBack}
-            aria-label={isFa ? 'بازگشت به انتخاب دکور' : 'Back to rooms'}
-            className={`h-11 w-11 shrink-0 flex items-center justify-center rounded-xl transition-all ${
-              isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+            aria-label={isFa ? 'بازگشت به انتخاب فضا' : 'Back to spaces'}
+            className={`h-11 w-11 shrink-0 flex items-center justify-center rounded-xl transition-all cursor-pointer ${
+              isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18]' : 'bg-[#2B2623] hover:bg-[#38322E] text-[#F7F4EE]'
             }`}
           >
             {isFa ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
@@ -790,28 +790,28 @@ export default function PremadeDecorViewer({
             <h2 className="text-sm md:text-base font-bold line-clamp-1 flex items-center gap-2">
               <span>{isFa ? scene.titleFa : scene.titleEn}</span>
               {isAdmin && (
-                <span className="text-[10px] bg-amber-500/20 text-amber-500 border border-amber-500/40 px-2 py-0.5 rounded-md font-extrabold flex items-center gap-1">
+                <span className="text-[10px] bg-[#9C7A54]/15 text-[#9C7A54] border border-[#9C7A54]/35 px-2 py-0.5 rounded-md font-extrabold flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
-                  {isFa ? 'مدیر سیستم' : 'Admin'}
+                  {isFa ? 'کیوریتور و مدیر' : 'Admin'}
                 </span>
               )}
             </h2>
-            <p className="text-[11px] text-slate-400">
-              {isFa ? `پارچه مبل: ${activeFabric.nameFa}` : `Sofa Fabric: ${activeFabric.nameEn}`}
+            <p className={`text-[11px] ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
+              {isFa ? `پوشش مبلمان فضا: ${activeFabric.nameFa}` : `Sofa Fabric: ${activeFabric.nameEn}`}
             </p>
           </div>
         </div>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2">
-          {isAdmin && <button type="button" onClick={() => setShowAdminTools(value => !value)} aria-expanded={showAdminTools} className="min-h-11 rounded-xl border border-[#94a99a] px-3 text-xs font-bold"><Settings2 className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{isFa ? 'ابزار مدیر' : 'Admin tools'}</span></button>}
+          {isAdmin && <button type="button" onClick={() => setShowAdminTools(value => !value)} aria-expanded={showAdminTools} className={`min-h-11 rounded-xl border px-3 text-xs font-bold cursor-pointer ${isLight ? 'border-[#D6CEC1] text-[#1C1B18] hover:bg-[#EFEAE0]' : 'border-[#38322E] text-[#F7F4EE] hover:bg-[#2B2623]'}`}><Settings2 className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{isFa ? 'ابزار مدیر' : 'Admin tools'}</span></button>}
           {/* Fullscreen Mode Button ("دیدن تمام صفحه") */}
           <button
             onClick={handleEnterFullscreen}
-            className="min-h-11 px-3 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
+            className="min-h-11 px-3 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
             title={isFa ? 'نمایش تمام صفحه' : 'View Fullscreen'}
           >
-            <Maximize2 className="w-4 h-4 text-cyan-200" />
+            <Maximize2 className="w-4 h-4 text-[#C4A47C]" />
             <span className="hidden sm:inline">{isFa ? 'دیدن تمام صفحه' : 'Fullscreen'}</span>
           </button>
 
@@ -819,8 +819,8 @@ export default function PremadeDecorViewer({
           <button
             onClick={handleDownloadSnapshot}
             disabled={downloading}
-            aria-label={isFa ? 'ذخیره عکس دکور' : 'Save room image'}
-            className="min-h-11 px-3 rounded-xl border border-[#94a99a] text-xs font-bold flex items-center gap-2"
+            aria-label={isFa ? 'ذخیره تصویر چیدمان' : 'Save room image'}
+            className={`min-h-11 px-3 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer ${isLight ? 'border-[#D6CEC1] text-[#1C1B18] hover:bg-[#EFEAE0]' : 'border-[#38322E] text-[#F7F4EE] hover:bg-[#2B2623]'}`}
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">{isFa ? 'ذخیره عکس' : 'Save Image'}</span>
@@ -831,21 +831,21 @@ export default function PremadeDecorViewer({
       {/* ADMIN EXCLUSIVE TOOLBAR BAR */}
       {isAdmin && showAdminTools && (
         <div className={`px-4 py-2.5 border-b z-20 flex flex-wrap items-center justify-between gap-3 text-xs ${
-          isLight ? 'bg-amber-500/10 border-amber-200/60 text-slate-800' : 'bg-amber-950/30 border-amber-500/20 text-amber-100'
+          isLight ? 'bg-[#EFE5D8] border-[#D6CEC1] text-[#1C1B18]' : 'bg-[#221D17] border-[#38322E] text-[#EFE5D8]'
         }`}>
-          <div className="flex items-center gap-2 font-bold text-amber-600 dark:text-amber-400">
-            <Settings2 className="w-4 h-4 text-amber-500 animate-spin-slow" />
-            <span>{isFa ? 'ابزارهای تخصصی ادمین:' : 'Admin Positioning & Masking Tools:'}</span>
+          <div className="flex items-center gap-2 font-bold text-[#9C7A54]">
+            <Settings2 className="w-4 h-4" />
+            <span>{isFa ? 'ابزارهای تخصصی تنظیم پرسپکتیو و ماسک:' : 'Admin Positioning & Masking Tools:'}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Mode 1: Perspective Quad Calibration */}
             <button
               onClick={() => setAdminToolMode(adminToolMode === 'perspective' ? 'none' : 'perspective')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 adminToolMode === 'perspective'
-                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 ring-2 ring-amber-400'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                  ? 'bg-[#9C7A54] text-white shadow-sm'
+                  : 'bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE]'
               }`}
             >
               <Grid className="w-3.5 h-3.5" />
@@ -855,16 +855,16 @@ export default function PremadeDecorViewer({
             {/* Mode 2: Furniture Occlusion Masking */}
             <button
               onClick={() => setAdminToolMode(adminToolMode === 'masking' ? 'none' : 'masking')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 adminToolMode === 'masking'
-                  ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/30 ring-2 ring-rose-400'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                  ? 'bg-[#9E3333] text-white shadow-sm'
+                  : 'bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE]'
               }`}
             >
               <Scissors className="w-3.5 h-3.5" />
               <span>{isFa ? '۲. ماسک‌گذاری دستی' : '2. Manual Masking'}</span>
               {maskPolygons.length > 0 && (
-                <span className="bg-rose-950 text-rose-200 text-[10px] px-1.5 py-0.2 rounded-full font-black">
+                <span className="bg-black/30 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">
                   {maskPolygons.length}
                 </span>
               )}
@@ -874,10 +874,8 @@ export default function PremadeDecorViewer({
             <button
               onClick={handleAiDetectMasks}
               disabled={isDetectingMasks}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white shadow-lg shadow-indigo-500/30 disabled:opacity-60 cursor-pointer ${
-                isDetectingMasks ? 'animate-pulse' : ''
-              }`}
-              title={isFa ? 'تشخیص خودکار پوشش‌های مبل روی ۴ ضلعی فرش توسط هوش مصنوعی' : 'Auto-detect furniture covering rug quad using Gemini AI'}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all bg-[#2B2623] hover:bg-[#171412] text-[#C4A47C] border border-[#9C7A54]/40 disabled:opacity-60 cursor-pointer"
+              title={isFa ? 'تشخیص خودکار پوشش‌های مبل روی ۴ ضلعی اثر توسط هوش مصنوعی' : 'Auto-detect furniture covering rug quad using Gemini AI'}
             >
               {isDetectingMasks ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -894,7 +892,7 @@ export default function PremadeDecorViewer({
             {/* Save Config */}
             <button
               onClick={handleSaveToLocalStorage}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-[#2F684E] hover:bg-[#24523D] text-white font-bold flex items-center gap-1 transition-all cursor-pointer"
               title={isFa ? 'ذخیره در مرورگر' : 'Save Config'}
             >
               <Save className="w-3.5 h-3.5" />
@@ -904,7 +902,7 @@ export default function PremadeDecorViewer({
             {/* View JSON Code Modal */}
             <button
               onClick={() => setShowConfigModal(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1 transition-all"
+              className="px-2.5 py-1.5 rounded-xl bg-[#9C7A54] hover:bg-[#7D5F3E] text-white font-bold flex items-center gap-1 transition-all cursor-pointer"
               title={isFa ? 'مشاهده و کپی کد کانفیگ' : 'View Code'}
             >
               <Copy className="w-3.5 h-3.5" />
@@ -914,7 +912,7 @@ export default function PremadeDecorViewer({
             {/* Reset Defaults */}
             <button
               onClick={handleResetToDefaults}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all"
+              className="p-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] transition-all cursor-pointer"
               title={isFa ? 'بازنشانی به تنظیمات پیش‌فرض' : 'Reset Defaults'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -925,9 +923,9 @@ export default function PremadeDecorViewer({
 
       {/* ADMIN MASKING SUB-TOOLBAR */}
       {isAdmin && adminToolMode === 'masking' && (
-        <div className="bg-rose-950/90 text-rose-100 px-4 py-2 text-xs border-b border-rose-800 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div className="bg-[#2D1717] text-[#FAEAEA] px-4 py-2 text-xs border-b border-[#9E3333]/50 flex flex-wrap items-center justify-between gap-3 z-20">
           <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-rose-300" />
+            <Info className="w-4 h-4 text-[#E6A3A3]" />
             <span>
               {isFa 
                 ? 'راهنما: برای ایجاد یا تغییر انحناهای ماسک مبل، نقاط چندضلعی را جابجا کنید. منحنی‌سازی هوشمند انحناهای نرم مبل را هموار می‌سازد.' 
@@ -941,12 +939,12 @@ export default function PremadeDecorViewer({
               onClick={() => setUseSmoothCurves(prev => !prev)}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 useSmoothCurves 
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 shadow-sm' 
-                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                  ? 'bg-[#9C7A54]/25 text-[#EFE5D8] border border-[#9C7A54]/60 shadow-sm' 
+                  : 'bg-[#2B2623] text-[#A8A096] border border-[#38322E]'
               }`}
               title={isFa ? 'فعال/غیرفعال‌سازی منحنی‌سازی انحنای مبل با الگوریتم هوشمند' : 'Toggle AI Smooth Curves'}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C4A47C]" />
               <span>{isFa ? (useSmoothCurves ? 'انحنای هوشمند: فعال' : 'انحنای مستقیم') : (useSmoothCurves ? 'Curves: AI Smooth' : 'Curves: Straight')}</span>
             </button>
 
@@ -954,16 +952,16 @@ export default function PremadeDecorViewer({
             <button
               onClick={handleAiDetectMasks}
               disabled={isDetectingMasks}
-              className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-[#C4A47C] border border-[#9C7A54]/40 font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
               title={isFa ? 'بازتشخیص هوشمند انحناها با AI' : 'Re-detect masks with AI'}
             >
-              {isDetectingMasks ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5 text-amber-300" />}
+              {isDetectingMasks ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5 text-[#C4A47C]" />}
               <span>{isFa ? 'تشخیص مجدد AI' : 'Re-detect AI'}</span>
             </button>
 
             <button
               onClick={handleAddNewMask}
-              className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center gap-1"
+              className="px-2.5 py-1 rounded-lg bg-[#9E3333] hover:bg-[#822828] text-white font-bold flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isFa ? 'ماسک جدید' : 'New Mask'}</span>
@@ -972,7 +970,7 @@ export default function PremadeDecorViewer({
             {maskPolygons[activeMaskIndex]?.length > 0 && (
               <button
                 onClick={() => handleRemoveLastMaskPoint(activeMaskIndex)}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold"
+                className="px-2.5 py-1 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold cursor-pointer"
               >
                 {isFa ? 'حذف آخرین نقطه' : 'Undo Point'}
               </button>
@@ -981,7 +979,7 @@ export default function PremadeDecorViewer({
             {maskPolygons.length > 0 && (
               <button
                 onClick={() => handleDeleteMask(activeMaskIndex)}
-                className="px-2.5 py-1 rounded-lg bg-red-800 hover:bg-red-700 text-white font-bold flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-[#7A2323] hover:bg-[#5E1A1A] text-white font-bold flex items-center gap-1 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{isFa ? 'حذف این ماسک' : 'Delete Mask'}</span>
@@ -993,14 +991,14 @@ export default function PremadeDecorViewer({
 
       {/* AI NOTICE BANNER */}
       {isAdmin && aiNoticeFa && (
-        <div className="bg-indigo-950/95 text-indigo-100 px-4 py-2.5 text-xs border-b border-indigo-800/80 flex items-center justify-between gap-3 z-20 shadow-inner">
+        <div className="bg-[#221D17] text-[#EFE5D8] px-4 py-2.5 text-xs border-b border-[#9C7A54]/40 flex items-center justify-between gap-3 z-20">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-400 animate-pulse flex-shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#C4A47C] flex-shrink-0" />
             <span className="font-semibold">{aiNoticeFa}</span>
           </div>
           <button
             onClick={() => setAiNoticeFa(null)}
-            className="p-1 rounded-lg hover:bg-indigo-900 text-indigo-300 hover:text-white transition-colors"
+            className="p-1 rounded-lg hover:bg-[#2B2623] text-[#C4A47C] hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1014,7 +1012,7 @@ export default function PremadeDecorViewer({
           onClick={handleContainerClick}
           onPointerMove={handleContainerPointerMove}
           onPointerUp={handleContainerPointerUp}
-          className={`relative max-w-6xl w-full aspect-[16/9] rounded-2xl md:rounded-3xl overflow-hidden shadow-lg bg-black border border-slate-800 ${
+          className={`relative max-w-6xl w-full aspect-[16/9] rounded-2xl md:rounded-3xl overflow-hidden shadow-lg bg-[#141210] border border-[#2E2924] ${
             adminToolMode === 'masking' ? 'cursor-crosshair' : ''
           }`}
         >
@@ -1122,17 +1120,17 @@ export default function PremadeDecorViewer({
 
       {/* Minimalist Bottom Selector Ribbon */}
       <div className={`p-3 md:p-4 border-t z-30 backdrop-blur-xl ${
-        isLight ? 'bg-[#f7f6f2] border-[#e3e9e1]' : 'bg-[#17231b] border-white/10'
+        isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
       }`}>
         <div className="max-w-6xl mx-auto flex flex-col gap-3">
-          {/* 1. Sofa Fabric Selector ("تغییر رنگ مبل") */}
+          {/* 1. Sofa Fabric Selector ("تغییر رنگ مبلمان") */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Palette className="w-3.5 h-3.5 text-amber-500" />
-                <span>{isFa ? 'تغییر رنگ مبل:' : 'Sofa Color:'}</span>
+              <span className={`text-[11px] font-bold flex items-center gap-1.5 ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
+                <Palette className="w-3.5 h-3.5 text-[#9C7A54]" />
+                <span>{isFa ? 'تغییر رنگ مبلمان فضا:' : 'Sofa Color:'}</span>
               </span>
-              <span className="text-[11px] font-extrabold text-amber-500">
+              <span className="text-[11px] font-extrabold text-[#9C7A54]">
                 {isFa ? activeFabric.nameFa : activeFabric.nameEn}
               </span>
             </div>
@@ -1147,10 +1145,10 @@ export default function PremadeDecorViewer({
                     aria-pressed={isActive}
                     className={`min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all whitespace-nowrap flex-shrink-0 cursor-pointer ${
                       isActive 
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-2 ring-amber-500/20 shadow-sm scale-102' 
+                        ? 'border-[#9C7A54] bg-[#9C7A54]/12 text-[#9C7A54] ring-1 ring-[#9C7A54]/30 shadow-sm' 
                         : isLight 
-                          ? 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700' 
-                          : 'border-slate-800 bg-slate-800/60 hover:bg-slate-800 text-slate-300'
+                          ? 'border-[#E2DBD0] bg-[#FFFFFF] hover:bg-[#EFEAE0] text-[#1C1B18]' 
+                          : 'border-[#2E2924] bg-[#221F1C] hover:bg-[#2B2623] text-[#F7F4EE]'
                     }`}
                   >
                     <span 
@@ -1158,7 +1156,7 @@ export default function PremadeDecorViewer({
                       style={{ backgroundColor: fabric.colorHex }}
                     />
                     <span>{isFa ? fabric.nameFa : fabric.nameEn}</span>
-                    {isActive && <Check className="w-3 h-3 text-amber-500 stroke-[3]" />}
+                    {isActive && <Check className="w-3 h-3 text-[#9C7A54] stroke-[3]" />}
                   </button>
                 );
               })}
@@ -1166,22 +1164,21 @@ export default function PremadeDecorViewer({
           </div>
 
           {/* Divider */}
-          <div className="h-px bg-slate-200 dark:bg-slate-800/80 w-full" />
+          <div className={`h-px w-full ${isLight ? 'bg-[#E2DBD0]' : 'bg-[#2E2924]'}`} />
 
-          {/* 2. Carpet Selector ("تغییر فرش") */}
+          {/* 2. Artwork Selector ("تغییر اثر در فضا") */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-amber-500" />
-                <span>{isFa ? 'تغییر فرش روی زمین (۵ مدل انتخابی):' : 'Select Carpet Floor Model:'}</span>
+              <span className={`text-xs font-bold flex items-center gap-1.5 ${isLight ? 'text-[#6E675F]' : 'text-[#A8A096]'}`}>
+                <Layers className="w-3.5 h-3.5 text-[#9C7A54]" />
+                <span>{isFa ? 'تغییر اثر روی زمین (۵ اثر منتخب):' : 'Select Artwork Floor Model:'}</span>
               </span>
-
             </div>
 
             <div className="flex items-center gap-2 md:gap-3 overflow-x-auto pb-1">
               {selectedRugs.slice(0, 5).map((rug, idx) => {
                 const isActive = activeRugIndex === idx;
-                const rugTitle = rug.titleFa || rug.title || rug.nameFa || rug.name || (isFa ? `طرح ${idx + 1}` : `Model #${idx + 1}`);
+                const rugTitle = rug.titleFa || rug.title || rug.nameFa || rug.name || (isFa ? `اثر ${idx + 1}` : `Artwork #${idx + 1}`);
                 const imgUrl = getRugImageUrl(rug);
 
                 return (
@@ -1193,13 +1190,13 @@ export default function PremadeDecorViewer({
                     aria-pressed={isActive}
                     className={`group relative rounded-2xl border-2 overflow-hidden transition-all text-right flex flex-col justify-between w-24 md:w-36 flex-shrink-0 cursor-pointer ${
                       isActive 
-                        ? 'border-amber-500 ring-4 ring-amber-500/20 scale-105 shadow-lg' 
+                        ? 'border-[#9C7A54] ring-2 ring-[#9C7A54]/25 shadow-md' 
                         : isLight 
-                          ? 'border-slate-200 bg-slate-50 hover:border-amber-300' 
-                          : 'border-slate-800 bg-slate-800/40 hover:border-amber-500/50'
+                          ? 'border-[#E2DBD0] bg-[#FFFFFF] hover:border-[#9C7A54]/50' 
+                          : 'border-[#2E2924] bg-[#221F1C] hover:border-[#9C7A54]/50'
                     }`}
                   >
-                    <div className="aspect-[4/3] w-full relative overflow-hidden bg-slate-200 dark:bg-slate-800">
+                    <div className={`aspect-[4/3] w-full relative overflow-hidden ${isLight ? 'bg-[#EFEAE0]' : 'bg-[#2B2623]'}`}>
                       <img
                         src={imgUrl}
                         alt={rugTitle}
@@ -1207,7 +1204,7 @@ export default function PremadeDecorViewer({
                         className="w-full h-full object-cover transition-transform group-hover:scale-105"
                       />
                       <div className={`absolute top-1.5 right-1.5 font-black text-[10px] px-2 py-0.5 rounded-full shadow-md ${
-                        isActive ? 'bg-amber-500 text-slate-950 ring-1 ring-amber-300' : 'bg-slate-950/80 text-white'
+                        isActive ? 'bg-[#9C7A54] text-white' : 'bg-[#141210]/80 text-[#F7F4EE]'
                       }`}>
                         #{idx + 1}
                       </div>
@@ -1236,41 +1233,41 @@ export default function PremadeDecorViewer({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               className={`w-full max-w-2xl rounded-3xl p-6 shadow-2xl border flex flex-col gap-4 max-h-[85vh] ${
-                isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-slate-100'
+                isLight ? 'bg-[#FFFFFF] border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#181614] border-[#2E2924] text-[#F7F4EE]'
               }`}
             >
-              <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2 font-bold text-base text-amber-500">
+              <div className={`flex items-center justify-between border-b pb-3 ${isLight ? 'border-[#E2DBD0]' : 'border-[#2E2924]'}`}>
+                <div className="flex items-center gap-2 font-bold text-base text-[#9C7A54]">
                   <Copy className="w-5 h-5" />
                   <span>{isFa ? 'کد تنظیمات پرسپکتیو و ماسک‌گذاری (JSON)' : 'Perspective & Mask JSON Config'}</span>
                 </div>
                 <button
                   onClick={() => setShowConfigModal(false)}
-                  className="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400"
+                  className="p-1 rounded-full hover:bg-[#EFEAE0] dark:hover:bg-[#2B2623] text-[#8A8177] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#6E675F]">
                 {isFa
                   ? 'می‌توانید این کد JSON را کپی کرده و مستقیم در فایل premadeDecorScenes.ts قرار دهید تا به صورت ماندگار ذخیره شود.'
                   : 'Copy this JSON snippet and paste it directly into premadeDecorScenes.ts for permanent setup.'}
               </p>
 
-              <div className="relative flex-1 min-h-0 bg-slate-950 text-amber-300 font-mono text-xs p-4 rounded-2xl overflow-auto border border-slate-800 dir-ltr text-left">
+              <div className="relative flex-1 min-h-0 bg-[#141210] text-[#C4A47C] font-mono text-xs p-4 rounded-2xl overflow-auto border border-[#2E2924] dir-ltr text-left">
                 <pre>{exportJsonCode}</pre>
               </div>
 
               <div className="flex items-center justify-between gap-3 pt-2">
-                <span className="text-xs text-emerald-500 font-bold">
+                <span className="text-xs text-[#2F684E] font-bold">
                   {copiedNotice && (isFa ? 'کپی شد!' : 'Copied!')}
                 </span>
 
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopyJson}
-                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20"
+                    className="px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs flex items-center gap-2 cursor-pointer"
                   >
                     <Copy className="w-4 h-4" />
                     <span>{isFa ? 'کپی کد کانفیگ' : 'Copy JSON Code'}</span>
@@ -1278,7 +1275,7 @@ export default function PremadeDecorViewer({
 
                   <button
                     onClick={() => setShowConfigModal(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+                    className="px-4 py-2 rounded-xl bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18] font-bold text-xs cursor-pointer"
                   >
                     {isFa ? 'بستن' : 'Close'}
                   </button>
@@ -1296,14 +1293,14 @@ export default function PremadeDecorViewer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none"
+            className="fixed inset-0 z-50 bg-[#141210] flex flex-col justify-between overflow-hidden select-none"
           >
             {/* TOP FLOATING OVERLAY BAR */}
             <div className="absolute top-0 left-0 right-0 z-[60] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] bg-gradient-to-b from-black/95 via-black/60 to-transparent flex items-center justify-between pointer-events-auto">
               {/* Exit Button */}
               <button
                 onClick={handleExitFullscreen}
-                className="min-h-11 px-3.5 py-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-black text-xs flex items-center gap-2 shadow-xl backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+                className="min-h-11 px-3.5 py-2 rounded-xl bg-[#9E3333] hover:bg-[#822828] text-white font-black text-xs flex items-center gap-2 shadow-xl backdrop-blur-md transition-all active:scale-95 cursor-pointer"
               >
                 <X className="w-4 h-4" />
                 <span>{isFa ? 'خروج' : 'Exit'}</span>
@@ -1317,18 +1314,18 @@ export default function PremadeDecorViewer({
                   aria-expanded={isFsMenuOpen}
                   className={`min-h-11 px-3.5 py-2 rounded-xl font-black text-xs flex items-center gap-2 shadow-xl border backdrop-blur-md transition-all cursor-pointer ${
                     isFsMenuOpen
-                      ? 'bg-amber-500 text-slate-950 border-amber-400'
-                      : 'bg-slate-900/90 hover:bg-slate-800 text-amber-400 border-amber-500/40'
+                      ? 'bg-[#9C7A54] text-white border-[#C4A47C]'
+                      : 'bg-[#181614]/90 hover:bg-[#2B2623] text-[#C4A47C] border-[#9C7A54]/40'
                   }`}
                 >
-                  <Menu className="w-5 h-5 text-amber-400" />
-                  <span>{isFa ? 'تغییر مبل و فرش' : 'Options'}</span>
+                  <Menu className="w-5 h-5 text-[#C4A47C]" />
+                  <span>{isFa ? 'تغییر مبلمان و اثر' : 'Options'}</span>
                 </button>
               </div>
             </div>
 
             {/* MAIN FULLSCREEN VIEWPORT STAGE */}
-            <div className="w-full h-full flex items-center justify-center relative overflow-hidden bg-black p-0">
+            <div className="w-full h-full flex items-center justify-center relative overflow-hidden bg-[#141210] p-0">
               <div
                 ref={fsContainerRef}
                 className={`relative transition-all duration-300 overflow-hidden shadow-2xl flex items-center justify-center ${
@@ -1354,9 +1351,9 @@ export default function PremadeDecorViewer({
               </div>
             </div>
 
-            <div dir={isFa ? 'rtl' : 'ltr'} className="absolute inset-x-0 bottom-0 z-[55] space-y-2 bg-black/85 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-white sm:hidden">
+            <div dir={isFa ? 'rtl' : 'ltr'} className="absolute inset-x-0 bottom-0 z-[55] space-y-2 bg-[#141210]/90 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#F7F4EE] sm:hidden">
               <div className="flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-bold">{isFa ? 'مبل' : 'Sofa'}</span>
+                <span className="w-10 shrink-0 text-xs font-bold">{isFa ? 'مبلمان' : 'Sofa'}</span>
                 <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
                   {scene.sofaFabrics.map((fabric) => (
                     <button
@@ -1364,7 +1361,7 @@ export default function PremadeDecorViewer({
                       type="button"
                       onClick={() => setActiveFabric(fabric)}
                       aria-pressed={activeFabric.id === fabric.id}
-                      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-bold ${activeFabric.id === fabric.id ? 'border-amber-400 bg-amber-400/20' : 'border-white/20 bg-white/10'}`}
+                      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-bold ${activeFabric.id === fabric.id ? 'border-[#C4A47C] bg-[#9C7A54]/25' : 'border-white/20 bg-white/10'}`}
                     >
                       <span className="h-4 w-4 rounded-full border border-white/50" style={{ backgroundColor: fabric.colorHex }} />
                       <span>{isFa ? fabric.nameFa : fabric.nameEn}</span>
@@ -1373,10 +1370,10 @@ export default function PremadeDecorViewer({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-bold">{isFa ? 'فرش' : 'Rug'}</span>
+                <span className="w-10 shrink-0 text-xs font-bold">{isFa ? 'اثر' : 'Art'}</span>
                 <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
                   {selectedRugs.slice(0, 5).map((rug, idx) => {
-                    const title = rug.title || rug.nameFa || rug.name || (isFa ? `طرح ${idx + 1}` : `Model #${idx + 1}`);
+                    const title = rug.title || rug.nameFa || rug.name || (isFa ? `اثر ${idx + 1}` : `Artwork #${idx + 1}`);
                     return (
                       <button
                         key={rug.id || idx}
@@ -1384,7 +1381,7 @@ export default function PremadeDecorViewer({
                         onClick={() => setActiveRugIndex(idx)}
                         aria-label={title}
                         aria-pressed={activeRugIndex === idx}
-                        className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-2 text-xs font-bold ${activeRugIndex === idx ? 'border-amber-400 bg-amber-400/20' : 'border-white/20 bg-white/10'}`}
+                        className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-2 text-xs font-bold ${activeRugIndex === idx ? 'border-[#C4A47C] bg-[#9C7A54]/25' : 'border-white/20 bg-white/10'}`}
                       >
                         <img src={getRugImageUrl(rug)} alt="" referrerPolicy="no-referrer" className="h-9 w-10 rounded-lg object-cover" />
                         <span className="max-w-24 truncate">{title}</span>
@@ -1404,16 +1401,16 @@ export default function PremadeDecorViewer({
                     animate={{ x: 0 }}
                     exit={{ x: '100%' }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                    className="w-80 max-w-[85vw] h-full bg-slate-900/95 text-slate-100 border-l border-slate-800 p-5 overflow-y-auto flex flex-col gap-5 shadow-2xl dir-rtl text-right"
+                    className="w-80 max-w-[85vw] h-full bg-[#181614]/95 text-[#F7F4EE] border-l border-[#2E2924] p-5 overflow-y-auto flex flex-col gap-5 shadow-2xl dir-rtl text-right"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                      <div className="flex items-center gap-2 font-black text-amber-400 text-sm">
+                    <div className="flex items-center justify-between border-b border-[#2E2924] pb-3">
+                      <div className="flex items-center gap-2 font-black text-[#C4A47C] text-sm">
                         <Palette className="w-4 h-4" />
-                        <span>{isFa ? 'منوی تغییر رنگ مبل و فرش' : 'Change Sofa & Carpet'}</span>
+                        <span>{isFa ? 'تنظیم مبلمان و اثر' : 'Change Sofa & Artwork'}</span>
                       </div>
                       <button
                         onClick={() => setIsFsMenuOpen(false)}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#2B2623] hover:bg-[#38322E] text-[#A8A096] hover:text-white cursor-pointer"
                       >
                         <X className="w-5 h-5" />
                       </button>
@@ -1421,9 +1418,9 @@ export default function PremadeDecorViewer({
 
                     {/* SECTION 1: SOFA FABRIC SELECTOR */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                      <label className="text-xs font-bold text-[#C4A47C] flex items-center gap-1.5">
                         <Palette className="w-3.5 h-3.5" />
-                        <span>{isFa ? 'انتخاب رنگ پارچه مبل:' : 'Sofa Fabric:'}</span>
+                        <span>{isFa ? 'انتخاب رنگ مبلمان فضا:' : 'Sofa Fabric:'}</span>
                       </label>
                       <div className="grid grid-cols-1 gap-1.5">
                         {scene.sofaFabrics.map((fabric) => {
@@ -1436,8 +1433,8 @@ export default function PremadeDecorViewer({
                               }}
                               className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                                 isActive
-                                  ? 'border-amber-500 bg-amber-500/20 text-amber-300 ring-1 ring-amber-400'
-                                  : 'border-slate-800 bg-slate-800/60 hover:bg-slate-800 text-slate-300'
+                                  ? 'border-[#C4A47C] bg-[#9C7A54]/20 text-[#EFE5D8] ring-1 ring-[#C4A47C]/50'
+                                  : 'border-[#2E2924] bg-[#221F1C] hover:bg-[#2B2623] text-[#D6CEC1]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
@@ -1447,29 +1444,28 @@ export default function PremadeDecorViewer({
                                 />
                                 <span>{fabric.nameFa}</span>
                               </div>
-                              {isActive && <Check className="w-4 h-4 text-amber-400" />}
+                              {isActive && <Check className="w-4 h-4 text-[#C4A47C]" />}
                             </button>
                           );
                         })}
                       </div>
                     </div>
 
-                    <div className="h-px bg-slate-800 w-full" />
+                    <div className="h-px bg-[#2E2924] w-full" />
 
-                    {/* SECTION 2: CARPET SELECTOR */}
+                    {/* SECTION 2: ARTWORK SELECTOR */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                        <label className="text-xs font-bold text-[#C4A47C] flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5" />
-                          <span>{isFa ? 'فرش‌های انتخاب‌شده:' : 'Selected Carpets:'}</span>
+                          <span>{isFa ? 'آثار انتخاب‌شده:' : 'Selected Artworks:'}</span>
                         </label>
-
                       </div>
 
                       <div className="grid grid-cols-1 gap-2">
                         {selectedRugs.slice(0, 5).map((rug, idx) => {
                           const isActive = activeRugIndex === idx;
-                          const rugTitle = rug.title || rug.nameFa || rug.name || (isFa ? `طرح ${idx + 1}` : `Model #${idx + 1}`);
+                          const rugTitle = rug.title || rug.nameFa || rug.name || (isFa ? `اثر ${idx + 1}` : `Artwork #${idx + 1}`);
                           const imgUrl = getRugImageUrl(rug);
 
                           return (
@@ -1480,11 +1476,11 @@ export default function PremadeDecorViewer({
                               }}
                               className={`flex items-center gap-3 p-2 rounded-xl border-2 transition-all cursor-pointer text-right ${
                                 isActive
-                                  ? 'border-amber-500 bg-amber-500/15 ring-2 ring-amber-500/20'
-                                  : 'border-slate-800 bg-slate-800/40 hover:border-slate-700'
+                                  ? 'border-[#C4A47C] bg-[#9C7A54]/20 ring-1 ring-[#C4A47C]/40'
+                                  : 'border-[#2E2924] bg-[#221F1C] hover:border-[#38322E]'
                               }`}
                             >
-                              <div className="w-14 h-10 rounded-lg bg-slate-800 overflow-hidden relative flex-shrink-0">
+                              <div className="w-14 h-10 rounded-lg bg-[#2B2623] overflow-hidden relative flex-shrink-0">
                                 <img
                                   src={imgUrl}
                                   alt={rugTitle}
@@ -1492,19 +1488,19 @@ export default function PremadeDecorViewer({
                                   className="w-full h-full object-cover"
                                 />
                                 <div className={`absolute top-0.5 right-0.5 text-[8px] font-black px-1 rounded ${
-                                  isActive ? 'bg-amber-500 text-slate-950' : 'bg-slate-950/80 text-white'
+                                  isActive ? 'bg-[#C4A47C] text-[#141210]' : 'bg-[#141210]/85 text-[#F7F4EE]'
                                 }`}>
                                   #{idx + 1}
                                 </div>
                               </div>
 
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-bold truncate text-slate-200">
+                                <div className="text-xs font-bold truncate text-[#F7F4EE]">
                                   {rugTitle}
                                 </div>
                               </div>
 
-                              {isActive && <Check className="w-4 h-4 text-amber-400 flex-shrink-0" />}
+                              {isActive && <Check className="w-4 h-4 text-[#C4A47C] flex-shrink-0" />}
                             </button>
                           );
                         })}

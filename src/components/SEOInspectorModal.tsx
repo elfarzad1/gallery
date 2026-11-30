@@ -72,16 +72,16 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
   const handleCreateAiArticle = async (kwOverride?: string) => {
     const autoKw = [selectedCategory, focusedStoreName, matchingCatalogProducts[0]].filter(Boolean).join(' - ');
-    const targetKw = kwOverride || customKeyword.trim() || autoKw || 'شبیه‌ساز آنلاین فرش و کاغذ دیواری با واقعیت افزوده AR';
+    const targetKw = kwOverride || customKeyword.trim() || autoKw || 'شبیه‌ساز سه‌بعدی آثار هنری در فضا با واقعیت افزوده AR';
     setIsGeneratingArticle(true);
-    setGenerationStep(isFa ? '۱/۳: استخراج اسامی فروشگاه‌ها، دسته‌ها و محصولات کاتالوگ...' : '1/3: Reading store, category & product catalog context...');
+    setGenerationStep(isFa ? '۱/۳: استخراج اسامی نگارخانه‌ها، دسته‌ها و آثار کاتالوگ...' : '1/3: Reading gallery, category & artwork catalog context...');
 
     setTimeout(() => {
-      setGenerationStep(isFa ? '۲/۳: نگارش محتوای تخصصی سئومحور با Gemini 4...' : '2/3: Generating catalog-aware SEO content...');
+      setGenerationStep(isFa ? '۲/۳: نگارش مقاله هنری سئومحور با Gemini...' : '2/3: Generating catalog-aware SEO content...');
     }, 1200);
 
     setTimeout(() => {
-      setGenerationStep(isFa ? '۳/۳: قالب‌بندی مقاله و انتشار اتوماتیک در مجله dotVisionX...' : '3/3: Publishing article to magazine...');
+      setGenerationStep(isFa ? '۳/۳: قالب‌بندی مقاله و انتشار در ژورنال گالری dotVisionX...' : '3/3: Publishing article to gallery journal...');
     }, 2400);
 
     setAuditError(null);
@@ -92,7 +92,7 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
         productNames: matchingCatalogProducts,
       });
       if (newArt) {
-        setSuccessMsg(isFa ? `مقاله جدید "${newArt.titleFa}" بر اساس کاتالوگ واقعی سایت ساخته و منتشر شد!` : 'Catalog-driven SEO article generated & published!');
+        setSuccessMsg(isFa ? `مقاله جدید «${newArt.titleFa}» بر اساس کاتالوگ گالری ساخته و منتشر شد!` : 'Catalog-driven SEO article generated & published!');
         setCustomKeyword('');
         setTimeout(() => setSuccessMsg(''), 6000);
       }
@@ -215,70 +215,70 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="relative w-full max-w-3xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100 dir-rtl"
+          className="relative w-full max-w-3xl bg-[#181614] border border-[#2E2924] rounded-2xl shadow-2xl overflow-hidden text-[#F7F4EE] dir-rtl"
           dir={isFa ? 'rtl' : 'ltr'}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/80">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#2E2924] bg-[#141210]/90">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div className="p-2.5 rounded-xl bg-[#9C7A54]/15 text-[#C4A47C] border border-[#9C7A54]/30">
                 <Search className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  {isFa ? 'بررسی‌کننده Meta Tags & SEO هوشمند' : 'Smart SEO & Meta Tags Inspector'}
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <h3 className="text-base font-bold text-[#F7F4EE] flex items-center gap-2">
+                  {isFa ? 'بررسی‌کننده متادیتا و سئو گالری' : 'Smart Gallery SEO & Meta Inspector'}
+                  <span className="text-[10px] bg-[#2F684E]/25 text-[#A7D3BE] px-2 py-0.5 rounded-md border border-[#2F684E]/40">
                     Live Dynamic
                   </span>
                 </h3>
-                <p className="text-xs text-slate-400">
-                  {isFa ? 'پیش‌نمایش زنده نحوه نمایش در گوگل، شبکه‌های اجتماعی و موتورهای جستجو' : 'Live preview of how Google and Social Media see this page'}
+                <p className="text-xs text-[#A8A096]">
+                  {isFa ? 'پیش‌نمایش زنده نحوه نمایش آثار و صفحات گالری در گوگل و شبکه‌های اجتماعی' : 'Live preview of how Google and Social Media see this gallery page'}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-xl text-[#A8A096] hover:text-white hover:bg-[#2B2623] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 px-6 pt-4 border-b border-slate-800/80 overflow-x-auto text-xs font-medium">
+          <div className="flex items-center gap-2 px-6 pt-4 border-b border-[#2E2924] overflow-x-auto text-xs font-medium">
             <button
               onClick={() => setActiveTab('gemini')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'gemini'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
-              <Bot className="w-4 h-4 text-emerald-400 animate-pulse" />
+              <Bot className="w-4 h-4 text-[#C4A47C]" />
               {isFa ? 'ممیزی ۲۴ ساعته Gemini AI' : '24h Gemini AI SEO'}
             </button>
 
             <button
               onClick={() => setActiveTab('articles')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'articles'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
-              <Zap className="w-4 h-4 text-amber-400" />
-              {isFa ? 'تولید مقاله روزانه با Gemini & گزارش' : 'AI Content Engine & Impact'}
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded font-mono">
+              <Zap className="w-4 h-4 text-[#C4A47C]" />
+              {isFa ? 'تولید مقاله ژورنال با Gemini' : 'AI Journal Content Engine'}
+              <span className="text-[10px] bg-[#9C7A54]/20 text-[#EFE5D8] px-1.5 py-0.2 rounded font-mono">
                 {magazineArticles.length}
               </span>
             </button>
 
             <button
               onClick={() => setActiveTab('google')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'google'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
               <Globe className="w-4 h-4" />
@@ -287,10 +287,10 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
             <button
               onClick={() => setActiveTab('og')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'og'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
               <Share2 className="w-4 h-4" />
@@ -299,10 +299,10 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
             <button
               onClick={() => setActiveTab('schema')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'schema'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
               <Code2 className="w-4 h-4" />
@@ -311,10 +311,10 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
             <button
               onClick={() => setActiveTab('raw')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-lg border-b-2 transition-all shrink-0 cursor-pointer ${
                 activeTab === 'raw'
-                  ? 'border-emerald-400 text-emerald-400 bg-slate-800/60 font-semibold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  ? 'border-[#C4A47C] text-[#C4A47C] bg-[#221F1C] font-semibold'
+                  : 'border-transparent text-[#A8A096] hover:text-[#F7F4EE] hover:bg-[#221F1C]/50'
               }`}
             >
               <Eye className="w-4 h-4" />
@@ -327,38 +327,38 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
             {activeTab === 'gemini' && (
               <div className="space-y-5">
                 {/* Audit Top Bar */}
-                <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-4">
+                <div className="p-4 rounded-xl bg-[#141210] border border-[#9C7A54]/30 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
-                      <Bot className="w-6 h-6 animate-pulse" />
+                    <div className="w-12 h-12 rounded-2xl bg-[#9C7A54]/15 border border-[#9C7A54]/35 flex items-center justify-center text-[#C4A47C]">
+                      <Bot className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                        {isFa ? 'مهندس ارشد سئو و وب‌مستر هوش مصنوعی Gemini' : 'Gemini AI Senior Technical SEO Agent'}
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
+                      <h4 className="text-sm font-bold text-[#F7F4EE] flex items-center gap-2">
+                        {isFa ? 'دستیار فنی سئوی گالری Gemini' : 'Gemini AI Technical SEO Agent'}
+                        <span className="text-[10px] bg-[#2F684E]/25 text-[#A7D3BE] px-2 py-0.5 rounded-md border border-[#2F684E]/40 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {isFa ? 'بررسی اتوماتیک هر ۲۴ ساعت' : '24h Auto Audit Active'}
+                          {isFa ? 'بررسی ۲۴ ساعته' : '24h Auto Audit Active'}
                         </span>
                       </h4>
-                      <p className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                      <p className="text-xs text-[#A8A096] flex items-center gap-2 mt-0.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#8A8177]" />
                         <span>{isFa ? `آخرین بروزرسانی: ${lastAuditTimestamp || 'اکنون'}` : `Last Audit: ${lastAuditTimestamp || 'Now'}`}</span>
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="text-center px-4 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                      <div className="text-xs text-slate-400">{isFa ? 'نمره سلامت سئو' : 'SEO Health Score'}</div>
-                      <div className="text-lg font-extrabold text-emerald-400">
-                        {auditData?.healthScore || 96} <span className="text-xs text-slate-400">/ 100</span>
+                    <div className="text-center px-4 py-1.5 rounded-xl bg-[#221F1C] border border-[#2E2924]">
+                      <div className="text-xs text-[#A8A096]">{isFa ? 'نمره سلامت سئو' : 'SEO Health Score'}</div>
+                      <div className="text-lg font-extrabold text-[#A7D3BE]">
+                        {auditData?.healthScore || 96} <span className="text-xs text-[#8A8177]">/ 100</span>
                       </div>
                     </div>
 
                     <button
                       onClick={() => fetchAudit(true)}
                       disabled={loadingAudit}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition-all disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#9C7A54] text-white font-bold text-xs hover:bg-[#7D5F3E] transition-all disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${loadingAudit ? 'animate-spin' : ''}`} />
                       {loadingAudit ? (isFa ? 'در حال تحلیل...' : 'Auditing...') : (isFa ? 'شروع ممیزی زنده' : 'Run Audit Now')}
@@ -367,8 +367,8 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                 </div>
 
                 {auditError && (
-                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5 text-xs text-rose-200">
-                    <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-[#9E3333]/15 border border-[#9E3333]/35 flex items-start gap-2.5 text-xs text-[#FAEAEA]">
+                    <AlertTriangle className="w-4 h-4 text-[#E6A3A3] shrink-0 mt-0.5" />
                     <span>{auditError}</span>
                   </div>
                 )}
@@ -376,65 +376,65 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                 {/* Loading State */}
                 {loadingAudit ? (
                   <div className="py-12 text-center space-y-3">
-                    <RefreshCw className="w-8 h-8 text-emerald-400 animate-spin mx-auto" />
-                    <p className="text-sm font-medium text-slate-300">
-                      {isFa ? 'مهندس سئوی Gemini در حال بررسی کدهای ساختاریافته، نقشه سایت، موتورهای هوش مصنوعی و تگ‌ها است...' : 'Gemini AI SEO Engineer is analyzing sitemaps, structured data, AI crawlers, and ranking factors...'}
+                    <RefreshCw className="w-8 h-8 text-[#C4A47C] animate-spin mx-auto" />
+                    <p className="text-sm font-medium text-[#D6CEC1]">
+                      {isFa ? 'در حال بررسی ساختار پیوندهای /dotgallery، اسکیماها و متادیتا...' : 'Analyzing structured data, /dotgallery routes, and ranking factors...'}
                     </p>
                   </div>
                 ) : (
                   <>
                     {/* Executive Summary */}
-                    <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/80 space-y-2">
-                      <h5 className="text-xs font-bold text-emerald-400 flex items-center gap-2">
+                    <div className="p-4 rounded-xl bg-[#221F1C] border border-[#2E2924] space-y-2">
+                      <h5 className="text-xs font-bold text-[#C4A47C] flex items-center gap-2">
                         <TrendingUp className="w-4 h-4" />
-                        {isFa ? 'خلاصه روند پیشرفت و تحلیل کلی سئو' : 'Executive SEO Progress Summary'}
+                        {isFa ? 'خلاصه تحلیل سئو گالری' : 'Executive SEO Progress Summary'}
                       </h5>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        {isFa ? (auditData?.summaryFa || 'سیستم سئوی پلاتفرم NPV در عالی‌ترین وضعیت فنی قرار دارد.') : (auditData?.summaryEn || 'NPV SEO system is in prime technical condition.')}
+                      <p className="text-xs text-[#D6CEC1] leading-relaxed">
+                        {isFa ? (auditData?.summaryFa || 'زیرساخت سئوی گالری هنر dotVisionX در وضعیت مطلوب قرار دارد.') : (auditData?.summaryEn || 'dotVisionX Gallery SEO system is in prime technical condition.')}
                       </p>
                     </div>
 
                     {/* Technical Checklist */}
                     <div className="space-y-2">
-                      <h5 className="text-xs font-bold text-white flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                      <h5 className="text-xs font-bold text-[#F7F4EE] flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#A7D3BE]" />
                         {isFa ? 'چک‌لیست ارزیابی زیرساختی و فنی' : 'Infrastructure & Technical Checklist'}
                       </h5>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         {(auditData?.technicalChecklist || []).map((item, idx) => (
-                          <div key={idx} className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs space-y-1">
-                            <div className="flex items-center justify-between font-semibold text-slate-200">
+                          <div key={idx} className="p-3 rounded-xl bg-[#141210] border border-[#2E2924] text-xs space-y-1">
+                            <div className="flex items-center justify-between font-semibold text-[#F7F4EE]">
                               <span className="flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#A7D3BE] shrink-0" />
                                 {item.titleFa}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              <span className="text-[10px] px-2 py-0.5 rounded bg-[#2F684E]/25 text-[#A7D3BE] border border-[#2F684E]/40">
                                 {item.status === 'passed' ? (isFa ? 'تایید شد' : 'Passed') : item.status}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-400 leading-normal">{item.detailFa}</p>
+                            <p className="text-[11px] text-[#A8A096] leading-normal">{item.detailFa}</p>
                           </div>
                         ))}
                       </div>
                     </div>
 
                     {/* New Feature & Section Recommendations */}
-                    <div className="space-y-2 pt-2 border-t border-slate-800">
-                      <h5 className="text-xs font-bold text-amber-300 flex items-center gap-2">
-                        <Lightbulb className="w-4 h-4 text-amber-400" />
-                        {isFa ? 'پیشنهاد بخش‌ها و امکانات جدید برای رتبه ۱ گوگل' : 'New Feature & Section Recommendations for Top 1 Google Ranking'}
+                    <div className="space-y-2 pt-2 border-t border-[#2E2924]">
+                      <h5 className="text-xs font-bold text-[#C4A47C] flex items-center gap-2">
+                        <Lightbulb className="w-4 h-4 text-[#C4A47C]" />
+                        {isFa ? 'پیشنهادهای ارتقای سئوی گالری' : 'New Feature & Section Recommendations'}
                       </h5>
                       <div className="space-y-2">
                         {(auditData?.newFeatureSuggestions || []).map((sug, idx) => (
-                          <div key={idx} className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 flex items-start gap-3 text-xs">
+                          <div key={idx} className="p-3 rounded-xl bg-[#221D17] border border-[#9C7A54]/25 flex items-start gap-3 text-xs">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 mt-0.5 ${
-                              sug.priority === 'High' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                              sug.priority === 'High' ? 'bg-[#9E3333]/25 text-[#FAEAEA] border border-[#9E3333]/40' : 'bg-[#9C7A54]/20 text-[#EFE5D8] border border-[#9C7A54]/35'
                             }`}>
                               {sug.priority} Priority
                             </span>
                             <div>
-                              <div className="font-bold text-amber-200 mb-0.5">{sug.titleFa}</div>
-                              <p className="text-slate-300 text-[11px] leading-relaxed">{sug.descFa}</p>
+                              <div className="font-bold text-[#EFE5D8] mb-0.5">{sug.titleFa}</div>
+                              <p className="text-[#D6CEC1] text-[11px] leading-relaxed">{sug.descFa}</p>
                             </div>
                           </div>
                         ))}
@@ -442,30 +442,30 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                     </div>
 
                     {/* Keyword Strategy & 24h Action Plan */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
-                      <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-                        <h6 className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#2E2924]">
+                      <div className="p-3.5 rounded-xl bg-[#141210] border border-[#2E2924] space-y-2">
+                        <h6 className="text-xs font-bold text-[#C4A47C] flex items-center gap-1.5">
                           <Key className="w-3.5 h-3.5" />
-                          {isFa ? 'استراتژی کلمات کلیدی هوش مصنوعی' : 'AI Keyword Strategy'}
+                          {isFa ? 'استراتژی کلمات کلیدی' : 'AI Keyword Strategy'}
                         </h6>
                         <div className="flex flex-wrap gap-1.5">
                           {(auditData?.keywordStrategy || []).map((kw, idx) => (
-                            <span key={idx} className="px-2 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/20 text-[11px]">
+                            <span key={idx} className="px-2 py-1 rounded-lg bg-[#221F1C] text-[#EFE5D8] border border-[#2E2924] text-[11px]">
                               #{kw}
                             </span>
                           ))}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-                        <h6 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                      <div className="p-3.5 rounded-xl bg-[#141210] border border-[#2E2924] space-y-2">
+                        <h6 className="text-xs font-bold text-[#A7D3BE] flex items-center gap-1.5">
                           <ArrowRight className="w-3.5 h-3.5" />
                           {isFa ? 'برنامه عملیاتی ۲۴ ساعت آینده' : 'Next 24h Action Plan'}
                         </h6>
-                        <ul className="space-y-1.5 text-[11px] text-slate-300">
+                        <ul className="space-y-1.5 text-[11px] text-[#D6CEC1]">
                           {(auditData?.next24hActionPlan || []).map((plan, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#A7D3BE] mt-1.5 shrink-0" />
                               <span>{plan}</span>
                             </li>
                           ))}
@@ -480,32 +480,32 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
             {activeTab === 'articles' && (
               <div className="space-y-5">
                 {/* Executive Content Engine KPI Banner */}
-                <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 space-y-3">
+                <div className="p-4 rounded-xl bg-[#141210] border border-[#9C7A54]/30 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
-                        <Zap className="w-6 h-6 animate-pulse" />
+                      <div className="w-12 h-12 rounded-2xl bg-[#9C7A54]/20 border border-[#9C7A54]/40 flex items-center justify-center text-[#C4A47C]">
+                        <Zap className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                          {isFa ? 'موتور خودکار تولید مقاله روزانه و رشد ارگانیک Gemini' : 'Gemini AI Automated Daily Article Generator'}
-                          <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">
-                            SEO Growth Engine
+                        <h4 className="text-sm font-bold text-[#F7F4EE] flex items-center gap-2">
+                          {isFa ? 'موتور تولید مقاله ژورنال گالری' : 'Gemini AI Automated Journal Generator'}
+                          <span className="text-[10px] bg-[#9C7A54]/20 text-[#EFE5D8] px-2 py-0.5 rounded-md border border-[#9C7A54]/35">
+                            Journal SEO Engine
                           </span>
                         </h4>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {isFa ? 'تولید روزانه مقالات سئومحور و انتشار مستقیم در مجله "راهنمای خرید و چیدمان"' : 'Generates daily SEO articles focusing on high-volume target keywords'}
+                        <p className="text-xs text-[#A8A096] mt-0.5">
+                          {isFa ? 'تولید مقالات تخصصی هنر و چیدمان و انتشار در ژورنال گالری' : 'Generates SEO articles for the dotVisionX art journal'}
                         </p>
                       </div>
                     </div>
 
                     {/* Daily Schedule Toggle */}
-                    <div className="flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
-                      <span className="text-xs text-slate-300">{isFa ? 'زمان‌بندی خودکار روزانه:' : 'Daily Auto Publishing:'}</span>
+                    <div className="flex items-center gap-2 bg-[#181614] px-3 py-1.5 rounded-xl border border-[#2E2924]">
+                      <span className="text-xs text-[#D6CEC1]">{isFa ? 'انتشار خودکار روزانه:' : 'Daily Auto Publishing:'}</span>
                       <button
                         onClick={() => setAutoScheduleDaily(!autoScheduleDaily)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          autoScheduleDaily ? 'bg-emerald-500' : 'bg-slate-700'
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                          autoScheduleDaily ? 'bg-[#2F684E]' : 'bg-[#2B2623]'
                         }`}
                       >
                         <span
@@ -518,29 +518,29 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                   </div>
 
                   {/* Impact Stats Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-amber-500/20">
-                    <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                      <div className="text-[11px] text-slate-400">{isFa ? 'مقالات مجله' : 'Articles'}</div>
-                      <div className="text-base font-extrabold text-amber-400">{magazineArticles.length} {isFa ? 'مقاله' : 'posts'}</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[#2E2924]">
+                    <div className="p-2.5 rounded-lg bg-[#181614] border border-[#2E2924] text-center">
+                      <div className="text-[11px] text-[#A8A096]">{isFa ? 'مقالات ژورنال' : 'Articles'}</div>
+                      <div className="text-base font-extrabold text-[#C4A47C]">{magazineArticles.length} {isFa ? 'مقاله' : 'posts'}</div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                      <div className="text-[11px] text-slate-400">{isFa ? 'پیش‌بینی ترافیک ماهانه' : 'Monthly Traffic Growth'}</div>
-                      <div className="text-base font-extrabold text-emerald-400">
+                    <div className="p-2.5 rounded-lg bg-[#181614] border border-[#2E2924] text-center">
+                      <div className="text-[11px] text-[#A8A096]">{isFa ? 'تخمین بازدید ماهانه' : 'Monthly Traffic'}</div>
+                      <div className="text-base font-extrabold text-[#A7D3BE]">
                         +{(magazineArticles.reduce((acc, a) => acc + (a.estimatedMonthlyTraffic || 2500), 0)).toLocaleString()} {isFa ? 'بازدید' : 'visits'}
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                      <div className="text-[11px] text-slate-400">{isFa ? 'میانگین نمره سئو' : 'Avg SEO Score'}</div>
-                      <div className="text-base font-extrabold text-sky-400">
+                    <div className="p-2.5 rounded-lg bg-[#181614] border border-[#2E2924] text-center">
+                      <div className="text-[11px] text-[#A8A096]">{isFa ? 'میانگین نمره سئو' : 'Avg SEO Score'}</div>
+                      <div className="text-base font-extrabold text-[#EFE5D8]">
                         {Math.round(magazineArticles.reduce((acc, a) => acc + (a.seoScore || 95), 0) / (magazineArticles.length || 1))} / 100
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                      <div className="text-[11px] text-slate-400">{isFa ? 'کلمات کلیدی هدف' : 'Target Keywords'}</div>
-                      <div className="text-base font-extrabold text-purple-400">
+                    <div className="p-2.5 rounded-lg bg-[#181614] border border-[#2E2924] text-center">
+                      <div className="text-[11px] text-[#A8A096]">{isFa ? 'کلمات کلیدی هدف' : 'Target Keywords'}</div>
+                      <div className="text-base font-extrabold text-[#C4A47C]">
                         {new Set(magazineArticles.flatMap(a => a.targetKeywords || [])).size} {isFa ? 'کلمه' : 'keywords'}
                       </div>
                     </div>
@@ -548,18 +548,18 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                 </div>
 
                 {/* Instant Article Generator Box */}
-                <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-3">
-                  <h5 className="text-xs font-bold text-white flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-[#221F1C] border border-[#2E2924] space-y-3">
+                  <h5 className="text-xs font-bold text-[#F7F4EE] flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <Sparkles className="w-4 h-4 text-[#C4A47C]" />
                       {isFa ? 'تولید فوری مقاله سئو با هوش مصنوعی Gemini' : 'Instant AI SEO Article Creator'}
                     </span>
-                    <span className="text-[10px] text-slate-400">Gemini 3.6 Flash Powered</span>
+                    <span className="text-[10px] text-[#A8A096]">Gemini AI Powered</span>
                   </h5>
 
                   {successMsg && (
-                    <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-lg bg-[#2F684E]/20 border border-[#2F684E]/40 text-[#A7D3BE] text-xs flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#A7D3BE] shrink-0" />
                       <span>{successMsg}</span>
                     </motion.div>
                   )}
@@ -569,14 +569,14 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                       type="text"
                       value={customKeyword}
                       onChange={(e) => setCustomKeyword(e.target.value)}
-                      placeholder={isFa ? 'کلمه کلیدی هدف (مثلا: خرید فرش ابریشم تبریز)' : 'Target keyword...'}
-                      className="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400 placeholder-slate-500"
+                      placeholder={isFa ? 'کلمه کلیدی هدف (مثلا: کلکسیون تابلوفرش دستباف)' : 'Target keyword...'}
+                      className="sm:col-span-2 bg-[#141210] border border-[#2E2924] rounded-xl px-3.5 py-2.5 text-xs text-[#F7F4EE] focus:outline-none focus:border-[#C4A47C] placeholder-[#8A8177]"
                     />
 
                     <select
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                      className="bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2.5 text-xs text-[#F7F4EE] focus:outline-none focus:border-[#C4A47C]"
                     >
                       <option value="راهنمای چیدمان">{isFa ? 'دسته: راهنمای چیدمان' : 'Guide'}</option>
                       {categories.map((cat) => (
@@ -589,27 +589,27 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                     <select
                       value={focusedStoreName}
                       onChange={(e) => setFocusedStoreName(e.target.value)}
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                      className="bg-[#141210] border border-[#2E2924] rounded-xl px-3 py-2.5 text-xs text-[#F7F4EE] focus:outline-none focus:border-[#C4A47C]"
                     >
-                      <option value="">{isFa ? 'همه فروشگاه‌های کاتالوگ' : 'All Catalog Stores'}</option>
+                      <option value="">{isFa ? 'همه نگارخانه‌های کاتالوگ' : 'All Gallery Ateliers'}</option>
                       {activeStoreNames.map((name) => (
                         <option key={name} value={name}>
-                          {isFa ? `فروشگاه: ${name}` : name}
+                          {isFa ? `نگارخانه: ${name}` : name}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A8A096]">
                     <span>
                       {isFa
-                        ? `منبع کاتالوگ فعال: ${activeStoreNames.length} فروشگاه · ${categories.length} دسته‌بندی · ${allProducts.length} کالا`
-                        : `Live Catalog Context: ${activeStoreNames.length} stores · ${categories.length} categories · ${allProducts.length} products`}
+                        ? `منبع کاتالوگ فعال: ${activeStoreNames.length} نگارخانه · ${categories.length} دسته‌بندی · ${allProducts.length} اثر هنری`
+                        : `Live Catalog Context: ${activeStoreNames.length} galleries · ${categories.length} categories · ${allProducts.length} artworks`}
                     </span>
                     <button
                       onClick={() => handleCreateAiArticle()}
                       disabled={isGeneratingArticle}
-                      className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50 shrink-0 cursor-pointer"
+                      className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#9C7A54] text-white font-bold text-xs hover:bg-[#7D5F3E] transition-all disabled:opacity-50 shrink-0 cursor-pointer"
                     >
                       {isGeneratingArticle ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                       {isGeneratingArticle ? (isFa ? 'در حال تولید...' : 'Generating...') : (isFa ? 'تولید مقاله سئومحور از کاتالوگ' : 'Generate Catalog SEO Article')}
@@ -617,35 +617,35 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                   </div>
 
                   {isGeneratingArticle && (
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-1 text-xs">
-                      <div className="flex items-center justify-between font-bold text-amber-300">
+                    <div className="p-3 rounded-lg bg-[#9C7A54]/10 border border-[#9C7A54]/30 space-y-1 text-xs">
+                      <div className="flex items-center justify-between font-bold text-[#EFE5D8]">
                         <span>{generationStep}</span>
-                        <span className="text-[10px] animate-pulse">Gemini 3.6 Flash</span>
+                        <span className="text-[10px]">Gemini AI</span>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full animate-pulse w-3/4"></div>
+                      <div className="w-full h-1.5 bg-[#141210] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#C4A47C] rounded-full w-3/4"></div>
                       </div>
                     </div>
                   )}
 
-                  {/* Preset High Conversion Keywords from Catalog + High-Volume Intent */}
+                  {/* Preset High Conversion Keywords from Catalog */}
                   <div className="pt-1">
-                    <span className="text-[11px] text-slate-400 block mb-1.5">{isFa ? 'پیشنهاد خودکار بر اساس فروشگاه‌ها، دسته‌بندی‌ها و کالاهای سایت:' : 'Auto-Suggested Catalog Keywords:'}</span>
+                    <span className="text-[11px] text-[#A8A096] block mb-1.5">{isFa ? 'پیشنهاد خودکار بر اساس نگارخانه‌ها و آثار سایت:' : 'Auto-Suggested Catalog Keywords:'}</span>
                     <div className="flex flex-wrap gap-1.5">
                       {[
-                        ...(activeStoreNames[0] && categories[0] ? [`معرفی محصولات ${categories[0].nameFa} فروشگاه ${activeStoreNames[0]}`] : []),
-                        ...(matchingCatalogProducts[0] ? [`بررسی تخصصی و پرو آنلاین ${matchingCatalogProducts[0]}`] : []),
-                        ...(categories[1] ? [`راهنمای انتخاب و خرید ${categories[1].nameFa} با واقعیت افزوده`] : []),
-                        'تست آنلاین فرش زیر پایه مبلمان',
-                        'راهنمای خرید کاغذ دیواری و پارکت AR',
+                        ...(activeStoreNames[0] && categories[0] ? [`معرفی آثار ${categories[0].nameFa} نگارخانه ${activeStoreNames[0]}`] : []),
+                        ...(matchingCatalogProducts[0] ? [`معرفی و نمایش در فضای ${matchingCatalogProducts[0]}`] : []),
+                        ...(categories[1] ? [`راهنمای انتخاب و چیدمان ${categories[1].nameFa} با واقعیت افزوده`] : []),
+                        'پیش‌نمایش آنلاین آثار هنری در فضا',
+                        'راهنمای کیوریشن دیوارنگاره و آثار مدرن AR',
                       ].slice(0, 5).map((presetKw, i) => (
                         <button
                           key={i}
                           onClick={() => handleCreateAiArticle(presetKw)}
                           disabled={isGeneratingArticle}
-                          className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700/80 text-amber-300 hover:bg-amber-500/10 hover:border-amber-500/40 text-[11px] transition-all flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#141210] border border-[#2E2924] text-[#EFE5D8] hover:bg-[#9C7A54]/15 hover:border-[#9C7A54]/40 text-[11px] transition-all flex items-center gap-1 cursor-pointer"
                         >
-                          <Plus className="w-3 h-3 text-amber-400" />
+                          <Plus className="w-3 h-3 text-[#C4A47C]" />
                           <span>{presetKw}</span>
                         </button>
                       ))}
@@ -655,13 +655,13 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
                 {/* Published Articles Table & SEO Impact Log */}
                 <div className="space-y-2">
-                  <h5 className="text-xs font-bold text-white flex items-center justify-between">
+                  <h5 className="text-xs font-bold text-[#F7F4EE] flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <BookOpen className="w-4 h-4 text-emerald-400" />
-                      {isFa ? 'مقالات منتشر شده در مجله و گزارش تاثیر سئو' : 'Published Articles & SEO Impact Report'}
+                      <BookOpen className="w-4 h-4 text-[#A7D3BE]" />
+                      {isFa ? 'مقالات منتشر شده در ژورنال گالری' : 'Published Journal Articles'}
                     </span>
-                    <span className="text-[11px] text-slate-400">
-                      {isFa ? 'ذخیره‌شده در دیتابیس مجله راهنمای خرید' : 'Saved in Magazine Database'}
+                    <span className="text-[11px] text-[#A8A096]">
+                      {isFa ? 'ذخیره‌شده در پایگاه ژورنال هنر' : 'Saved in Journal Database'}
                     </span>
                   </h5>
 
@@ -669,34 +669,35 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                     {magazineArticles.map((article) => (
                       <div
                         key={article.id}
-                        className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                        className="p-3 rounded-xl bg-[#141210] border border-[#2E2924] hover:border-[#9C7A54]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                           <img
                             src={article.coverImage || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=300'}
                             alt={article.titleFa}
-                            className="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-800"
+                            referrerPolicy="no-referrer"
+                            className="w-12 h-12 rounded-lg object-cover shrink-0 border border-[#2E2924]"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h6 className="font-bold text-slate-100 truncate">{article.titleFa}</h6>
+                              <h6 className="font-bold text-[#F7F4EE] truncate">{article.titleFa}</h6>
                               {article.isAiGenerated && (
-                                <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30 flex items-center gap-1">
+                                <span className="text-[9px] bg-[#9C7A54]/20 text-[#EFE5D8] px-1.5 py-0.2 rounded border border-[#9C7A54]/30 flex items-center gap-1">
                                   <Sparkles className="w-2.5 h-2.5" />
                                   Gemini AI
                                 </span>
                               )}
-                              <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.2 rounded">
+                              <span className="text-[10px] bg-[#221F1C] text-[#D6CEC1] px-2 py-0.2 rounded">
                                 {article.categoryFa}
                               </span>
                             </div>
 
-                            <p className="text-[11px] text-slate-400 truncate mt-0.5">{article.summaryFa}</p>
+                            <p className="text-[11px] text-[#A8A096] truncate mt-0.5">{article.summaryFa}</p>
 
-                            <div className="flex items-center gap-3 mt-1.5 text-[10px] text-slate-400 flex-wrap">
+                            <div className="flex items-center gap-3 mt-1.5 text-[10px] text-[#A8A096] flex-wrap">
                               <span>{article.publishedAt}</span>
-                              <span className="text-emerald-400 font-semibold">+{article.estimatedMonthlyTraffic || 3000} {isFa ? 'بازدید/ماه' : 'visits/mo'}</span>
-                              <span className="text-sky-400 font-semibold">{isFa ? 'نمره سئو:' : 'SEO:'} {article.seoScore || 98}/100</span>
+                              <span className="text-[#A7D3BE] font-semibold">+{article.estimatedMonthlyTraffic || 3000} {isFa ? 'بازدید/ماه' : 'visits/mo'}</span>
+                              <span className="text-[#C4A47C] font-semibold">{isFa ? 'نمره سئو:' : 'SEO:'} {article.seoScore || 98}/100</span>
                             </div>
                           </div>
                         </div>
@@ -704,15 +705,15 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
                         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                           <button
                             onClick={() => setSelectedArticleModal(article)}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-1 text-[11px] px-2.5"
+                            className="p-1.5 rounded-lg bg-[#2B2623] hover:bg-[#38322E] text-[#F7F4EE] transition-colors flex items-center gap-1 text-[11px] px-2.5 cursor-pointer"
                           >
-                            <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+                            <ExternalLink className="w-3.5 h-3.5 text-[#C4A47C]" />
                             <span>{isFa ? 'مشاهده' : 'View'}</span>
                           </button>
 
                           <button
                             onClick={() => deleteMagazineArticle(article.id)}
-                            className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors"
+                            className="p-1.5 rounded-lg bg-[#9E3333]/15 hover:bg-[#9E3333]/25 text-[#E6A3A3] border border-[#9E3333]/30 transition-colors cursor-pointer"
                             title={isFa ? 'حذف مقاله' : 'Delete article'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -726,38 +727,38 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
             )}
             {activeTab === 'google' && (
               <div className="space-y-4">
-                <div className="p-5 rounded-xl bg-white border border-slate-200 text-slate-900 font-sans shadow-sm">
-                  <div className="text-xs text-slate-500 mb-1 flex items-center gap-1 truncate">
-                    <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold">N</span>
-                    <span className="truncate">{canonicalUrl || 'https://npv-visualizer.ir'}</span>
+                <div className="p-5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] text-[#1C1B18] font-sans shadow-sm">
+                  <div className="text-xs text-[#6E675F] mb-1 flex items-center gap-1 truncate">
+                    <span className="w-4 h-4 rounded-full bg-[#2B2623] text-[#F7F4EE] flex items-center justify-center text-[10px] font-bold">D</span>
+                    <span className="truncate">{canonicalUrl || 'https://dotvisionx.com/dotgallery'}</span>
                   </div>
-                  <h4 className="text-lg font-medium text-blue-700 hover:underline cursor-pointer truncate mb-1">
+                  <h4 className="text-lg font-medium text-[#7D5F3E] hover:underline cursor-pointer truncate mb-1">
                     {docTitle}
                   </h4>
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#6E675F] line-clamp-2 leading-relaxed">
                     {metaDesc}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-2 text-xs">
-                  <div className="flex justify-between items-center text-slate-300">
+                <div className="p-4 rounded-xl bg-[#221F1C] border border-[#2E2924] space-y-2 text-xs">
+                  <div className="flex justify-between items-center text-[#D6CEC1]">
                     <span>{isFa ? 'تعداد کاراکترهای Title:' : 'Title Character Length:'}</span>
-                    <span className={`font-mono px-2 py-0.5 rounded ${docTitle.length <= 60 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                    <span className={`font-mono px-2 py-0.5 rounded ${docTitle.length <= 60 ? 'bg-[#2F684E]/25 text-[#A7D3BE]' : 'bg-[#A66E24]/25 text-[#EFE5D8]'}`}>
                       {docTitle.length} / 60 {isFa ? 'کاراکتر' : 'chars'}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-slate-300">
+                  <div className="flex justify-between items-center text-[#D6CEC1]">
                     <span>{isFa ? 'تعداد کاراکترهای Meta Description:' : 'Description Character Length:'}</span>
-                    <span className={`font-mono px-2 py-0.5 rounded ${metaDesc.length >= 120 && metaDesc.length <= 160 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'}`}>
+                    <span className={`font-mono px-2 py-0.5 rounded ${metaDesc.length >= 120 && metaDesc.length <= 160 ? 'bg-[#2F684E]/25 text-[#A7D3BE]' : 'bg-[#9C7A54]/20 text-[#EFE5D8]'}`}>
                       {metaDesc.length} / 160 {isFa ? 'کاراکتر' : 'chars'}
                     </span>
                   </div>
                   {metaKeywords && (
-                    <div className="pt-2 border-t border-slate-700/60">
-                      <span className="text-slate-400 block mb-1.5">{isFa ? 'کلمات کلیدی استخراج‌شده:' : 'Extracted Meta Keywords:'}</span>
+                    <div className="pt-2 border-t border-[#2E2924]">
+                      <span className="text-[#A8A096] block mb-1.5">{isFa ? 'کلمات کلیدی استخراج‌شده:' : 'Extracted Meta Keywords:'}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {metaKeywords.split(',').map((kw, i) => (
-                          <span key={i} className="px-2 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[11px]">
+                          <span key={i} className="px-2 py-0.5 rounded bg-[#141210] text-[#D6CEC1] text-[11px]">
                             #{kw.trim()}
                           </span>
                         ))}
@@ -770,24 +771,24 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
             {activeTab === 'og' && (
               <div className="space-y-4">
-                <div className="max-w-md mx-auto rounded-xl overflow-hidden bg-slate-800 border border-slate-700 shadow-lg">
+                <div className="max-w-md mx-auto rounded-xl overflow-hidden bg-[#221F1C] border border-[#2E2924] shadow-lg">
                   {ogImage && (
-                    <div className="h-48 bg-slate-950 overflow-hidden relative">
-                      <img src={ogImage} alt="OG Card" className="w-full h-full object-cover" />
+                    <div className="h-48 bg-[#141210] overflow-hidden relative">
+                      <img src={ogImage} alt="OG Card" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className="p-4 space-y-1.5">
-                    <span className="text-[10px] text-slate-400 uppercase tracking-wider block">{ogUrl}</span>
-                    <h5 className="font-bold text-sm text-white line-clamp-1">{ogTitle}</h5>
-                    <p className="text-xs text-slate-300 line-clamp-2">{ogDesc}</p>
+                    <span className="text-[10px] text-[#A8A096] uppercase tracking-wider block">{ogUrl}</span>
+                    <h5 className="font-bold text-sm text-[#F7F4EE] line-clamp-1">{ogTitle}</h5>
+                    <p className="text-xs text-[#D6CEC1] line-clamp-2">{ogDesc}</p>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2 text-xs font-mono text-slate-300 dir-ltr text-left">
-                  <div><span className="text-amber-400">og:title:</span> {ogTitle}</div>
-                  <div><span className="text-amber-400">og:description:</span> {ogDesc}</div>
-                  <div><span className="text-amber-400">og:image:</span> {ogImage}</div>
-                  <div><span className="text-amber-400">og:url:</span> {ogUrl}</div>
+                <div className="p-4 rounded-xl bg-[#221F1C] border border-[#2E2924] space-y-2 text-xs font-mono text-[#D6CEC1] dir-ltr text-left">
+                  <div><span className="text-[#C4A47C]">og:title:</span> {ogTitle}</div>
+                  <div><span className="text-[#C4A47C]">og:description:</span> {ogDesc}</div>
+                  <div><span className="text-[#C4A47C]">og:image:</span> {ogImage}</div>
+                  <div><span className="text-[#C4A47C]">og:url:</span> {ogUrl}</div>
                 </div>
               </div>
             )}
@@ -795,18 +796,18 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
             {activeTab === 'schema' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-[#A8A096]">
                     {isFa ? 'کدهای JSON-LD شناسایی‌شده برای موتورهای جستجو:' : 'Valid Schema.org JSON-LD Blocks:'}
                   </span>
                   <button
                     onClick={handleCopyJsonLd}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 text-xs transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#9C7A54]/15 text-[#C4A47C] border border-[#9C7A54]/30 hover:bg-[#9C7A54]/25 text-xs transition-colors cursor-pointer"
                   >
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? (isFa ? 'کپی شد!' : 'Copied!') : (isFa ? 'کپی کد JSON-LD' : 'Copy JSON-LD')}
                   </button>
                 </div>
-                <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-emerald-400 text-xs font-mono overflow-x-auto dir-ltr text-left max-h-[350px]">
+                <pre className="p-4 rounded-xl bg-[#141210] border border-[#2E2924] text-[#C4A47C] text-xs font-mono overflow-x-auto dir-ltr text-left max-h-[350px]">
                   {JSON.stringify(parsedJsonLd, null, 2)}
                 </pre>
               </div>
@@ -814,39 +815,39 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
 
             {activeTab === 'raw' && (
               <div className="space-y-3 text-xs dir-ltr text-left">
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-mono space-y-2 overflow-x-auto">
-                  <div className="text-slate-500">// Document Title</div>
-                  <div className="text-emerald-400">&lt;title&gt;{docTitle}&lt;/title&gt;</div>
+                <div className="p-4 rounded-xl bg-[#141210] border border-[#2E2924] text-[#D6CEC1] font-mono space-y-2 overflow-x-auto">
+                  <div className="text-[#8A8177]">// Document Title</div>
+                  <div className="text-[#A7D3BE]">&lt;title&gt;{docTitle}&lt;/title&gt;</div>
 
-                  <div className="text-slate-500 pt-2">// Standard Meta Tags</div>
-                  <div className="text-amber-300">&lt;meta name="description" content="{metaDesc}" /&gt;</div>
-                  <div className="text-amber-300">&lt;meta name="keywords" content="{metaKeywords}" /&gt;</div>
-                  <div className="text-amber-300">&lt;meta name="robots" content="index, follow..." /&gt;</div>
+                  <div className="text-[#8A8177] pt-2">// Standard Meta Tags</div>
+                  <div className="text-[#EFE5D8]">&lt;meta name="description" content="{metaDesc}" /&gt;</div>
+                  <div className="text-[#EFE5D8]">&lt;meta name="keywords" content="{metaKeywords}" /&gt;</div>
+                  <div className="text-[#EFE5D8]">&lt;meta name="robots" content="index, follow..." /&gt;</div>
 
-                  <div className="text-slate-500 pt-2">// Open Graph</div>
-                  <div className="text-sky-300">&lt;meta property="og:title" content="{ogTitle}" /&gt;</div>
-                  <div className="text-sky-300">&lt;meta property="og:description" content="{ogDesc}" /&gt;</div>
-                  <div className="text-sky-300">&lt;meta property="og:image" content="{ogImage}" /&gt;</div>
-                  <div className="text-sky-300">&lt;meta property="og:url" content="{ogUrl}" /&gt;</div>
+                  <div className="text-[#8A8177] pt-2">// Open Graph</div>
+                  <div className="text-[#C4A47C]">&lt;meta property="og:title" content="{ogTitle}" /&gt;</div>
+                  <div className="text-[#C4A47C]">&lt;meta property="og:description" content="{ogDesc}" /&gt;</div>
+                  <div className="text-[#C4A47C]">&lt;meta property="og:image" content="{ogImage}" /&gt;</div>
+                  <div className="text-[#C4A47C]">&lt;meta property="og:url" content="{ogUrl}" /&gt;</div>
 
-                  <div className="text-slate-500 pt-2">// Canonical & Language</div>
-                  <div className="text-purple-300">&lt;link rel="canonical" href="{canonicalUrl}" /&gt;</div>
-                  <div className="text-purple-300">&lt;link rel="alternate" hreflang="fa" href="{canonicalUrl}?lang=fa" /&gt;</div>
-                  <div className="text-purple-300">&lt;link rel="alternate" hreflang="en" href="{canonicalUrl}?lang=en" /&gt;</div>
+                  <div className="text-[#8A8177] pt-2">// Canonical & Language</div>
+                  <div className="text-[#D6CEC1]">&lt;link rel="canonical" href="{canonicalUrl}" /&gt;</div>
+                  <div className="text-[#D6CEC1]">&lt;link rel="alternate" hreflang="fa" href="{canonicalUrl}?lang=fa" /&gt;</div>
+                  <div className="text-[#D6CEC1]">&lt;link rel="alternate" hreflang="en" href="{canonicalUrl}?lang=en" /&gt;</div>
                 </div>
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/80 flex items-center justify-between text-xs text-slate-400">
+          <div className="px-6 py-4 border-t border-[#2E2924] bg-[#141210]/90 flex items-center justify-between text-xs text-[#A8A096]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span>{isFa ? 'تگ‌ها به صورت خودکار با تغییر محصول یا صفحه بروزرسانی می‌شوند' : 'Tags update dynamically on product/page transitions'}</span>
+              <Sparkles className="w-4 h-4 text-[#C4A47C]" />
+              <span>{isFa ? 'تگ‌ها به صورت خودکار با تغییر اثر یا صفحه بروزرسانی می‌شوند' : 'Tags update dynamically on artwork/page transitions'}</span>
             </div>
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition-colors"
+              className="px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#38322E] text-[#F7F4EE] font-medium transition-colors cursor-pointer"
             >
               {isFa ? 'بستن' : 'Close'}
             </button>
@@ -856,54 +857,55 @@ export default function SEOInspectorModal({ isOpen, onClose, language }: SEOInsp
         {/* Selected Article Preview Overlay */}
         {selectedArticleModal && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 dir-rtl text-slate-100">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="bg-[#181614] border border-[#2E2924] rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 dir-rtl text-[#F7F4EE]">
+              <div className="flex items-center justify-between border-b border-[#2E2924] pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">
+                  <span className="text-xs bg-[#9C7A54]/20 text-[#EFE5D8] px-2 py-0.5 rounded border border-[#9C7A54]/30">
                     {selectedArticleModal.categoryFa}
                   </span>
-                  <span className="text-xs text-slate-400 font-mono">
+                  <span className="text-xs text-[#A8A096] font-mono">
                     {selectedArticleModal.publishedAt}
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedArticleModal(null)}
-                  className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                  className="p-1.5 rounded-lg bg-[#2B2623] text-[#A8A096] hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <h3 className="text-lg font-bold text-white leading-snug">{selectedArticleModal.titleFa}</h3>
+              <h3 className="text-lg font-bold text-[#F7F4EE] leading-snug">{selectedArticleModal.titleFa}</h3>
 
               <img
                 src={selectedArticleModal.coverImage || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800'}
                 alt={selectedArticleModal.titleFa}
-                className="w-full h-48 object-cover rounded-xl border border-slate-800"
+                referrerPolicy="no-referrer"
+                className="w-full h-48 object-cover rounded-xl border border-[#2E2924]"
               />
 
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-300 space-y-1">
+              <div className="p-3 rounded-xl bg-[#141210] border border-[#2E2924] text-xs text-[#EFE5D8] space-y-1">
                 <div className="font-bold flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-amber-400" />
+                  <Key className="w-3.5 h-3.5 text-[#C4A47C]" />
                   <span>کلمات کلیدی هدف سئو:</span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {(selectedArticleModal.targetKeywords || []).map((kw: string, idx: number) => (
-                    <span key={idx} className="bg-amber-500/10 px-2 py-0.5 rounded text-[10px]">
+                    <span key={idx} className="bg-[#9C7A54]/15 px-2 py-0.5 rounded text-[10px]">
                       #{kw}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line space-y-2">
+              <div className="text-xs text-[#D6CEC1] leading-relaxed whitespace-pre-line space-y-2">
                 {selectedArticleModal.contentFa}
               </div>
 
-              <div className="pt-3 border-t border-slate-800 flex justify-end">
+              <div className="pt-3 border-t border-[#2E2924] flex justify-end">
                 <button
                   onClick={() => setSelectedArticleModal(null)}
-                  className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400"
+                  className="px-4 py-2 rounded-xl bg-[#9C7A54] text-white font-bold text-xs hover:bg-[#7D5F3E] cursor-pointer"
                 >
                   تایید و بستن
                 </button>

@@ -316,32 +316,32 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
   });
 
   return (
-    <div className="space-y-4 text-[#25332d]" dir={isFa ? 'rtl' : 'ltr'}>
+    <div className="space-y-4 text-[#1C1B18]" dir={isFa ? 'rtl' : 'ltr'}>
       {/* Header & Moderation Policy Controls */}
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf2eb] border border-[#dce4db] text-[#304b3d]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] text-[#9C7A54]">
               <HelpCircle className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm font-black">
                 {isAdmin
                   ? isFa
-                    ? 'مدیریت و تایید پرسش و پاسخ خریداران'
-                    : 'Buyer Q&A Moderation Hub'
+                    ? 'مدیریت و تایید پرسش و پاسخ مجموعه‌داران'
+                    : 'Collector Q&A Moderation Hub'
                   : isFa
-                  ? 'پرسش‌های خریداران درباره آثار گالری شما'
-                  : 'Customer Questions on Your Artworks'}
+                  ? 'پرسش‌های مجموعه‌داران درباره آثار گالری شما'
+                  : 'Collector Questions on Your Artworks'}
               </h3>
-              <p className="text-xs text-[#64756d] mt-0.5">
+              <p className="text-xs text-[#6E675F] mt-0.5">
                 {isAdmin
                   ? isFa
-                    ? 'پرسش‌های جدید تا قبل از تایید شما زیر اثر منتشر نمی‌شوند؛ می‌توانید آن‌ها را تایید، رد یا حذف کنید و مستقیم به کاربر پیام دهید.'
+                    ? 'پرسش‌های جدید تا قبل از تایید شما زیر اثر منتشر نمی‌شوند؛ می‌توانید آن‌ها را تایید، رد یا حذف کنید و مستقیم به مخاطب پیام دهید.'
                     : 'New questions await Admin approval before publishing under artwork pages; approve, reject, delete, or message askers directly.'
                   : isFa
-                  ? 'پاسخ‌دهی سریع به سوالات مشتریان (انتشار عمومی پس از تایید مدیریت انجام می‌شود)'
-                  : 'Reply to buyer questions (published publicly after Admin approval)'}
+                  ? 'پاسخ‌دهی سریع به سوالات مجموعه‌داران و مخاطبان (انتشار عمومی پس از تایید مدیریت انجام می‌شود)'
+                  : 'Reply to collector questions (published publicly after Admin approval)'}
               </p>
             </div>
           </div>
@@ -368,8 +368,8 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                 onClick={() => setAnswerFilter(tab.id)}
                 className={`min-h-8 rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer tabular-nums ${
                   answerFilter === tab.id
-                    ? 'border-[#304b3d] bg-[#edf2eb] text-[#304b3d]'
-                    : 'border-[#dce4db] bg-[#f7f6f2] text-[#64756d]'
+                    ? 'border-[#2B2623] bg-[#EFEAE0] text-[#9C7A54]'
+                    : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F]'
                 }`}
               >
                 {tab.label} ({tab.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')})
@@ -378,7 +378,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#eceee9]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2DBD0]">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -394,8 +394,8 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                 onClick={() => setStatusFilter(tab.id)}
                 className={`min-h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                   statusFilter === tab.id
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:text-[#25332d]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -404,8 +404,8 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                     statusFilter === tab.id
                       ? 'bg-white/20 text-white'
                       : tab.id === 'pending' && tab.count > 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-[#e6ece5] text-[#4c5e56]'
+                      ? 'bg-[#FAF1E2] text-[#A66E24]'
+                      : 'bg-[#EFEAE0] text-[#6E675F]'
                   }`}
                 >
                   {tab.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
@@ -415,24 +415,24 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isFa ? 'جستجو در نام کاربر، ایمیل، پرسش یا اثر...' : 'Search user, question, or artwork...'}
-              className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d] placeholder:text-[#84958c] focus:outline-none focus:border-[#304b3d]"
+              className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18] placeholder:text-[#8A8177] focus:outline-none focus:border-[#2B2623]"
             />
           </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#dce4db] bg-white p-10 text-center text-xs text-[#64756d]">
+        <div className="rounded-2xl border border-[#E2DBD0] bg-white p-10 text-center text-xs text-[#6E675F]">
           {isFa ? 'در حال بارگذاری پرسش‌ها...' : 'Loading questions...'}
         </div>
       ) : displayed.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white p-10 text-center text-xs text-[#64756d]">
+        <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white p-10 text-center text-xs text-[#6E675F]">
           {isFa ? 'پرسشی با این فیلتر یافت نشد.' : 'No questions match your filter.'}
         </div>
       ) : (
@@ -446,36 +446,37 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                 key={q.id}
                 className={`rounded-2xl border p-4 space-y-3 transition-colors ${
                   st === 'pending'
-                    ? 'border-amber-200 bg-amber-50/35'
+                    ? 'border-[#A66E24]/30 bg-[#FAF1E2]/45'
                     : st === 'rejected'
-                    ? 'border-rose-200 bg-rose-50/35'
-                    : 'border-[#dce4db] bg-white'
+                    ? 'border-[#9E3333]/30 bg-[#FAEAEA]/45'
+                    : 'border-[#E2DBD0] bg-white'
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eceee9] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2DBD0] pb-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {q.productImageUrl && (
                       <img
                         src={q.productImageUrl}
                         alt={q.productTitle}
-                        className="w-10 h-10 rounded-xl object-cover border border-[#dce4db] shrink-0"
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-xl object-cover border border-[#E2DBD0] shrink-0"
                       />
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-black text-[#1e2a24]">{q.userName}</span>
+                        <span className="font-black text-[#1C1B18]">{q.userName}</span>
                         {isAdmin && q.userEmail && (
-                          <span className="text-[11px] text-[#64756d] font-mono" dir="ltr">
+                          <span className="text-[11px] text-[#6E675F] font-mono" dir="ltr">
                             · {q.userEmail}
                           </span>
                         )}
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             st === 'approved'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#E8F2EC] text-[#2F684E]'
                               : st === 'rejected'
-                              ? 'bg-rose-100 text-rose-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-[#FAEAEA] text-[#9E3333]'
+                              : 'bg-[#FAF1E2] text-[#A66E24]'
                           }`}
                         >
                           {st === 'approved' ? (
@@ -500,8 +501,8 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                           </span>
                         </span>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64756d]">
-                        <span className="font-bold text-[#304b3d] truncate">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E675F]">
+                        <span className="font-bold text-[#9C7A54] truncate">
                           {isFa ? `اثر: ${q.productTitle}` : `Artwork: ${q.productTitle}`}
                         </span>
                         <span>·</span>
@@ -519,7 +520,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                         type="button"
                         disabled={isUpdating}
                         onClick={() => void handleModerate(q.id, 'approved')}
-                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] px-2.5 py-1 text-[11px] font-bold text-[#2F684E] hover:bg-[#2F684E] hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>{isFa ? 'تایید انتشار' : 'Approve'}</span>
@@ -531,7 +532,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                         type="button"
                         disabled={isUpdating}
                         onClick={() => void handleModerate(q.id, 'rejected')}
-                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-[#A66E24]/30 bg-[#FAF1E2] px-2.5 py-1 text-[11px] font-bold text-[#A66E24] hover:bg-[#A66E24] hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" />
                         <span>{isFa ? 'عدم تایید' : 'Reject'}</span>
@@ -544,8 +545,8 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                         onClick={() => handleOpenMessageComposer(q)}
                         className={`min-h-8 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                           isMsgOpen
-                            ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                            : 'border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c] hover:bg-[#304b3d] hover:text-white'
+                            ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                            : 'border-[#9C7A54]/35 bg-[#EFE5D8] text-[#7D5F3E] hover:bg-[#2B2623] hover:text-white'
                         }`}
                       >
                         <Mail className="w-3.5 h-3.5" />
@@ -558,7 +559,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                         type="button"
                         onClick={() => void handleBlockUser(q.userId, q.userName)}
                         title={isFa ? 'مسدودسازی حساب کاربر' : 'Suspend user'}
-                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                        className="min-h-8 inline-flex items-center gap-1 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] px-2 py-1 text-[11px] font-bold text-[#9E3333] hover:bg-[#9E3333] hover:text-white transition-colors cursor-pointer"
                       >
                         <UserX className="w-3.5 h-3.5" />
                       </button>
@@ -569,7 +570,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                       onClick={() => void handleDelete(q.id)}
                       aria-label={isFa ? 'حذف پرسش' : 'Delete'}
                       title={isFa ? 'حذف پرسش' : 'Delete'}
-                      className="min-h-8 inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-2 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                      className="min-h-8 inline-flex items-center justify-center rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] px-2 text-[#9E3333] hover:bg-[#9E3333] hover:text-white transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -577,27 +578,27 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                 </div>
 
                 {/* Question Body */}
-                <p className="text-xs font-bold text-[#25332d] leading-relaxed flex items-start gap-2">
-                  <MessageCircle className="w-4 h-4 text-[#304b3d] shrink-0 mt-0.5" />
+                <p className="text-xs font-bold text-[#1C1B18] leading-relaxed flex items-start gap-2">
+                  <MessageCircle className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                   <span>{q.question}</span>
                 </p>
 
                 {/* Inline Admin Direct Message Composer */}
                 {isAdmin && isMsgOpen && (
-                  <div className="rounded-xl border border-[#bdd1c3] bg-[#edf5ef]/75 p-3.5 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-[#285e3c]">
+                  <div className="rounded-xl border border-[#9C7A54]/35 bg-[#EFE5D8]/45 p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-[#7D5F3E]">
                       <span className="inline-flex items-center gap-1.5">
                         <Mail className="w-4 h-4" />
                         <span>
                           {isFa
-                            ? `ارسال پیام مستقیم به «${q.userName}» (در چت پشتیبانی کاربر نمایش داده می‌شود)`
+                            ? `ارسال پیام مستقیم به «${q.userName}» (در گفت‌وگوی پشتیبانی کاربر نمایش داده می‌شود)`
                             : `Send direct chat message to "${q.userName}"`}
                         </span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setMessagingQuestionId(null)}
-                        className="text-[11px] font-bold text-[#64756d] hover:text-[#25332d] cursor-pointer"
+                        className="text-[11px] font-bold text-[#6E675F] hover:text-[#1C1B18] cursor-pointer"
                       >
                         {isFa ? 'بستن' : 'Close'}
                       </button>
@@ -611,14 +612,14 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                           ? 'پیام مستقیم خود را برای کاربر بنویسید...'
                           : 'Write your direct message to the user...'
                       }
-                      className="w-full rounded-xl border border-[#dce4db] bg-white p-2.5 text-xs outline-none focus:border-[#304b3d]"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-white p-2.5 text-xs outline-none focus:border-[#2B2623]"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {onOpenChatThread && (
                         <button
                           type="button"
                           onClick={() => onOpenChatThread(q.userId)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>{isFa ? 'باز کردن تاریخچه چت این کاربر' : 'Open full chat history'}</span>
@@ -628,7 +629,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                         type="button"
                         disabled={sendingDirectId === q.id}
                         onClick={() => void handleSendDirectMessageToAsker(q)}
-                        className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#304b3d] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer ms-auto"
+                        className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#2B2623] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#171412] disabled:opacity-50 cursor-pointer ms-auto"
                       >
                         <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                         <span>
@@ -646,7 +647,7 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                 )}
 
                 {sentDirectIds[q.id] && !isMsgOpen && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] font-bold text-emerald-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2F684E]/30 bg-[#E8F2EC]/80 px-3 py-2 text-[11px] font-bold text-[#2F684E]">
                     <span>
                       {isFa
                         ? `پیام مستقیم شما برای «${q.userName}» ارسال شد.`
@@ -656,9 +657,9 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                       <button
                         type="button"
                         onClick={() => onOpenChatThread(q.userId)}
-                        className="underline hover:text-emerald-950 cursor-pointer"
+                        className="underline hover:text-[#1C1B18] cursor-pointer"
                       >
-                        {isFa ? 'مشاهده در چت‌ها' : 'View in Chats'}
+                        {isFa ? 'مشاهده در گفت‌وگوها' : 'View in Chats'}
                       </button>
                     )}
                   </div>
@@ -666,16 +667,16 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
 
                 {/* Official Reply Display */}
                 {q.answer && (
-                  <div className="rounded-xl border border-[#dce4db] bg-[#f3f7f1] p-3 text-xs space-y-1">
-                    <div className="text-[11px] font-black text-[#304b3d]">
+                  <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-3 text-xs space-y-1">
+                    <div className="text-[11px] font-black text-[#9C7A54]">
                       {q.answeredByName || (isFa ? 'پاسخ رسمی' : 'Official Reply')}
                       {q.answeredAt && (
-                        <span className="font-normal text-[#73847b] ms-2 tabular-nums">
+                        <span className="font-normal text-[#8A8177] ms-2 tabular-nums">
                           {new Date(q.answeredAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}
                         </span>
                       )}
                     </div>
-                    <p className="text-[#25332d] leading-relaxed">{q.answer}</p>
+                    <p className="text-[#1C1B18] leading-relaxed">{q.answer}</p>
                   </div>
                 )}
 
@@ -696,13 +697,13 @@ export default function QuestionsManagementPanel({ isFa, onOpenChatThread, onPen
                           : 'پاسخ رسمی خود را بنویسید...'
                         : 'Write an official answer...'
                     }
-                    className="flex-1 min-h-9 rounded-xl border border-[#dce4db] bg-[#f8faf7] px-3 py-1.5 text-xs outline-none focus:border-[#304b3d]"
+                    className="flex-1 min-h-9 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] px-3 py-1.5 text-xs outline-none focus:border-[#2B2623]"
                   />
                   <button
                     type="button"
                     disabled={savingId === q.id}
                     onClick={() => void handleSaveAnswer(q.id)}
-                    className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#304b3d] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+                    className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#2B2623] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
                   >
                     <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                     <span>{q.answer ? (isFa ? 'بروزرسانی پاسخ' : 'Update') : isFa ? 'ثبت پاسخ' : 'Reply'}</span>

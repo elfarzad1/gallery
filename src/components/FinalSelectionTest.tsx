@@ -29,7 +29,7 @@ import {
   Lock
 } from 'lucide-react';
 import { FlooringMaterial, Language } from '../types';
-import { RUG_MATERIALS, TABLO_RUG_MATERIALS, FLOOR_MATERIALS, WALL_MATERIALS } from '../data';
+import { RUG_MATERIALS, TABLO_RUG_MATERIALS } from '../data';
 import { useAuth } from '../contexts/AuthContext';
 import { isProductPubliclyVisible } from '../utils/productVisibility';
 import AndroidAREngine from './arcamera/AndroidAREngine';
@@ -122,12 +122,12 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
               }}
               className={`snap-start flex-shrink-0 w-[calc(33.33%-6px)] aspect-square rounded-xl overflow-hidden border transition text-right cursor-pointer flex flex-col justify-end p-1.5 outline-none relative ${
                 isSelected 
-                  ? 'border-emerald-400 ring-2 ring-inset ring-emerald-400 shadow-[inset_0_0_12px_rgba(16,185,129,0.8)] cursor-not-allowed'
+                  ? 'border-[#2B2623] ring-2 ring-inset ring-[#9C7A54] cursor-not-allowed'
                   : isLimitReached
                   ? 'opacity-40 cursor-not-allowed border-transparent'
                   : !isCompatible
-                  ? 'opacity-30 border-transparent hover:border-red-500/20'
-                  : (isLight ? 'border-slate-200 hover:border-slate-400 bg-slate-50' : 'border-white/5 hover:border-white/10 bg-white/5')
+                  ? 'opacity-30 border-transparent hover:border-[#9E3333]/30'
+                  : (isLight ? 'border-[#E2DBD0] hover:border-[#9C7A54] bg-[#FAF8F4]' : 'border-[#2E2924] hover:border-[#C4A47C]/50 bg-[#221F1C]')
               }`}
             >
               {/* Background thumbnail */}
@@ -147,7 +147,7 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
               </div>
 
               {/* Cover overlay gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent z-1 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/95 via-[#141210]/30 to-transparent z-1 pointer-events-none" />
 
               {/* Favorite Button */}
               <button
@@ -155,22 +155,22 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
                   e.stopPropagation();
                   toggleFavorite(rug.id, e);
                 }}
-                className="absolute top-1 left-1 p-1 rounded-full bg-black/55 hover:bg-black/85 transition z-10 cursor-pointer"
-                title={isFa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to Favorites'}
+                className="absolute top-1 left-1 p-1 rounded-full bg-[#141210]/65 hover:bg-[#141210]/90 transition z-10 cursor-pointer"
+                title={isFa ? 'افزودن به آثار محبوب' : 'Add to Favorites'}
               >
-                <Heart className={`w-2.5 h-2.5 ${activeFavorites.includes(rug.id) ? 'fill-red-500 text-red-500' : 'text-slate-300'}`} />
+                <Heart className={`w-2.5 h-2.5 ${activeFavorites.includes(rug.id) ? 'fill-[#9E3333] text-[#9E3333]' : 'text-[#E2DBD0]'}`} />
               </button>
 
               {/* Label & Details */}
               <div className="relative z-10 space-y-0.5 pointer-events-none">
-                <div className="text-[8px] font-black text-white leading-tight">
+                <div className="text-[8px] font-black text-[#F7F4EE] leading-tight">
                   {isFa ? rug.nameFa : rug.nameEn}
                 </div>
               </div>
 
               {/* Small floating status icon */}
               {!isSelected && !isLimitReached && isCompatible && (
-                <div className="absolute bottom-1 left-1 w-4 h-4 rounded-full bg-blue-500/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-md z-10 pointer-events-none">
+                <div className="absolute bottom-1 left-1 w-4 h-4 rounded-full bg-[#2B2623]/95 text-[#F7F4EE] flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-md z-10 pointer-events-none">
                   <Plus className="w-3 h-3" />
                 </div>
               )}
@@ -186,8 +186,8 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
             onClick={() => scroll('left')}
             className={`absolute left-[-12px] top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-full flex items-center justify-center shadow-lg border backdrop-blur transition cursor-pointer opacity-0 group-hover/carousel:opacity-100 ${
               isLight 
-                ? 'bg-white/90 hover:bg-white text-gray-700 border-slate-200' 
-                : 'bg-black/75 hover:bg-black text-white border-white/10'
+                ? 'bg-[#FFFFFF]/95 hover:bg-white text-[#1C1B18] border-[#E2DBD0]' 
+                : 'bg-[#181614]/85 hover:bg-[#141210] text-[#F7F4EE] border-[#2E2924]'
             }`}
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -196,8 +196,8 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
             onClick={() => scroll('right')}
             className={`absolute right-[-12px] top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-full flex items-center justify-center shadow-lg border backdrop-blur transition cursor-pointer opacity-0 group-hover/carousel:opacity-100 ${
               isLight 
-                ? 'bg-white/90 hover:bg-white text-gray-700 border-slate-200' 
-                : 'bg-black/75 hover:bg-black text-white border-white/10'
+                ? 'bg-[#FFFFFF]/95 hover:bg-white text-[#1C1B18] border-[#E2DBD0]' 
+                : 'bg-[#181614]/85 hover:bg-[#141210] text-[#F7F4EE] border-[#2E2924]'
             }`}
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -256,26 +256,22 @@ export default function FinalSelectionTest({
     if (brandFilter) {
       return brandFilter;
     }
-    return user?.displayName || (isFa ? 'آتلیه هوشمند dotVisionX' : 'dotVisionX Atelier');
+    return user?.displayName || (isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery');
   }, [brandFilter, user, isFa]);
 
   // Website path badge for context clarity
   const companyWebsiteUrl = useMemo(() => {
     const host = typeof window !== 'undefined' ? window.location.host : 'www.dotvisionx.com';
-    return brandFilter ? `www.${host}/${encodeURIComponent(brandFilter)}` : `www.${host}`;
+    return brandFilter ? `${host}/dotgallery/${encodeURIComponent(brandFilter)}` : `${host}/dotgallery`;
   }, [brandFilter]);
 
   // Categories helper
   const getCategoryName = (cat: string, isFaLang: boolean) => {
     switch (cat) {
       case 'rug':
-        return isFaLang ? 'کف‌پوش غیرتکرارشونده' : 'Non-repeatable Floor-covering';
-      case 'floor-covering':
-        return isFaLang ? 'کف‌پوش تکرارشونده' : 'Repeatable Floor-covering';
+        return isFaLang ? 'فرش و هنر کف تک' : 'Single Floor Artwork';
       case 'table-rug':
-        return isFaLang ? 'دیوارپوش غیرتکرارشونده' : 'Non-repeatable Wall-covering';
-      case 'wall-covering':
-        return isFaLang ? 'دیوارپوش تکرارشونده' : 'Repeatable Wall-covering';
+        return isFaLang ? 'تابلوفرش و اثر دیواری تک' : 'Single Wall Artwork';
       default:
         return isFaLang ? 'دسته نامشخص' : 'Unknown Category';
     }
@@ -286,28 +282,18 @@ export default function FinalSelectionTest({
     switch (cat) {
       case 'rug':
         return {
-          text: isFaLang ? 'کف‌پوش تک' : 'Single Floor',
-          style: 'bg-blue-500/20 text-blue-300 border-blue-500/20'
-        };
-      case 'floor-covering':
-        return {
-          text: isFaLang ? 'کف‌پوش تکرار' : 'Tiled Floor',
-          style: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/20'
+          text: isFaLang ? 'اثر کف تک' : 'Single Floor',
+          style: 'bg-[#9C7A54]/20 text-[#C4A47C] border-[#9C7A54]/30'
         };
       case 'table-rug':
         return {
-          text: isFaLang ? 'دیوارپوش تک' : 'Single Wall',
-          style: 'bg-purple-500/20 text-purple-300 border-purple-500/20'
-        };
-      case 'wall-covering':
-        return {
-          text: isFaLang ? 'دیوارپوش تکرار' : 'Tiled Wall',
-          style: 'bg-amber-500/20 text-amber-300 border-amber-500/20'
+          text: isFaLang ? 'اثر دیواری تک' : 'Single Wall Art',
+          style: 'bg-[#EFE5D8]/85 text-[#7D5F3E] border-[#9C7A54]/30'
         };
       default:
         return {
           text: isFaLang ? 'نامشخص' : 'Unknown',
-          style: 'bg-gray-500/20 text-gray-400 border-gray-500/20'
+          style: 'bg-[#6E675F]/20 text-[#8A8177] border-[#6E675F]/20'
         };
     }
   };
@@ -316,118 +302,51 @@ export default function FinalSelectionTest({
   const normalizeCategory = (cat?: string): string => {
     if (!cat) return 'rug';
     const c = cat.toLowerCase().trim();
-    if (c === 'floor-covering' || c === 'flooring' || c === 'floor') return 'floor-covering';
-    if (c === 'wall-covering' || c === 'wallpaper' || c === 'wall') return 'wall-covering';
     if (c === 'table-rug' || c === 'tablo' || c === 'table_rug' || c === 'tablo-rug' || c === 'wall-art' || c === 'carpet-tablo') return 'table-rug';
     return 'rug';
   };
 
-  // Compute precise 3D dimensions and texture repeat ratios preserving true aspect ratios
+  // Compute precise 3D dimensions preserving true aspect ratios
   const computeMaterialDimensions = (
     rug: FlooringMaterial,
     itemCat: string,
     imgAspect: number
   ) => {
-    const isItemWall = itemCat === 'wall-covering' || itemCat === 'table-rug';
+    const isItemWall = itemCat === 'table-rug';
     const aspect = (imgAspect && imgAspect > 0) ? imgAspect : (rug.width && rug.height ? rug.width / rug.height : 4 / 3);
 
     let widthM: number;
     let heightM: number;
-    let repeatX = 1;
-    let repeatY = 1;
-    let wrapS: THREE.Wrapping = THREE.ClampToEdgeWrapping;
-    let wrapT: THREE.Wrapping = THREE.ClampToEdgeWrapping;
+    const repeatX = 1;
+    const repeatY = 1;
+    const wrapS: THREE.Wrapping = THREE.ClampToEdgeWrapping;
+    const wrapT: THREE.Wrapping = THREE.ClampToEdgeWrapping;
 
-    if (itemCat === 'rug' || itemCat === 'table-rug') {
-      // Non-repeatable (Carpet or Tapestry/Wall-art)
-      wrapS = THREE.ClampToEdgeWrapping;
-      wrapT = THREE.ClampToEdgeWrapping;
-      repeatX = 1;
-      repeatY = 1;
-
-      if (rug && rug.width && rug.height && rug.width > 0 && rug.height > 0) {
-        widthM = rug.width / 100;
-        heightM = rug.height / 100;
-      } else if (rug && rug.width && rug.width > 0) {
-        widthM = rug.width / 100;
-        heightM = widthM / aspect;
-      } else if (rug && rug.height && rug.height > 0) {
-        heightM = rug.height / 100;
-        widthM = heightM * aspect;
+    if (rug && rug.width && rug.height && rug.width > 0 && rug.height > 0) {
+      widthM = rug.width / 100;
+      heightM = rug.height / 100;
+    } else if (rug && rug.width && rug.width > 0) {
+      widthM = rug.width / 100;
+      heightM = widthM / aspect;
+    } else if (rug && rug.height && rug.height > 0) {
+      heightM = rug.height / 100;
+      widthM = heightM * aspect;
+    } else if (itemCat === 'table-rug') {
+      if (aspect >= 1) {
+        widthM = 2.0;
+        heightM = 2.0 / aspect;
       } else {
-        if (itemCat === 'table-rug') {
-          if (aspect >= 1) {
-            widthM = 2.0;
-            heightM = 2.0 / aspect;
-          } else {
-            heightM = 1.6;
-            widthM = 1.6 * aspect;
-          }
-        } else {
-          if (aspect >= 1) {
-            widthM = 2.0;
-            heightM = 2.0 / aspect;
-          } else {
-            heightM = 2.0;
-            widthM = 2.0 * aspect;
-          }
-        }
+        heightM = 1.6;
+        widthM = 1.6 * aspect;
       }
-
-    } else if (itemCat === 'floor-covering') {
-      // Repeatable Floor Covering (Parquet, Tiles, Stone)
-      wrapS = THREE.RepeatWrapping;
-      wrapT = THREE.RepeatWrapping;
-
-      if (rug && rug.width && rug.height && rug.width >= 150 && rug.height >= 150) {
-        widthM = rug.width / 100;
-        heightM = rug.height / 100;
-      } else {
-        widthM = 3.0;
-        heightM = 3.0;
-      }
-
-      let tileW: number;
-      let tileH: number;
-      if (rug && rug.width && rug.height && rug.width < 150 && rug.height < 150) {
-        tileW = rug.width / 100;
-        tileH = rug.height / 100;
-      } else {
-        if (aspect >= 1) {
-          tileW = 0.6;
-          tileH = 0.6 / aspect;
-        } else {
-          tileH = 0.6;
-          tileW = 0.6 * aspect;
-        }
-      }
-      repeatX = Math.max(1, widthM / tileW);
-      repeatY = Math.max(1, heightM / tileH);
-
     } else {
-      // Repeatable Wall Covering (Wallpaper, Panels)
-      wrapS = THREE.RepeatWrapping;
-      wrapT = THREE.RepeatWrapping;
-
-      if (rug && rug.width && rug.height && rug.width >= 150 && rug.height >= 150) {
-        widthM = rug.width / 100;
-        heightM = rug.height / 100;
+      if (aspect >= 1) {
+        widthM = 2.0;
+        heightM = 2.0 / aspect;
       } else {
-        widthM = 3.6;
-        heightM = 2.4;
+        heightM = 2.0;
+        widthM = 2.0 * aspect;
       }
-
-      let tileW: number;
-      let tileH: number;
-      if (rug && rug.width && rug.height && rug.width < 150 && rug.height < 150) {
-        tileW = rug.width / 100;
-        tileH = rug.height / 100;
-      } else {
-        tileH = 1.0;
-        tileW = 1.0 * aspect;
-      }
-      repeatX = Math.max(1, widthM / tileW);
-      repeatY = Math.max(1, heightM / tileH);
     }
 
     return {
@@ -446,9 +365,7 @@ export default function FinalSelectionTest({
   // Combine presets, DB/Uploaded products, and custom uploaded items
   const allAvailableItems = React.useMemo(() => {
     const presetRugs = RUG_MATERIALS.map(item => ({ ...item, category: 'rug' }));
-    const presetFloors = FLOOR_MATERIALS.map(item => ({ ...item, category: 'floor-covering' }));
     const presetTablos = TABLO_RUG_MATERIALS.map(item => ({ ...item, category: 'table-rug' }));
-    const presetWalls = WALL_MATERIALS.map(item => ({ ...item, category: 'wall-covering' }));
 
     let dbSource = authContext?.allProducts || authContext?.products || [];
     if (dbSource.length === 0 && typeof window !== 'undefined') {
@@ -461,17 +378,17 @@ export default function FinalSelectionTest({
     }
 
     const dbItems = dbSource
-      .filter((p: any) => isProductPubliclyVisible(p))
+      .filter((p: any) => isProductPubliclyVisible(p) && p.category !== 'sculpture')
       .map((p: any) => ({
         id: p.id,
-        nameFa: p.titleFa || p.nameFa || p.titleEn || p.nameEn || 'طرح سفارشی',
-        nameEn: p.titleEn || p.nameEn || p.titleFa || p.nameFa || 'Custom Item',
+        nameFa: p.titleFa || p.nameFa || p.titleEn || p.nameEn || 'اثر هنری سفارشی',
+        nameEn: p.titleEn || p.nameEn || p.titleFa || p.nameFa || 'Custom Artwork',
         type: p.material || 'custom',
         descriptionFa: p.descriptionFa || '',
         descriptionEn: p.descriptionEn || '',
         baseColor: p.color || '#ffffff',
         accentColor: '#888888',
-        thumbnailGradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        thumbnailGradient: 'linear-gradient(135deg, #221F1C 0%, #141210 100%)',
         imageUrl: p.imageUrl,
         price: p.price,
         customTextureUrl: p.imageUrl,
@@ -480,7 +397,7 @@ export default function FinalSelectionTest({
         category: normalizeCategory(p.category)
       }));
 
-    const combined = [...presetRugs, ...presetFloors, ...presetTablos, ...presetWalls];
+    const combined = [...presetRugs, ...presetTablos];
     const seenIds = new Set(combined.map(c => c.id));
     
     for (const dbItem of dbItems) {
@@ -516,9 +433,7 @@ export default function FinalSelectionTest({
     if (initialProductId) {
       const allPresets = [
         ...RUG_MATERIALS.map(item => ({ ...item, category: 'rug' })),
-        ...FLOOR_MATERIALS.map(item => ({ ...item, category: 'floor-covering' })),
         ...TABLO_RUG_MATERIALS.map(item => ({ ...item, category: 'table-rug' })),
-        ...WALL_MATERIALS.map(item => ({ ...item, category: 'wall-covering' }))
       ];
       const matched = allPresets.find(m => m.id === initialProductId);
       if (matched) {
@@ -537,9 +452,7 @@ export default function FinalSelectionTest({
     if (initialProductId) {
       const allPresets = [
         ...RUG_MATERIALS.map(item => ({ ...item, category: 'rug' })),
-        ...FLOOR_MATERIALS.map(item => ({ ...item, category: 'floor-covering' })),
         ...TABLO_RUG_MATERIALS.map(item => ({ ...item, category: 'table-rug' })),
-        ...WALL_MATERIALS.map(item => ({ ...item, category: 'wall-covering' }))
       ];
       const matched = allPresets.find(m => m.id === initialProductId);
       if (matched) {
@@ -596,10 +509,8 @@ export default function FinalSelectionTest({
   const activeCategory = selectedRugs.length > 0 ? (selectedRugs[0].category || 'rug') : selectedCategory;
 
   const CATEGORY_DEFS = [
-    { id: 'floor-covering', titleFa: 'کف‌پوش تکرار پذیر', titleEn: 'Repeatable Floor-covering', descFa: 'مانند سرامیک، پارکت و کف‌پوش‌های تایل', descEn: 'Tiles, parquet and repeatable floors', gradient: 'from-emerald-500/10 to-teal-500/5', borderHover: 'hover:border-emerald-500/30' },
-    { id: 'rug', titleFa: 'کف‌پوش غیر تکرار پذیر', titleEn: 'Non-repeatable Floor-covering', descFa: 'مانند انواع فرش، قالیچه و گلیم', descEn: 'Carpets, rugs and single flooring', gradient: 'from-blue-500/10 to-indigo-500/5', borderHover: 'hover:border-blue-500/30' },
-    { id: 'wall-covering', titleFa: 'دیوارپوش تکرار پذیر', titleEn: 'Repeatable Wall-covering', descFa: 'مانند کاغذ دیواری و دیوارپوش‌های تکرار شونده', descEn: 'Repeatable wallpapers and wall coatings', gradient: 'from-amber-500/10 to-orange-500/5', borderHover: 'hover:border-amber-500/30' },
-    { id: 'table-rug', titleFa: 'دیوارپوش غیر تکرار پذیر', titleEn: 'Non-repeatable Wall-covering', descFa: 'مانند تابلو فرش و تابلوهای دیواری بزرگ', descEn: 'Tapestries, table rugs and artwork', gradient: 'from-purple-500/10 to-fuchsia-500/5', borderHover: 'hover:border-purple-500/30' }
+    { id: 'rug', titleFa: 'فرش و هنر کف تک', titleEn: 'Single Floor Artwork', descFa: 'انواع فرش دستباف، قالیچه و گلیم هنری', descEn: 'Handcrafted rugs, carpets and floor art', gradient: 'from-[#9C7A54]/10 to-[#2B2623]/5', borderHover: 'hover:border-[#9C7A54]/30' },
+    { id: 'table-rug', titleFa: 'تابلوفرش و اثر دیواری تک', titleEn: 'Single Wall Artwork', descFa: 'تابلوفرش، نقاشی و آثار دیواری شاخص', descEn: 'Tapestries, paintings and wall artworks', gradient: 'from-[#2B2623]/10 to-[#9C7A54]/5', borderHover: 'hover:border-[#9C7A54]/40' }
   ];
   const [activeTab, setActiveTab] = useState<'gallery' | 'favorites' | 'custom'>('gallery');
   const [isApple, setIsApple] = useState<boolean>(false);
@@ -714,7 +625,7 @@ export default function FinalSelectionTest({
       fallbackCanvas.height = 512;
       const ctx = fallbackCanvas.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = '#1e293b';
+        ctx.fillStyle = '#221F1C';
         ctx.fillRect(0, 0, 512, 512);
       }
       const texture = new THREE.CanvasTexture(fallbackCanvas);
@@ -805,7 +716,7 @@ export default function FinalSelectionTest({
           canvas.height = 512;
           const ctx = canvas.getContext('2d');
           if (ctx) {
-            ctx.fillStyle = '#334155';
+            ctx.fillStyle = '#2B2623';
             ctx.fillRect(0, 0, 512, 512);
           }
           const texture = new THREE.CanvasTexture(canvas);
@@ -823,8 +734,8 @@ export default function FinalSelectionTest({
     if (selectedRugs.length >= 5) {
       showAppToast({
         type: 'warning',
-        title: isFa ? 'سقف انتخاب ۵ محصول' : 'Maximum 5 items',
-        message: isFa ? 'حداکثر ۵ محصول می‌توانید انتخاب کنید' : 'You can select up to 5 items maximum.',
+        title: isFa ? 'سقف انتخاب ۵ اثر هنری' : 'Maximum 5 artworks',
+        message: isFa ? 'حداکثر ۵ اثر هنری می‌توانید انتخاب کنید' : 'You can select up to 5 artworks maximum.',
       });
       return;
     }
@@ -837,13 +748,13 @@ export default function FinalSelectionTest({
         const firstCatName = getCategoryName(firstCat, isFa);
         const itemCatName = getCategoryName(itemCat, isFa);
         const errMsg = isFa 
-          ? `تمامی فایل‌های چرخه انیمیشن باید از یک دسته‌بندی باشند. دسته فعال فعلی: «${firstCatName}» و انتخاب شما از دسته «${itemCatName}» بود.`
-          : `All items in the animation loop must belong to the same category ("${firstCatName}").`;
+          ? `تمامی آثار چرخه نمایش باید از یک دسته‌بندی باشند. دسته فعال فعلی: «${firstCatName}» و انتخاب شما از دسته «${itemCatName}» بود.`
+          : `All artworks in the exhibition loop must belong to the same category ("${firstCatName}").`;
         
         setValidationError(errMsg);
         showAppToast({
           type: 'warning',
-          title: isFa ? 'قفل دسته‌بندی انیمیشن' : 'Category Lock',
+          title: isFa ? 'قفل دسته‌بندی نمایشگاه' : 'Category Lock',
           message: errMsg,
         });
         setTimeout(() => setValidationError(''), 8000);
@@ -884,14 +795,14 @@ export default function FinalSelectionTest({
         const targetCategory = activeCategory || 'rug';
         const newRug: FlooringMaterial & { category?: string } = {
           id: `custom_test_${Date.now()}`,
-          nameFa: `طرح سفارشی ${customRugs.length + 1}`,
-          nameEn: `Custom Pattern ${customRugs.length + 1}`,
+          nameFa: `اثر سفارشی ${customRugs.length + 1}`,
+          nameEn: `Custom Artwork ${customRugs.length + 1}`,
           type: 'custom',
-          descriptionFa: 'تصویر آپلود شده برای چرخه انیمیشن سه بعدی',
-          descriptionEn: 'Custom uploaded image for 3D animation loop',
+          descriptionFa: 'تصویر بارگذاری‌شده برای نمایش سه‌بعدی در گالری',
+          descriptionEn: 'Custom uploaded artwork for 3D exhibition loop',
           baseColor: '#ffffff',
           accentColor: '#888888',
-          thumbnailGradient: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+          thumbnailGradient: 'linear-gradient(135deg, #221F1C 0%, #141210 100%)',
           customTextureUrl: url,
           category: targetCategory
         };
@@ -945,7 +856,7 @@ export default function FinalSelectionTest({
     // Scene setup
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = isLight ? new THREE.Color('#f1f5f9') : new THREE.Color('#0b0b0f');
+    scene.background = isLight ? new THREE.Color('#EFEAE0') : new THREE.Color('#141210');
 
     // Camera
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
@@ -955,7 +866,7 @@ export default function FinalSelectionTest({
     const activeCat = selectedRugs.length > 0
       ? normalizeCategory((selectedRugs[0] as any).category)
       : normalizeCategory(activeCategory);
-    const isWallCategory = activeCat === 'wall-covering' || activeCat === 'table-rug';
+    const isWallCategory = activeCat === 'table-rug';
 
     // Position camera based on category (wall vs floor)
     if (isWallCategory) {
@@ -1003,7 +914,7 @@ export default function FinalSelectionTest({
     scene.add(floor);
 
     // Add a beautiful grid helper to ground the visualization
-    const gridHelper = new THREE.GridHelper(6, 12, isLight ? '#cbd5e1' : '#334155', isLight ? '#e2e8f0' : '#1e293b');
+    const gridHelper = new THREE.GridHelper(6, 12, isLight ? '#C4A47C' : '#6E675F', isLight ? '#E2DBD0' : '#2E2924');
     gridHelper.position.y = 0.001;
     scene.add(gridHelper);
 
@@ -1038,11 +949,11 @@ export default function FinalSelectionTest({
             fallbackCanvas.height = 512;
             const ctx = fallbackCanvas.getContext('2d');
             if (ctx) {
-              ctx.fillStyle = rug.baseColor || '#3b82f6';
+              ctx.fillStyle = rug.baseColor || '#9C7A54';
               ctx.fillRect(0, 0, 512, 512);
               
               // Draw some nice borders
-              ctx.strokeStyle = rug.accentColor || '#1e3a8a';
+              ctx.strokeStyle = rug.accentColor || '#2B2623';
               ctx.lineWidth = 12;
               ctx.strokeRect(30, 30, 452, 452);
               ctx.strokeRect(60, 60, 392, 392);
@@ -1051,7 +962,7 @@ export default function FinalSelectionTest({
               // Draw center medallion
               ctx.beginPath();
               ctx.arc(256, 256, 60, 0, 2 * Math.PI);
-              ctx.fillStyle = rug.accentColor || '#1e3a8a';
+              ctx.fillStyle = rug.accentColor || '#2B2623';
               ctx.fill();
               ctx.stroke();
               
@@ -1193,7 +1104,7 @@ export default function FinalSelectionTest({
       const N = selectedRugs.length;
       if (N === 0) {
         setIsGenerating(false);
-        setErrorMsg(isFa ? 'لطفا حداقل یک محصول برای ساخت فایل آتلیه انتخاب کنید.' : 'Please select at least one product.');
+        setErrorMsg(isFa ? 'لطفاً حداقل یک اثر هنری برای ساخت فایل نمایش انتخاب کنید.' : 'Please select at least one artwork.');
         return null;
       }
 
@@ -1213,7 +1124,7 @@ export default function FinalSelectionTest({
       const activeCat = selectedRugs.length > 0
         ? normalizeCategory((selectedRugs[0] as any).category)
         : normalizeCategory(activeCategory);
-      const isWallCategory = activeCat === 'wall-covering' || activeCat === 'table-rug';
+      const isWallCategory = activeCat === 'table-rug';
 
       for (let i = 0; i < N; i++) {
         const rug = selectedRugs[i];
@@ -1229,10 +1140,10 @@ export default function FinalSelectionTest({
           fallbackCanvas.height = 512;
           const ctx = fallbackCanvas.getContext('2d');
           if (ctx) {
-            ctx.fillStyle = rug.baseColor || '#3b82f6';
+            ctx.fillStyle = rug.baseColor || '#9C7A54';
             ctx.fillRect(0, 0, 512, 512);
             
-            ctx.strokeStyle = rug.accentColor || '#1e3a8a';
+            ctx.strokeStyle = rug.accentColor || '#2B2623';
             ctx.lineWidth = 12;
             ctx.strokeRect(30, 30, 452, 452);
             ctx.strokeRect(60, 60, 392, 392);
@@ -1240,7 +1151,7 @@ export default function FinalSelectionTest({
             
             ctx.beginPath();
             ctx.arc(256, 256, 60, 0, 2 * Math.PI);
-            ctx.fillStyle = rug.accentColor || '#1e3a8a';
+            ctx.fillStyle = rug.accentColor || '#2B2623';
             ctx.fill();
             ctx.stroke();
           }
@@ -1383,7 +1294,7 @@ export default function FinalSelectionTest({
     if (isGenerating) return;
 
     if (selectedRugs.length < 1) {
-      setErrorMsg(isFa ? 'لطفا حداقل یک محصول برای ساخت واقعیت افزوده انتخاب کنید.' : 'Please select at least one product.');
+      setErrorMsg(isFa ? 'لطفاً حداقل یک اثر هنری برای نمایش واقعیت افزوده انتخاب کنید.' : 'Please select at least one artwork.');
       return;
     }
 
@@ -1447,8 +1358,8 @@ export default function FinalSelectionTest({
           ? `آماده‌سازی AR (${generationProgress}٪)`
           : `AR (${generationProgress}%)`
         : isFa
-        ? 'باز کردن دوربین AR'
-        : 'Open AR Camera',
+        ? 'نمایش در فضا (AR)'
+        : 'View in Space (AR)',
       loading: isGenerating,
       disabled: isGenerating || selectedRugs.length < 1,
       progress: generationProgress,
@@ -1494,46 +1405,46 @@ export default function FinalSelectionTest({
 
   return (
     <div className={`w-full h-[100dvh] flex flex-col md:flex-row relative overflow-hidden ${
-      isLight ? 'bg-[#f7f6f2] text-[#25332d]' : 'bg-[#101813] text-white'
+      isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'
     }`} dir={isFa ? 'rtl' : 'ltr'}>
       
       {/* LEFT SIDE: CONTROLS & SELECTION PANEL */}
       <div className={`w-full md:w-[480px] h-[56%] min-h-0 md:h-full shrink-0 flex flex-col border-r transition-all duration-300 z-10 ${
-        isLight ? 'border-[#dce4db] bg-[#f7f6f2]' : 'border-white/10 bg-[#17231b]'
+        isLight ? 'border-[#E2DBD0] bg-[#F7F4EE]' : 'border-[#2E2924] bg-[#181614]'
       }`}>
         
         {/* HEADER */}
         <div className={`p-4 border-b flex items-center justify-between gap-2 ${
-          isLight ? 'border-[#e3e9e1] bg-[#f7f6f2]' : 'border-white/10 bg-[#17231b]'
+          isLight ? 'border-[#E2DBD0] bg-[#F7F4EE]' : 'border-[#2E2924] bg-[#181614]'
         }`}>
           <div className="flex items-center gap-2">
             <button
               onClick={() => onBack(selectedRugs)}
               className={`h-11 w-11 flex items-center justify-center rounded-full cursor-pointer transition active:scale-90 ${
-                isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/5 text-gray-400'
+                isLight ? 'hover:bg-[#EFEAE0] text-[#1C1B18]' : 'hover:bg-white/5 text-[#8A8177]'
               }`}
-              title={isFa ? 'بازگشت به منوی اصلی' : 'Back to main menu'}
+              title={isFa ? 'بازگشت به منوی گالری' : 'Back to gallery menu'}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2.5">
-              <div className="h-9 min-w-[36px] max-w-[110px] px-2 py-0.5 rounded-xl bg-white border border-amber-500/30 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
-                <img src={activeLogoUrl} alt={activeCompanyName} className="max-h-full max-w-full w-auto h-auto object-contain" />
+              <div className="h-9 min-w-[36px] max-w-[110px] px-2 py-0.5 rounded-xl bg-white border border-[#9C7A54]/30 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+                <img src={activeLogoUrl} alt={activeCompanyName} referrerPolicy="no-referrer" className="max-h-full max-w-full w-auto h-auto object-contain" />
               </div>
               <div>
                 <h2 className="text-xs font-black tracking-tight flex items-center gap-1.5">
-                  <span>{isFa ? 'بررسی انتخاب نهایی' : 'Review your selection'}</span>
+                  <span>{isFa ? 'بررسی آثار منتخب' : 'Review Curated Selection'}</span>
                   {brandFilter ? (
-                    <span className="px-1.5 py-0.2 bg-amber-500/20 text-amber-500 text-[8px] font-black rounded-full">
-                      {isFa ? 'صفحه شرکتی' : 'Company'}
+                    <span className="px-1.5 py-0.2 bg-[#9C7A54]/20 text-[#9C7A54] dark:text-[#C4A47C] text-[8px] font-black rounded-full">
+                      {isFa ? 'نگارخانه' : 'Gallery'}
                     </span>
                   ) : (
-                    <span className="px-1.5 py-0.2 bg-blue-500/20 text-blue-500 text-[8px] font-black rounded-full">
-                      {isFa ? 'صفحه اصلی' : 'Main'}
+                    <span className="px-1.5 py-0.2 bg-[#EFE5D8] text-[#7D5F3E] dark:bg-[#9C7A54]/20 dark:text-[#C4A47C] text-[8px] font-black rounded-full">
+                      {isFa ? 'گالری اصلی' : 'Main Gallery'}
                     </span>
                   )}
                 </h2>
-                <p className="text-[9px] font-mono text-blue-500 font-bold">
+                <p className="text-[9px] font-mono text-[#9C7A54] dark:text-[#C4A47C] font-bold">
                   {companyWebsiteUrl}
                 </p>
               </div>
@@ -1544,12 +1455,12 @@ export default function FinalSelectionTest({
             <button
               type="button"
               onClick={() => setShowItemPicker(prev => !prev)}
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#304b3d]/10 border border-[#304b3d]/25 text-[10px] font-black text-[#304b3d] dark:text-emerald-300 cursor-pointer"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE5D8] border border-[#D6CEC1] text-[10px] font-black text-[#2B2623] dark:bg-[#9C7A54]/15 dark:border-[#9C7A54]/30 dark:text-[#C4A47C] cursor-pointer"
             >
               <Plus className="w-3 h-3" />
-              <span>{isFa ? `طرح‌ها (${selectedRugs.length}/5)` : `Rugs (${selectedRugs.length}/5)`}</span>
+              <span>{isFa ? `آثار (${selectedRugs.length}/5)` : `Works (${selectedRugs.length}/5)`}</span>
             </button>
-            <div className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20 text-[8px] font-extrabold text-blue-500 uppercase">
+            <div className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#9C7A54]/10 border border-[#9C7A54]/25 text-[8px] font-extrabold text-[#9C7A54] dark:text-[#C4A47C] uppercase">
               <span>{selectedRugs.length}/5</span>
             </div>
           </div>
@@ -1561,33 +1472,33 @@ export default function FinalSelectionTest({
           {/* SECTION 1: SEQUENCE LIST (2 to 5 rugs) */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-black uppercase text-gray-400 tracking-wider">
-                {isFa ? 'محصولات انتخاب‌شده (حداکثر ۵ طرح)' : 'Selected products (up to 5)'}
+              <span className="text-[10px] font-black uppercase text-[#6E675F] dark:text-[#8A8177] tracking-wider">
+                {isFa ? 'آثار انتخاب‌شده (حداکثر ۵ اثر)' : 'Selected artworks (up to 5)'}
               </span>
               <div className="flex items-center gap-2">
                 {selectedRugs.length > 0 && (
                   <button
                     onClick={() => setSelectedRugs([])}
-                    className="text-[9px] font-black px-2 py-0.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-500 cursor-pointer transition active:scale-95"
+                    className="text-[9px] font-black px-2 py-0.5 rounded bg-[#9E3333]/10 hover:bg-[#9E3333]/20 text-[#9E3333] dark:text-[#E6A3A3] cursor-pointer transition active:scale-95"
                   >
                     {isFa ? 'پاکسازی همه' : 'Clear All'}
                   </button>
                 )}
                 <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded ${
-                  selectedRugs.length >= 2 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
+                  selectedRugs.length >= 2 ? 'bg-[#2F684E]/15 text-[#2F684E] dark:text-[#A7D3BE]' : 'bg-[#A66E24]/15 text-[#A66E24] dark:text-[#D4A96A]'
                 }`}>
-                  {selectedRugs.length} {isFa ? 'طرح' : 'Selected'}
+                  {selectedRugs.length} {isFa ? 'اثر' : 'Selected'}
                 </span>
               </div>
             </div>
 
             <div className={`p-3 rounded-2xl space-y-2.5 transition-colors ${
-              isLight ? 'bg-slate-50 border border-slate-100' : 'bg-black/20 border border-white/5'
+              isLight ? 'bg-[#FAF8F4] border border-[#E2DBD0]' : 'bg-[#141210]/60 border border-[#2E2924]'
             }`}>
               <AnimatePresence initial={false}>
                 {selectedRugs.length === 0 ? (
-                  <div className="text-center py-6 text-gray-400 text-[10px] font-bold">
-                    {isFa ? 'هیچ طرحی انتخاب نشده است. از گالری زیر انتخاب کنید.' : 'No patterns selected. Choose from the gallery below.'}
+                  <div className="text-center py-6 text-[#6E675F] dark:text-[#8A8177] text-[10px] font-bold">
+                    {isFa ? 'هیچ اثری انتخاب نشده است. از مجموعه گالری انتخاب کنید.' : 'No artworks selected. Choose from the gallery below.'}
                   </div>
                 ) : (
                   selectedRugs.map((rug, idx) => (
@@ -1598,8 +1509,8 @@ export default function FinalSelectionTest({
                       exit={{ opacity: 0, scale: 0.95 }}
                       className={`flex items-center justify-between p-2 rounded-xl transition border ${
                         isLight 
-                          ? 'bg-white border-slate-200/80 hover:border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.01)]' 
-                          : 'bg-[#121217] border-white/5 hover:border-white/10'
+                          ? 'bg-white border-[#E2DBD0] hover:border-[#9C7A54]/60 shadow-[0_1px_3px_rgba(28,27,24,0.04)]' 
+                          : 'bg-[#221F1C] border-[#2E2924] hover:border-[#C4A47C]/40'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1607,30 +1518,31 @@ export default function FinalSelectionTest({
                         {(rug.customTextureUrl || rug.imageUrl) ? (
                           <img 
                             src={rug.customTextureUrl || rug.imageUrl} 
-                            alt="Pattern preview" 
-                            className="w-10 h-8 rounded-lg object-cover border border-white/10" 
+                            alt="Artwork preview" 
+                            referrerPolicy="no-referrer"
+                            className="w-10 h-8 rounded-lg object-cover border border-[#E2DBD0]/30 dark:border-[#2E2924]" 
                           />
                         ) : (
                           <div 
-                            className="w-10 h-8 rounded-lg border border-white/10 flex items-center justify-center overflow-hidden"
+                            className="w-10 h-8 rounded-lg border border-[#E2DBD0]/30 dark:border-[#2E2924] flex items-center justify-center overflow-hidden"
                             style={{ background: rug.thumbnailGradient || rug.baseColor }}
                           />
                         )}
                         
                         <div>
                           <div className="text-[10.5px] font-extrabold flex items-center gap-1.5">
-                            <span className="text-[9px] font-black w-4 h-4 rounded-full bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                            <span className="text-[9px] font-black w-4 h-4 rounded-full bg-[#9C7A54]/20 text-[#9C7A54] dark:text-[#C4A47C] flex items-center justify-center">
                               {idx + 1}
                             </span>
                             <span>{isFa ? rug.nameFa : rug.nameEn}</span>
                           </div>
                           {(rug as any).price != null && <div className="mt-1 text-xs font-bold">{Number((rug as any).price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}</div>}
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[8px] text-gray-500">
+                            <span className="text-[8px] text-[#6E675F] dark:text-[#8A8177]">
                               {isFa ? `ثانیه ${idx * 5} الی ${(idx + 1) * 5}` : `${idx * 5}s to ${(idx + 1) * 5}s`}
                             </span>
-                            <span className="text-gray-400 text-[8px]">•</span>
-                            <span className="text-blue-500 text-[8px] font-black">
+                            <span className="text-[#8A8177] text-[8px]">•</span>
+                            <span className="text-[#9C7A54] dark:text-[#C4A47C] text-[8px] font-black">
                               {getCategoryName((rug as any).category || 'rug', isFa)}
                             </span>
                           </div>
@@ -1643,7 +1555,7 @@ export default function FinalSelectionTest({
                           onClick={() => handleMoveOrder(idx, 'up')}
                           disabled={idx === 0}
                           className={`p-1 rounded cursor-pointer disabled:opacity-30 disabled:pointer-events-none ${
-                            isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-white/5 text-gray-400'
+                            isLight ? 'hover:bg-[#EFEAE0] text-[#6E675F]' : 'hover:bg-white/5 text-[#8A8177]'
                           }`}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
@@ -1652,14 +1564,14 @@ export default function FinalSelectionTest({
                           onClick={() => handleMoveOrder(idx, 'down')}
                           disabled={idx === selectedRugs.length - 1}
                           className={`p-1 rounded cursor-pointer disabled:opacity-30 disabled:pointer-events-none ${
-                            isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-white/5 text-gray-400'
+                            isLight ? 'hover:bg-[#EFEAE0] text-[#6E675F]' : 'hover:bg-white/5 text-[#8A8177]'
                           }`}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleRemoveRug(idx)}
-                          className="p-1 rounded cursor-pointer text-red-500 hover:bg-red-500/10 transition active:scale-90"
+                          className="p-1 rounded cursor-pointer text-[#9E3333] dark:text-[#E6A3A3] hover:bg-[#9E3333]/10 transition active:scale-90"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1673,28 +1585,28 @@ export default function FinalSelectionTest({
 
           {/* SECTION 2: SIMULATION DETAILS & CAPABILITIES */}
           <div className={`p-4 rounded-2xl border space-y-3.5 transition-colors ${
-            isLight ? 'bg-[#edf2ea] border-[#dfe8dc] text-[#40574b]' : 'bg-[#203427] border-white/10 text-[#c2d0c5]'
+            isLight ? 'bg-[#EFE5D8]/60 border-[#D6CEC1] text-[#2B2623]' : 'bg-[#221F1C] border-[#2E2924] text-[#F7F4EE]'
           }`}>
-            <div className="font-extrabold flex items-center gap-1.5 text-[#648b72]">
+            <div className="font-extrabold flex items-center gap-1.5 text-[#7D5F3E] dark:text-[#C4A47C]">
               <HelpCircle className="w-4 h-4 shrink-0" />
-              <span>{isFa ? 'انتخاب‌ها را در فضای خود ببینید' : 'See your choices in your space'}</span>
+              <span>{isFa ? 'آثار منتخب را در فضای خود ببینید' : 'See your selected works in your space'}</span>
             </div>
             
             <p className="text-[10px] leading-relaxed opacity-90">
               {isFa 
-                ? 'طرح‌های انتخابی به‌ترتیب در پیش‌نمایش نمایش داده می‌شوند. می‌توانید ترتیب آن‌ها را تغییر دهید یا محصول دیگری اضافه کنید.' 
-                : 'Your choices appear in sequence. You can change their order or add another product.'}
+                ? 'آثار انتخابی به‌ترتیب در پیش‌نمایش نمایش داده می‌شوند. می‌توانید ترتیب نمایش آن‌ها را تغییر دهید یا اثر دیگری اضافه کنید.' 
+                : 'Your selected artworks appear in sequence. You can reorder them or add another work.'}
             </p>
 
             <div className="pt-1.5">
               <button
                 onClick={() => setShowItemPicker(prev => !prev)}
-                className="w-full min-h-11 px-3 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white font-bold text-xs transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full min-h-11 px-3 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <span>
                   {showItemPicker 
-                    ? (isFa ? 'بستن فهرست محصولات' : 'Close product list') 
-                    : (isFa ? 'افزودن یا تغییر محصولات' : 'Add or change products')}
+                    ? (isFa ? 'بستن فهرست آثار' : 'Close artwork catalog') 
+                    : (isFa ? 'افزودن یا تغییر آثار' : 'Add or change artworks')}
                 </span>
               </button>
             </div>
@@ -1708,25 +1620,25 @@ export default function FinalSelectionTest({
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 className={`p-4 rounded-2xl border space-y-3 transition-colors overflow-hidden ${
-                  isLight ? 'bg-white border-blue-200 shadow-sm' : 'bg-blue-500/5 border-blue-500/20'
+                  isLight ? 'bg-white border-[#D6CEC1] shadow-sm' : 'bg-[#221F1C] border-[#2E2924]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase text-blue-400 tracking-wider">
-                    {isFa ? 'انتخاب طرح‌های بیشتر برای چرخه AR/3D:' : 'Select Patterns for 3D/AR Sequence:'}
+                  <span className="text-[10px] font-black uppercase text-[#9C7A54] dark:text-[#C4A47C] tracking-wider">
+                    {isFa ? 'انتخاب آثار بیشتر برای نمایش AR/3D:' : 'Select Artworks for 3D/AR Sequence:'}
                   </span>
                 </div>
 
                 {/* Search box */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute right-3 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-[#8A8177] absolute right-3 top-2.5" />
                   <input
                     type="text"
                     value={pickerSearch}
                     onChange={(e) => setPickerSearch(e.target.value)}
-                    placeholder={isFa ? 'جستجو در تمام محصولات و طرح‌ها...' : 'Search all products...'}
+                    placeholder={isFa ? 'جستجو در تمام آثار و مجموعه‌ها...' : 'Search all artworks...'}
                     className={`w-full py-2 pr-9 pl-3 text-[10px] rounded-xl border outline-none transition ${
-                      isLight ? 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white' : 'bg-black/40 border-white/10 text-white'
+                      isLight ? 'bg-[#FAF8F4] border-[#E2DBD0] text-[#1C1B18] focus:bg-white' : 'bg-[#141210]/70 border-[#2E2924] text-[#F7F4EE]'
                     }`}
                   />
                 </div>
@@ -1734,19 +1646,19 @@ export default function FinalSelectionTest({
                 {/* Category Lock Banner */}
                 {selectedRugs.length > 0 && (
                   <div className={`p-2.5 rounded-xl border flex items-center justify-between text-[10px] font-bold ${
-                    isLight ? 'bg-amber-500/10 border-amber-500/30 text-amber-900' : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                    isLight ? 'bg-[#FAF1E2] border-[#A66E24]/30 text-[#1C1B18]' : 'bg-[#A66E24]/15 border-[#A66E24]/30 text-[#D4A96A]'
                   }`}>
                     <div className="flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <Lock className="w-3.5 h-3.5 text-[#A66E24] shrink-0" />
                       <span>
                         {isFa
-                          ? `دسته فعال چرخه: «${getCategoryName(normalizeCategory(selectedRugs[0]?.category), true)}» (سایر دسته‌ها قفل هستند)`
+                          ? `دسته فعال نمایشگاه: «${getCategoryName(normalizeCategory(selectedRugs[0]?.category), true)}» (سایر دسته‌ها قفل هستند)`
                           : `Active Category: "${getCategoryName(normalizeCategory(selectedRugs[0]?.category), false)}"`}
                       </span>
                     </div>
                     <button
                       onClick={() => setSelectedRugs([])}
-                      className="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[9px] font-black cursor-pointer hover:bg-amber-600 transition shrink-0"
+                      className="px-2 py-0.5 rounded-lg bg-[#A66E24] text-[#F7F4EE] text-[9px] font-black cursor-pointer hover:bg-[#8C5B1B] transition shrink-0"
                     >
                       {isFa ? 'حذف همه و لغو قفل' : 'Clear All'}
                     </button>
@@ -1756,12 +1668,10 @@ export default function FinalSelectionTest({
                 {/* Category Filter Pills */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
                   {[
-                    { id: 'all', labelFa: 'همه طرح‌ها', labelEn: 'All' },
-                    { id: 'favorites', labelFa: `❤️ علاقه‌مندی‌ها (${activeFavorites.length})`, labelEn: `❤️ Favorites (${activeFavorites.length})` },
+                    { id: 'all', labelFa: 'همه آثار', labelEn: 'All' },
+                    { id: 'favorites', labelFa: `❤️ آثار محبوب (${activeFavorites.length})`, labelEn: `❤️ Favorites (${activeFavorites.length})` },
                     { id: 'rug', labelFa: 'فرش و قالیچه', labelEn: 'Rug' },
-                    { id: 'floor-covering', labelFa: 'کف‌پوش', labelEn: 'Floor' },
-                    { id: 'wall-covering', labelFa: 'دیوارپوش', labelEn: 'Wall' },
-                    { id: 'table-rug', labelFa: 'تابلو فرش', labelEn: 'Tapestry' }
+                    { id: 'table-rug', labelFa: 'تابلوفرش و دیواری', labelEn: 'Wall Art' }
                   ].map(cat => {
                     const activeCat = selectedRugs.length > 0 ? normalizeCategory(selectedRugs[0]?.category) : null;
                     const isCatLocked = activeCat !== null && cat.id !== 'all' && cat.id !== 'favorites' && cat.id !== activeCat;
@@ -1775,8 +1685,8 @@ export default function FinalSelectionTest({
                               type: 'warning',
                               title: isFa ? 'این دسته قفل است' : 'Category locked',
                               message: isFa
-                                ? `تمام فایل‌های انیمیشن باید از دسته «${getCategoryName(activeCat, true)}» باشند.`
-                                : `All animation files must be "${getCategoryName(activeCat, false)}".`,
+                                ? `تمام آثار چرخه نمایش باید از دسته «${getCategoryName(activeCat, true)}» باشند.`
+                                : `All exhibition artworks must be "${getCategoryName(activeCat, false)}".`,
                             });
                             return;
                           }
@@ -1784,13 +1694,13 @@ export default function FinalSelectionTest({
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[9px] font-black shrink-0 transition active:scale-95 cursor-pointer flex items-center gap-1 ${
                           isCatLocked
-                            ? 'opacity-40 bg-gray-200 text-gray-500 cursor-not-allowed dark:bg-white/5 dark:text-gray-500'
+                            ? 'opacity-40 bg-[#EFEAE0] text-[#8A8177] cursor-not-allowed dark:bg-white/5 dark:text-[#6E675F]'
                             : pickerCategory === cat.id
-                            ? 'bg-blue-500 text-white'
-                            : isLight ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                            ? 'bg-[#2B2623] text-[#F7F4EE]'
+                            : isLight ? 'bg-[#EFEAE0] text-[#6E675F] hover:bg-[#E2DBD0]' : 'bg-white/5 text-[#8A8177] hover:bg-white/10'
                         }`}
                       >
-                        {isCatLocked && <Lock className="w-2.5 h-2.5 text-amber-500" />}
+                        {isCatLocked && <Lock className="w-2.5 h-2.5 text-[#A66E24]" />}
                         <span>{isFa ? cat.labelFa : cat.labelEn}</span>
                       </button>
                     );
@@ -1827,23 +1737,23 @@ export default function FinalSelectionTest({
                           } else {
                             showAppToast({
                               type: 'warning',
-                              title: isFa ? 'حداکثر ۵ طرح قابل انتخاب است' : 'Maximum 5 items',
+                              title: isFa ? 'حداکثر ۵ اثر هنری قابل انتخاب است' : 'Maximum 5 artworks',
                             });
                           }
                         }}
                         className={`relative aspect-square rounded-xl overflow-hidden border cursor-pointer transition group shadow-sm ${
                           isItemLocked
-                            ? 'border-amber-500/30 opacity-50'
+                            ? 'border-[#A66E24]/30 opacity-50'
                             : isSelected
-                            ? 'border-emerald-400 ring-2 ring-inset ring-emerald-400 shadow-[inset_0_0_12px_rgba(16,185,129,0.8)]'
-                            : isLight ? 'border-slate-200 bg-white hover:border-blue-300' : 'border-white/5 bg-black/30 hover:border-white/20'
+                            ? 'border-[#2B2623] ring-2 ring-inset ring-[#9C7A54]'
+                            : isLight ? 'border-[#E2DBD0] bg-white hover:border-[#9C7A54]' : 'border-[#2E2924] bg-[#141210]/40 hover:border-[#C4A47C]/40'
                         }`}
                       >
                         {/* Lock Overlay */}
                         {isItemLocked && (
-                          <div className="absolute inset-0 bg-black/75 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center p-1 text-center">
-                            <Lock className="w-4 h-4 text-amber-400 mb-0.5" />
-                            <span className="text-[7.5px] font-black text-amber-300 leading-tight">
+                          <div className="absolute inset-0 bg-[#141210]/75 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center p-1 text-center">
+                            <Lock className="w-4 h-4 text-[#D4A96A] mb-0.5" />
+                            <span className="text-[7.5px] font-black text-[#D4A96A] leading-tight">
                               {isFa ? 'قفل دسته' : 'Locked'}
                             </span>
                           </div>
@@ -1865,18 +1775,18 @@ export default function FinalSelectionTest({
                         )}
 
                         {isSelected ? (
-                          <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-blue-500 text-white text-[8px] font-black z-10 flex items-center gap-1 shadow-md">
+                          <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-[#2B2623] text-[#F7F4EE] text-[8px] font-black z-10 flex items-center gap-1 shadow-md">
                             <Check className="w-2.5 h-2.5" />
                             <span>{seqIdx + 1}</span>
                           </div>
                         ) : (
-                          <div className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-white text-[8px] opacity-0 group-hover:opacity-100 transition">
+                          <div className="absolute top-1 right-1 p-1 rounded-full bg-[#141210]/60 text-[#F7F4EE] text-[8px] opacity-0 group-hover:opacity-100 transition">
                             <Plus className="w-3 h-3" />
                           </div>
                         )}
 
-                        <div className="absolute inset-x-0 bottom-0 p-1 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                          <span className="text-[8px] font-black text-white block truncate text-right">
+                        <div className="absolute inset-x-0 bottom-0 p-1 bg-gradient-to-t from-[#141210]/85 via-[#141210]/40 to-transparent">
+                          <span className="text-[8px] font-black text-[#F7F4EE] block truncate text-right">
                             {isFa ? item.nameFa : item.nameEn}
                           </span>
                         </div>
@@ -1889,19 +1799,19 @@ export default function FinalSelectionTest({
           </AnimatePresence>
  
           {/* SECTION 3: INTEGRATED AR LAUNCHER */}
-          <div className="pt-3 border-t border-dashed border-white/10 space-y-3">
+          <div className="pt-3 border-t border-dashed border-[#E2DBD0] dark:border-[#2E2924] space-y-3">
             <button
               onClick={handleOpenAR}
               disabled={isGenerating || selectedRugs.length < 1}
               className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition cursor-pointer active:scale-95 flex items-center justify-center gap-2.5 shadow-xl ${
                 isGenerating 
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' 
-                  : 'bg-[#304b3d] hover:bg-[#405f4d] text-white'
+                  ? 'bg-[#EFE5D8] text-[#7D5F3E] dark:bg-[#9C7A54]/20 dark:text-[#C4A47C] border border-[#9C7A54]/40' 
+                  : 'bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE]'
               }`}
             >
               {isGenerating ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-[#C4A47C] border-t-transparent rounded-full animate-spin" />
                   <span>
                     {isFa 
                       ? `در حال ساخت فایل واقعیت افزوده ${isApple ? 'آیفون (USDZ)' : 'اندروید (GLB)'} (${generationProgress}٪)...` 
@@ -1910,9 +1820,9 @@ export default function FinalSelectionTest({
                 </>
               ) : (
                 <>
-                  <Camera className="w-5 h-5 text-cyan-200" />
+                  <Camera className="w-5 h-5 text-[#EFE5D8]" />
                   <span>
-                    {isFa ? 'باز کردن دوربین برای نمایش واقعیت افزوده' : 'Open Camera for AR Display'}
+                    {isFa ? 'باز کردن دوربین برای نمایش در فضا (AR)' : 'Open Camera for AR Display'}
                   </span>
                 </>
               )}
@@ -1920,7 +1830,7 @@ export default function FinalSelectionTest({
 
             {/* Error dialog */}
             {errorMsg && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 flex items-start gap-2 text-[9.5px] leading-relaxed">
+              <div className="p-3 bg-[#9E3333]/10 border border-[#9E3333]/25 rounded-xl text-[#9E3333] dark:text-[#E6A3A3] flex items-start gap-2 text-[9.5px] leading-relaxed">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -1939,7 +1849,7 @@ export default function FinalSelectionTest({
                       link.click();
                       document.body.removeChild(link);
                     }}
-                    className="text-[10px] font-bold text-cyan-400 hover:underline flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100"
+                    className="text-[10px] font-bold text-[#9C7A54] dark:text-[#C4A47C] hover:underline flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{isFa ? 'دریافت مستقیم فایل USDZ (جهت ذخیره)' : 'Direct download USDZ file'}</span>
@@ -1955,7 +1865,7 @@ export default function FinalSelectionTest({
                       link.click();
                       document.body.removeChild(link);
                     }}
-                    className="text-[10px] font-bold text-emerald-400 hover:underline flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100"
+                    className="text-[10px] font-bold text-[#2F684E] dark:text-[#A7D3BE] hover:underline flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{isFa ? 'دریافت مستقیم فایل GLB (جهت ذخیره)' : 'Direct download GLB file'}</span>
@@ -1968,9 +1878,9 @@ export default function FinalSelectionTest({
 
         {/* BRUTALIST BRAND ACCENT RAIL */}
         <div className={`hidden md:block p-4 text-center text-[9px] font-bold border-t ${
-          isLight ? 'bg-slate-50 border-slate-100 text-slate-500' : 'bg-black/40 border-white/5 text-gray-500'
+          isLight ? 'bg-[#FAF8F4] border-[#E2DBD0] text-[#6E675F]' : 'bg-[#141210]/70 border-[#2E2924] text-[#8A8177]'
         }`}>
-          <span>{isFa ? 'فرمت‌های بهینه با متادیتاهای انیمیشن لوکال جهت سازگاری کامل' : 'Optimized formats with local animation metadata for complete cross-compatibility'}</span>
+          <span>{isFa ? 'فرمت‌های بهینه با متادیتاهای انیمیشن محلی جهت سازگاری کامل در نمایشگاه' : 'Optimized formats with local animation metadata for complete cross-compatibility'}</span>
         </div>
       </div>
 
@@ -1981,32 +1891,32 @@ export default function FinalSelectionTest({
         <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center transition active:scale-90 cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#181614]/80 hover:bg-[#141210] border border-[#2E2924] text-[#F7F4EE] flex items-center justify-center transition active:scale-90 cursor-pointer"
             title={isPlaying ? 'توقف پیش‌نمایش انیمیشن' : 'پخش پیش‌نمایش انیمیشن'}
           >
-            {isPlaying ? <Pause className="w-4 h-4 text-cyan-400" /> : <Play className="w-4 h-4 fill-emerald-400 text-emerald-400" />}
+            {isPlaying ? <Pause className="w-4 h-4 text-[#C4A47C]" /> : <Play className="w-4 h-4 fill-[#A7D3BE] text-[#A7D3BE]" />}
           </button>
           
-          <div className="bg-black/60 border border-white/15 px-3 py-1.5 rounded-full text-[9px] font-black text-gray-200 backdrop-blur flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="bg-[#181614]/80 border border-[#2E2924] px-3 py-1.5 rounded-full text-[9px] font-black text-[#F7F4EE] backdrop-blur flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#A7D3BE]" />
             <span>
               {isFa 
-                ? `پیش‌نمایش انیمیشن زنده (${selectedRugs.length} طرح منتخب • چرخه ${selectedRugs.length * 5} ثانیه)` 
-                : `Live Preview Loop (${selectedRugs.length} Selected Rugs • ${selectedRugs.length * 5}s Cycle)`}
+                ? `پیش‌نمایش نمایشگاه زنده (${selectedRugs.length} اثر منتخب • چرخه ${selectedRugs.length * 5} ثانیه)` 
+                : `Live Preview Loop (${selectedRugs.length} Selected Artworks • ${selectedRugs.length * 5}s Cycle)`}
             </span>
           </div>
         </div>
 
         <div className="absolute top-4 right-4 z-20 hidden md:block">
-          <div className="bg-black/60 border border-white/15 p-2.5 rounded-xl text-[8.5px] font-bold text-gray-300 max-w-[200px] backdrop-blur leading-relaxed space-y-1">
-            <div className="flex items-center gap-1 text-cyan-400 font-extrabold text-[9px]">
+          <div className="bg-[#181614]/80 border border-[#2E2924] p-2.5 rounded-xl text-[8.5px] font-bold text-[#E2DBD0] max-w-[200px] backdrop-blur leading-relaxed space-y-1">
+            <div className="flex items-center gap-1 text-[#C4A47C] font-extrabold text-[9px]">
               <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{isFa ? 'راهنمای چگونگی تست:' : 'Testing Instructions:'}</span>
+              <span>{isFa ? 'راهنمای نمایش در فضا:' : 'Display Instructions:'}</span>
             </div>
-            <p className="opacity-80">
+            <p className="opacity-85">
               {isFa 
-                ? 'فایل خروجی USDZ پس از انتقال به آیفون مستقیماً در دوربین AR باز شده و به صورت نوار متحرک پیاپی ۵ ثانیه‌ای سه‌بعدی لود خواهد شد.' 
-                : 'The downloaded USDZ will open natively in iOS Quick Look AR camera, showcasing the continuous 5-second automatic sliding product transition.'}
+                ? 'فایل خروجی USDZ پس از انتقال به آیفون مستقیماً در دوربین AR باز شده و به صورت نمایش پیاپی ۵ ثانیه‌ای سه‌بعدی لود خواهد شد.' 
+                : 'The downloaded USDZ will open natively in iOS Quick Look AR camera, showcasing the continuous 5-second automatic artwork transition.'}
             </p>
           </div>
         </div>
@@ -2016,30 +1926,30 @@ export default function FinalSelectionTest({
 
         {/* BOTTOM BRAND FOOTER OVERLAY (desktop/tablet; on mobile keep clear of GlobalNavigation dock) */}
         <div className="hidden md:block absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-full max-w-md px-4">
-          <div className="bg-black/60 border border-white/15 p-3 rounded-2xl backdrop-blur-md flex items-center justify-between shadow-xl">
+          <div className="bg-[#181614]/85 border border-[#2E2924] p-3 rounded-2xl backdrop-blur-md flex items-center justify-between shadow-xl">
             <div className="flex items-center gap-2.5 text-right">
               <div className="h-9 min-w-[48px] max-w-[130px] px-2 py-0.5 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0">
-                <img src={activeLogoUrl} alt={activeCompanyName} className="max-h-full max-w-full w-auto h-auto object-contain" />
+                <img src={activeLogoUrl} alt={activeCompanyName} referrerPolicy="no-referrer" className="max-h-full max-w-full w-auto h-auto object-contain" />
               </div>
               <div>
-                <h4 className="text-[10px] font-black text-white flex items-center gap-1.5">
+                <h4 className="text-[10px] font-black text-[#F7F4EE] flex items-center gap-1.5">
                   <span>{activeCompanyName}</span>
                   {brandFilter && (
-                    <span className="px-1.5 py-0.2 bg-amber-500/30 text-amber-300 text-[8px] font-black rounded-full">
-                      {isFa ? 'آتلیه شرکت' : 'Company'}
+                    <span className="px-1.5 py-0.2 bg-[#9C7A54]/30 text-[#C4A47C] text-[8px] font-black rounded-full">
+                      {isFa ? 'آتلیه نگارخانه' : 'Atelier'}
                     </span>
                   )}
                 </h4>
-                <p className="text-[8.5px] text-blue-400 font-bold font-mono">
+                <p className="text-[8.5px] text-[#C4A47C] font-bold font-mono">
                   {companyWebsiteUrl}
                 </p>
               </div>
             </div>
             
-            <div className="text-[7.5px] text-gray-400 font-black text-left uppercase space-y-0.5">
-              <span className="block text-cyan-400">Secured • WebGL</span>
-              <span className="block text-[7px] text-gray-500 font-mono">
-                {brandFilter ? `/${brandFilter}` : '/main'}
+            <div className="text-[7.5px] text-[#8A8177] font-black text-left uppercase space-y-0.5">
+              <span className="block text-[#C4A47C]">Secured • WebGL</span>
+              <span className="block text-[7px] text-[#8A8177] font-mono">
+                {brandFilter ? `/dotgallery/${brandFilter}` : '/dotgallery'}
               </span>
             </div>
           </div>
@@ -2053,7 +1963,7 @@ export default function FinalSelectionTest({
               ar: true,
               autoplay: true,
               'animation-name': 'NPV_Rug_Expo_Loop',
-              'ar-modes': glbUrl.startsWith('blob:') ? 'webxr quicklook' : 'webxr scene-viewer quicklook',
+              'ar-modes': glbUrl.startsWith('blob:') ? 'webxr quick-look' : 'webxr scene-viewer quick-look',
               style: { width: '1px', height: '1px' }
             } as any)}
           </div>
@@ -2061,22 +1971,22 @@ export default function FinalSelectionTest({
 
         {/* Full-screen Android 3D & AR Interactive Modal */}
         {showAndroidARModal && (
-          <div className="fixed inset-0 z-[999] bg-slate-950/95 backdrop-blur-xl flex flex-col p-3 md:p-6 animate-fadeIn">
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-800 text-white">
+          <div className="fixed inset-0 z-[999] bg-[#141210]/95 backdrop-blur-xl flex flex-col p-3 md:p-6 animate-fadeIn">
+            <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#2E2924] text-[#F7F4EE]">
               <div className="flex items-center gap-2">
-                <Camera className="w-5 h-5 text-cyan-400 animate-pulse" />
-                <h3 className="text-sm font-black text-cyan-300">
-                  {isFa ? 'شبیه‌ساز سه‌بعدی و واقعیت افزوده همراه dotVisionX' : 'dotVisionX Mobile 3D & AR Engine'}
+                <Camera className="w-5 h-5 text-[#C4A47C]" />
+                <h3 className="text-sm font-black text-[#C4A47C]">
+                  {isFa ? 'نمایشگاه سه‌بعدی و واقعیت افزوده dotVisionX' : 'dotVisionX 3D & AR Exhibition Engine'}
                 </h3>
               </div>
               <button
                 onClick={() => setShowAndroidARModal(false)}
-                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] rounded-xl text-xs font-bold border border-[#2E2924] transition cursor-pointer"
               >
                 {isFa ? 'بستن' : 'Close'}
               </button>
             </div>
-            <div className="flex-1 w-full rounded-2xl overflow-hidden border border-slate-800 relative bg-slate-900 shadow-2xl">
+            <div className="flex-1 w-full rounded-2xl overflow-hidden border border-[#2E2924] relative bg-[#181614] shadow-2xl">
               <AndroidAREngine
                 isLight={isLight}
                 isFa={isFa}
@@ -2086,7 +1996,7 @@ export default function FinalSelectionTest({
                 usdzUrl={usdzUrl}
                 modelViewerRef={hiddenModelViewerRef}
                 animationName="NPV_Rug_Expo_Loop"
-                title={selectedRugs[0]?.titleFa || (isFa ? 'محصول dotVisionX' : 'dotVisionX Product')}
+                title={selectedRugs[0]?.titleFa || (isFa ? 'اثر هنری dotVisionX' : 'dotVisionX Artwork')}
                 className="w-full h-full"
               />
             </div>

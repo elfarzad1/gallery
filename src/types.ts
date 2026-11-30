@@ -17,6 +17,8 @@ export interface FlooringMaterial {
   thumbnailGradient: string;
   customTextureUrl?: string; // Base64 data URL for custom uploaded texture
   imageUrl?: string; // High-resolution image URL for presets (e.g., rugs/paintings)
+  glbFileUrl?: string | null;
+  glbFileSizeBytes?: number | null;
   width?: number; // Physical width in cm
   height?: number; // Physical height in cm
 }
@@ -38,7 +40,7 @@ export interface TileParams {
   contrast?: number; // custom contrast
 }
 
-export type Category = 'wall-covering' | 'floor-covering' | 'rug' | 'table-rug' | 'rug-expo' | 'final-selection-test' | 'premade-decor' | 'cart' | (string & {});
+export type Category = 'rug' | 'table-rug' | 'sculpture' | 'rug-expo' | 'final-selection-test' | 'premade-decor' | 'cart' | (string & {});
 
 export type LightMode = 'day' | 'sunset' | 'night';
 

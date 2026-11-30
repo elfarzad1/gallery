@@ -125,14 +125,14 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
       setNewQuestion('');
       window.dispatchEvent(new Event('npv-questions-updated'));
       const pendingNotice = isFa
-        ? 'پرسش شما ثبت شد و پس از تایید مدیریت در زیر محصول منتشر می‌شود (وضعیت در حساب کاربری قابل پیگیری است).'
+        ? 'پرسش شما ثبت شد و پس از تایید مدیریت زیر اثر منتشر می‌شود (وضعیت در حساب کاربری قابل پیگیری است).'
         : 'Your question was submitted and will appear publicly after Admin approval.';
       setSubmitNotice(pendingNotice);
       showAppToast({
         type: 'success',
         title: isFa ? 'پرسش شما ثبت شد (در انتظار تایید مدیریت)' : 'Question submitted for review',
         message: isFa
-          ? 'پس از تایید ادمین، پرسش شما زیر کالا نمایش داده خواهد شد.'
+          ? 'پس از تایید ادمین، پرسش شما زیر شناسنامه اثر نمایش داده خواهد شد.'
           : 'It will appear publicly once approved by Admin.',
       });
     } catch (err: any) {
@@ -213,33 +213,33 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
   };
 
   return (
-    <section className="mt-12 border-t border-[#e3e9e1] pt-8" dir={isFa ? 'rtl' : 'ltr'}>
+    <section className="mt-12 border-t border-[#E2DBD0] pt-8" dir={isFa ? 'rtl' : 'ltr'}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-black text-[#1e2a24] flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[#304b3d]" />
-            <span>{isFa ? 'پرسش و پاسخ خریداران' : 'Buyer Q&A'}</span>
+          <h2 className="text-xl font-black text-[#1C1B18] flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#9C7A54]" />
+            <span>{isFa ? 'پرسش و پاسخ مخاطبان و هنرمند' : 'Collector & Artist Q&A'}</span>
           </h2>
-          <p className="mt-1 text-xs text-[#78877e] tabular-nums">
+          <p className="mt-1 text-xs text-[#6E675F] tabular-nums">
             {questions.length > 0
               ? isFa
-                ? `${questions.length.toLocaleString('fa-IR')} پرسش تاییدشده درباره این کالا`
-                : `${questions.length} approved question(s) about this product`
+                ? `${questions.length.toLocaleString('fa-IR')} پرسش تاییدشده درباره این اثر`
+                : `${questions.length} approved question(s) about this artwork`
               : isFa
-              ? 'اولین نفری باشید که درباره جنس، ابعاد یا نحوه نگهداری این محصول سوال می‌پرسد.'
-              : 'Be the first to ask about material, sizing, or care.'}
+              ? 'اولین نفری باشید که درباره تکنیک، ابعاد یا نحوه نگهداری این اثر سوال می‌پرسد.'
+              : 'Be the first to ask about technique, sizing, or care.'}
           </p>
         </div>
       </div>
 
       {/* Ask Form */}
-      <div className="mt-5 rounded-2xl border border-[#e3e9e1] bg-white p-4 sm:p-5 space-y-3">
+      <div className="mt-5 rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 space-y-3">
         {user ? (
           <form onSubmit={handleAsk} className="space-y-3">
-            <label className="block text-xs font-bold text-[#304b3d]">
+            <label className="block text-xs font-bold text-[#2B2623]">
               {isFa
-                ? 'پرسش خود را درباره این محصول مطرح کنید (پس از تایید مدیریت منتشر می‌شود):'
-                : 'Ask a public question about this product (published after Admin review):'}
+                ? 'پرسش خود را درباره این اثر مطرح کنید (پس از تایید مدیریت منتشر می‌شود):'
+                : 'Ask a public question about this artwork (published after Admin review):'}
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
@@ -251,15 +251,15 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                 }}
                 placeholder={
                   isFa
-                    ? 'مثلاً: آیا این طرح قابل شستشو است یا ابعاد سفارشی دارد؟'
-                    : 'e.g. Is this washable or available in custom size?'
+                    ? 'مثلاً: آیا این اثر به همراه شناسنامه اصالت و امضای هنرمند ارسال می‌شود؟'
+                    : 'e.g. Does this artwork include a signed certificate of authenticity?'
                 }
-                className="flex-1 min-h-11 rounded-xl border border-[#dce4db] bg-[#f8faf7] px-3.5 py-2 text-xs text-[#25332d] outline-none focus:border-[#304b3d]"
+                className="flex-1 min-h-11 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] px-3.5 py-2 text-xs text-[#1C1B18] outline-none focus:border-[#9C7A54]"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#304b3d] px-5 py-2 text-xs font-bold text-white hover:bg-[#24392e] disabled:opacity-50 transition cursor-pointer shrink-0"
+                className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2B2623] px-5 py-2 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] disabled:opacity-50 transition cursor-pointer shrink-0"
               >
                 <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                 <span>{submitting ? (isFa ? 'در حال ثبت...' : 'Posting...') : isFa ? 'ثبت پرسش' : 'Post Question'}</span>
@@ -268,15 +268,15 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
           </form>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[#64756d]">
+            <p className="text-xs text-[#6E675F]">
               {isFa
-                ? 'برای ثبت پرسش عمومی و دریافت پاسخ از فروشنده، وارد حساب کاربری خود شوید.'
-                : 'Sign in to ask a public question to the seller.'}
+                ? 'برای ثبت پرسش عمومی و دریافت پاسخ از هنرمند یا نگارخانه، وارد حساب کاربری خود شوید.'
+                : 'Sign in to ask a public question to the artist or gallery.'}
             </p>
             <button
               type="button"
               onClick={() => openAuthModal?.()}
-              className="min-h-10 rounded-xl border border-[#304b3d] bg-[#f8faf7] px-4 py-2 text-xs font-bold text-[#304b3d] hover:bg-[#edf2eb] transition cursor-pointer"
+              className="min-h-10 rounded-xl border border-[#2B2623] bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
             >
               {isFa ? 'ورود و ثبت پرسش' : 'Sign In to Ask'}
             </button>
@@ -284,15 +284,15 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
         )}
 
         {submitNotice && (
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs font-bold text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700 mt-0.5" />
+          <div className="flex items-start gap-2 rounded-xl border border-[#2F684E]/30 bg-[#E8F2EC] px-3.5 py-2.5 text-xs font-bold text-[#2F684E]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2F684E] mt-0.5" />
             <span className="leading-relaxed">{submitNotice}</span>
           </div>
         )}
 
         {submitError && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-800">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
+          <div className="flex items-start gap-2 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] px-3.5 py-2.5 text-xs font-bold text-[#9E3333]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#9E3333] mt-0.5" />
             <span className="leading-relaxed">{submitError}</span>
           </div>
         )}
@@ -301,21 +301,21 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
       {/* Approved Public Questions List */}
       <div className="mt-5 space-y-3">
         {loading ? (
-          <p className="text-xs text-[#78877e]">{isFa ? 'در حال بارگذاری پرسش‌ها...' : 'Loading Q&A...'}</p>
+          <p className="text-xs text-[#6E675F]">{isFa ? 'در حال بارگذاری پرسش‌ها...' : 'Loading Q&A...'}</p>
         ) : (
           questions.map((q) => {
             const canDelete =
               user && (user.role === 'admin' || q.userId === user.uid || canAnswer);
             return (
-              <article key={q.id} className="rounded-2xl border border-[#e3e9e1] bg-white p-4 space-y-3">
+              <article key={q.id} className="rounded-2xl border border-[#E2DBD0] bg-white p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#edf2eb] text-[#304b3d] mt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EFE5D8] text-[#9C7A54] mt-0.5">
                       <MessageCircle className="w-4 h-4" />
                     </div>
                     <div className="space-y-1 min-w-0">
-                      <p className="text-sm font-bold text-[#1e2a24] leading-relaxed">{q.question}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#78877e] tabular-nums">
+                      <p className="text-sm font-bold text-[#1C1B18] leading-relaxed">{q.question}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6E675F] tabular-nums">
                         <span>{q.userName}</span>
                         <span>·</span>
                         <span>{new Date(q.createdAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}</span>
@@ -331,7 +331,7 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                           setAnsweringId(answeringId === q.id ? null : q.id);
                           setAnswerDraft(q.answer || '');
                         }}
-                        className="min-h-8 rounded-lg border border-[#dce4db] bg-[#f8faf7] px-2.5 py-1 text-[11px] font-bold text-[#304b3d] hover:bg-[#edf2eb] cursor-pointer"
+                        className="min-h-8 rounded-lg border border-[#E2DBD0] bg-[#FAF8F4] px-2.5 py-1 text-[11px] font-bold text-[#2B2623] hover:bg-[#EFEAE0] cursor-pointer"
                       >
                         {q.answer ? (isFa ? 'ویرایش پاسخ' : 'Edit Reply') : isFa ? 'پاسخ دادن' : 'Reply'}
                       </button>
@@ -341,7 +341,7 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                         type="button"
                         onClick={() => void handleDelete(q.id)}
                         aria-label={isFa ? 'حذف پرسش' : 'Delete question'}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333] hover:text-white cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -350,8 +350,8 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                 </div>
 
                 {q.answer ? (
-                  <div className="rounded-xl border border-[#dce4db] bg-[#f4f8f3] p-3.5 space-y-1.5 ms-0 sm:ms-9">
-                    <div className="flex items-center gap-1.5 text-[11px] font-black text-[#304b3d]">
+                  <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-3.5 space-y-1.5 ms-0 sm:ms-9">
+                    <div className="flex items-center gap-1.5 text-[11px] font-black text-[#9C7A54]">
                       {q.answeredByRole === 'admin' ? (
                         <ShieldCheck className="w-3.5 h-3.5" />
                       ) : (
@@ -360,18 +360,18 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                       <span>
                         {q.answeredByRole === 'admin'
                           ? isFa
-                            ? 'پاسخ پشتیبانی رسمی'
-                            : 'Official Support'
+                            ? 'پاسخ کیوریتوری گالری'
+                            : 'Curatorial Support'
                           : isFa
-                          ? `پاسخ فروشنده (${q.answeredByName || ''})`
-                          : `Seller (${q.answeredByName || ''})`}
+                          ? `پاسخ نگارخانه (${q.answeredByName || ''})`
+                          : `Gallery (${q.answeredByName || ''})`}
                       </span>
                     </div>
-                    <p className="text-xs leading-7 text-[#25332d]">{q.answer}</p>
+                    <p className="text-xs leading-7 text-[#1C1B18]">{q.answer}</p>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[#8c9c91] ms-0 sm:ms-9">
-                    {isFa ? 'در انتظار پاسخ فروشنده یا تیم پشتیبانی...' : 'Awaiting reply from seller or support...'}
+                  <p className="text-[11px] text-[#8A8177] ms-0 sm:ms-9">
+                    {isFa ? 'در انتظار پاسخ هنرمند یا تیم کیوریتوری...' : 'Awaiting reply from artist or curatorial team...'}
                   </p>
                 )}
 
@@ -382,13 +382,13 @@ export default function ProductQASection({ productId, sellerId, language }: Prod
                       value={answerDraft}
                       onChange={(e) => setAnswerDraft(e.target.value)}
                       placeholder={isFa ? 'پاسخ رسمی خود را بنویسید...' : 'Write your official reply...'}
-                      className="flex-1 min-h-9 rounded-xl border border-[#dce4db] bg-[#f8faf7] px-3 py-1.5 text-xs outline-none focus:border-[#304b3d]"
+                      className="flex-1 min-h-9 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] px-3 py-1.5 text-xs text-[#1C1B18] outline-none focus:border-[#9C7A54]"
                     />
                     <button
                       type="button"
                       disabled={savingAnswer}
                       onClick={() => void handleSaveAnswer(q.id)}
-                      className="min-h-9 rounded-xl bg-[#304b3d] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+                      className="min-h-9 rounded-xl bg-[#2B2623] px-4 py-1.5 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
                     >
                       {savingAnswer ? (isFa ? 'در حال ثبت...' : 'Saving...') : isFa ? 'ثبت پاسخ' : 'Save'}
                     </button>

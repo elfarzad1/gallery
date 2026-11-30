@@ -4,7 +4,7 @@ import { localSessionToken } from './localAuthRoutes';
 import { resolveLocalSession } from './localAuth';
 
 const columns = ['id', 'slug', 'name_fa', 'name_en', 'description_fa', 'description_en', 'base_type', 'filters_config', 'hashtags', 'materials_config', 'cover_image', 'sort_order', 'is_active', 'price_inquiry_only', 'show_last_price_on_inquiry', 'unit_label_fa', 'unit_label_en', 'max_order_qty', 'has_size_variants', 'created_at'] as const;
-const bases = ['rug', 'table-rug', 'floor-covering', 'wall-covering'];
+const bases = ['rug', 'table-rug', 'sculpture'];
 const filters = ['color', 'material', 'weave', 'size', 'price', 'collection', 'hashtags'];
 
 export function localCategoriesRouter(pool: Pool) {
@@ -69,7 +69,7 @@ export function localCategoriesRouter(pool: Pool) {
       const existingRow = existingRes.rows[0] || null;
       if (bases.includes(normalizedCategory.id) && normalizedCategory.base_type !== normalizedCategory.id) {
         await client.query('ROLLBACK');
-        return res.status(400).json({ error: 'ساختار فنی سه‌بعدی ۴ دسته پایه قابل تغییر نیست.' });
+        return res.status(400).json({ error: 'ساختار فنی سه‌بعدی دسته‌های پایه قابل تغییر نیست.' });
       }
       if (existingRow && bases.includes(existingRow.id) && normalizedCategory.base_type !== existingRow.base_type) {
         await client.query('ROLLBACK');

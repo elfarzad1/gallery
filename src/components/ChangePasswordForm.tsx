@@ -143,8 +143,8 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
         <div
           className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-bold ${
             adminEmailLocked
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-amber-200 bg-amber-50 text-amber-800'
+              ? 'border-[#2F684E]/25 bg-[#E8F2EC] text-[#2F684E]'
+              : 'border-[#A66E24]/25 bg-[#FAF1E2] text-[#A66E24]'
           }`}
         >
           <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -161,13 +161,13 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
       )}
 
       {!localAuthMode ? (
-        <p className="text-xs text-[#5d6c64] bg-[#eef2ed] border border-[#dce4db] rounded-xl p-3">
+        <p className="text-xs text-[#6E675F] bg-[#EFEAE0] border border-[#E2DBD0] rounded-xl p-3">
           {isFa
             ? 'تغییر رمز عبور فقط در حالت اتصال به پایگاه داده PostgreSQL فعال است.'
             : 'Password change is active in PostgreSQL deployment mode.'}
         </p>
       ) : !hasUsableEmail ? (
-        <p className="text-xs text-[#5d6c64] bg-[#eef2ed] border border-[#dce4db] rounded-xl p-3">
+        <p className="text-xs text-[#6E675F] bg-[#EFEAE0] border border-[#E2DBD0] rounded-xl p-3">
           {isFa
             ? 'این حساب فقط با شماره موبایل ایجاد شده است. برای تنظیم یا تغییر رمز عبور، ابتدا از کادر بالا یک ایمیل معتبر ثبت کنید.'
             : 'This mobile OTP account does not have an email address yet. Add an email above first to set or change a password.'}
@@ -175,13 +175,13 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
       ) : (
         <div className="space-y-2.5">
           {error && (
-            <div role="alert" className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            <div role="alert" className="p-2.5 rounded-xl bg-[#FAEAEA] border border-[#9E3333]/25 text-[#9E3333] text-xs font-bold">
               {error}
             </div>
           )}
 
           {successMessage && (
-            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-[#E8F2EC] border border-[#2F684E]/25 text-[#2F684E] text-xs font-bold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMessage}</span>
             </div>
@@ -189,16 +189,16 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
 
           {step === 'request' ? (
             <form onSubmit={handleRequestCode} className="space-y-2.5">
-              <div className="rounded-xl bg-[#f7f6f2] border border-[#dce4db] p-2.5 text-[11px] text-[#43534b] flex items-start gap-2 leading-5">
-                <Mail className="w-4 h-4 text-[#304b3d] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] p-2.5 text-[11px] text-[#6E675F] flex items-start gap-2 leading-5">
+                <Mail className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                 <span>
                   {isFa ? (
                     <>
-                      برای امنیت حساب، ابتدا کد ۶ رقمی به ایمیل <strong dir="ltr" className="font-mono text-[#25332d]">{user.email}</strong> ارسال می‌شود تا بتوانید رمز عبور جدید ثبت کنید.
+                      برای امنیت حساب، ابتدا کد ۶ رقمی به ایمیل <strong dir="ltr" className="font-mono text-[#1C1B18]">{user.email}</strong> ارسال می‌شود تا بتوانید رمز عبور جدید ثبت کنید.
                     </>
                   ) : (
                     <>
-                      For security, a 6-digit verification code will be sent to <strong dir="ltr" className="font-mono text-[#25332d]">{user.email}</strong> before setting a new password.
+                      For security, a 6-digit verification code will be sent to <strong dir="ltr" className="font-mono text-[#1C1B18]">{user.email}</strong> before setting a new password.
                     </>
                   )}
                 </span>
@@ -206,11 +206,11 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
 
               {requiresCurrentPassword && (
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#3a4a42] block">
+                  <label className="text-[11px] font-bold text-[#1C1B18] block">
                     {isFa ? 'رمز عبور فعلی' : 'Current Password'}
                   </label>
                   <div className="relative">
-                    <Lock className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#6d7e75]`} />
+                    <Lock className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#8A8177]`} />
                     <input
                       type={showPasswords ? 'text' : 'password'}
                       value={currentPassword}
@@ -218,13 +218,13 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                       placeholder="••••••••••••"
                       dir="ltr"
                       required
-                      className={`w-full bg-white border border-[#dce4db] rounded-xl py-2 ${isFa ? 'pr-9 pl-9' : 'pl-9 pr-9'} text-sm text-[#25332d] focus:outline-none focus:border-[#304b3d]`}
+                      className={`w-full bg-white border border-[#E2DBD0] rounded-xl py-2 ${isFa ? 'pr-9 pl-9' : 'pl-9 pr-9'} text-sm text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPasswords((v) => !v)}
                       aria-label={isFa ? 'نمایش یا مخفی کردن رمز' : 'Toggle password visibility'}
-                      className={`absolute top-2.5 ${isFa ? 'left-2.5' : 'right-2.5'} text-[#6d7e75] hover:text-[#25332d] p-0.5`}
+                      className={`absolute top-2.5 ${isFa ? 'left-2.5' : 'right-2.5'} text-[#8A8177] hover:text-[#1C1B18] p-0.5`}
                     >
                       {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -235,7 +235,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-10 py-2.5 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white font-bold text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-10 py-2.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -251,12 +251,12 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
             </form>
           ) : (
             <form onSubmit={handleVerifySubmit} className="space-y-2.5">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] text-[11px]">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] text-[11px]">
                 <div>
-                  <span className="text-[#5d6c64] block text-[10px]">
+                  <span className="text-[#6E675F] block text-[10px]">
                     {isFa ? 'کد تغییر رمز ارسال شد به:' : 'Verification code sent to:'}
                   </span>
-                  <span className="font-mono font-bold text-[#25332d]" dir="ltr">
+                  <span className="font-mono font-bold text-[#1C1B18]" dir="ltr">
                     {maskedEmail || user.email}
                   </span>
                 </div>
@@ -267,7 +267,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                     setVerificationCode('');
                     setError(null);
                   }}
-                  className="flex items-center gap-1 font-bold text-[#304b3d] hover:underline cursor-pointer"
+                  className="flex items-center gap-1 font-bold text-[#9C7A54] hover:underline cursor-pointer"
                 >
                   <ArrowRight className="w-3 h-3" />
                   <span>{isFa ? 'بازگشت' : 'Back'}</span>
@@ -275,16 +275,16 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
               </div>
 
               {devCodeHint && (
-                <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] flex items-center justify-between gap-2">
+                <div className="p-2 rounded-lg bg-[#FAF1E2] border border-[#A66E24]/30 text-[#1C1B18] text-[11px] flex items-center justify-between gap-2">
                   <span>{isFa ? 'کد آزمایشی تغییر رمز (Dev Mode):' : 'Dev Verification Code:'}</span>
-                  <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-amber-200" dir="ltr">
+                  <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-[#D6CEC1]" dir="ltr">
                     {devCodeHint}
                   </span>
                 </div>
               )}
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#3a4a42] block">
+                <label className="text-[11px] font-bold text-[#1C1B18] block">
                   {isFa ? 'کد تایید ۶ رقمی ایمیل' : '6-Digit Email Code'}
                 </label>
                 <input
@@ -297,16 +297,16 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                   onChange={(e) => setVerificationCode(toAsciiDigits(e.target.value).replace(/\D/g, '').slice(0, 6))}
                   placeholder="— — — — — —"
                   required
-                  className="w-full bg-white border border-[#dce4db] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                  className="w-full bg-white border border-[#E2DBD0] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#3a4a42] block">
+                <label className="text-[11px] font-bold text-[#1C1B18] block">
                   {isFa ? 'رمز عبور جدید (حداقل ۸ کاراکتر)' : 'New Password (min 8 characters)'}
                 </label>
                 <div className="relative">
-                  <KeyRound className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#6d7e75]`} />
+                  <KeyRound className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#8A8177]`} />
                   <input
                     type={showPasswords ? 'text' : 'password'}
                     minLength={8}
@@ -315,13 +315,13 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                     placeholder="••••••••"
                     dir="ltr"
                     required
-                    className={`w-full bg-white border border-[#dce4db] rounded-xl py-2 ${isFa ? 'pr-9 pl-9' : 'pl-9 pr-9'} text-sm text-[#25332d] focus:outline-none focus:border-[#304b3d]`}
+                    className={`w-full bg-white border border-[#E2DBD0] rounded-xl py-2 ${isFa ? 'pr-9 pl-9' : 'pl-9 pr-9'} text-sm text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPasswords((v) => !v)}
                     aria-label={isFa ? 'نمایش یا مخفی کردن رمز' : 'Toggle password visibility'}
-                    className={`absolute top-2.5 ${isFa ? 'left-2.5' : 'right-2.5'} text-[#6d7e75] hover:text-[#25332d] p-0.5`}
+                    className={`absolute top-2.5 ${isFa ? 'left-2.5' : 'right-2.5'} text-[#8A8177] hover:text-[#1C1B18] p-0.5`}
                   >
                     {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -329,11 +329,11 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#3a4a42] block">
+                <label className="text-[11px] font-bold text-[#1C1B18] block">
                   {isFa ? 'تکرار رمز عبور جدید' : 'Confirm New Password'}
                 </label>
                 <div className="relative">
-                  <KeyRound className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#6d7e75]`} />
+                  <KeyRound className={`absolute top-3 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#8A8177]`} />
                   <input
                     type={showPasswords ? 'text' : 'password'}
                     minLength={8}
@@ -342,7 +342,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                     placeholder="••••••••"
                     dir="ltr"
                     required
-                    className={`w-full bg-white border border-[#dce4db] rounded-xl py-2 ${isFa ? 'pr-9 pl-4' : 'pl-9 pr-4'} text-sm text-[#25332d] focus:outline-none focus:border-[#304b3d]`}
+                    className={`w-full bg-white border border-[#E2DBD0] rounded-xl py-2 ${isFa ? 'pr-9 pl-4' : 'pl-9 pr-4'} text-sm text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]`}
                   />
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-10 py-2.5 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white font-bold text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-10 py-2.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -365,7 +365,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
               </button>
 
               <div className="flex items-center justify-between pt-1 text-[11px]">
-                <span className="text-[#5d6c64]">
+                <span className="text-[#6E675F]">
                   {resendSeconds > 0
                     ? isFa ? `ارسال مجدد تا ${formatCountdown(resendSeconds)}` : `Resend in ${formatCountdown(resendSeconds)}`
                     : isFa ? 'کد را دریافت نکردید؟' : 'Did not receive the code?'}
@@ -374,7 +374,7 @@ export default function ChangePasswordForm({ language, onSuccess }: ChangePasswo
                   type="button"
                   disabled={resendSeconds > 0 || loading}
                   onClick={() => handleRequestCode()}
-                  className="flex items-center gap-1 font-bold text-[#304b3d] disabled:opacity-40 hover:underline cursor-pointer"
+                  className="flex items-center gap-1 font-bold text-[#9C7A54] disabled:opacity-40 hover:underline cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>{isFa ? 'ارسال مجدد کد' : 'Resend Code'}</span>

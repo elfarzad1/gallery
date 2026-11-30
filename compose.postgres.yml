@@ -68,6 +68,7 @@ services:
       - ./postgres/005_otp_and_sessions.sql:/docker-entrypoint-initdb.d/005_otp_and_sessions.sql:ro
       - ./postgres/006_email_verification.sql:/docker-entrypoint-initdb.d/006_email_verification.sql:ro
       - ./postgres/007_gallery_floor_art.sql:/docker-entrypoint-initdb.d/007_gallery_floor_art.sql:ro
+      - ./postgres/008_sculpture_ar_and_cleanup.sql:/docker-entrypoint-initdb.d/008_sculpture_ar_and_cleanup.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s

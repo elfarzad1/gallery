@@ -102,7 +102,7 @@ export default function CategoryCarousel({
       <div
         ref={trackRef}
         onTouchStart={() => setPaused(true)}
-        aria-label="دسته‌های محصولات؛ برای دیدن دسته‌های بیشتر ورق بزنید"
+        aria-label="دسته‌های آثار هنری؛ برای دیدن دسته‌های بیشتر ورق بزنید"
         className="no-scrollbar mt-7 grid grid-rows-2 grid-flow-col auto-cols-[calc(50%-6px)] gap-3 overflow-x-auto overscroll-x-contain pb-2 snap-x snap-mandatory [scroll-behavior:smooth] sm:flex sm:flex-nowrap sm:gap-4"
       >
         {children}
@@ -121,10 +121,10 @@ export default function CategoryCarousel({
               aria-valuemax={100}
               aria-valuenow={Math.round(scrollProgress * 100)}
               tabIndex={0}
-              className="relative h-3.5 flex-1 cursor-pointer overflow-hidden rounded-full border border-[#d7ded7] bg-[#e8ede6]"
+              className="relative h-3.5 flex-1 cursor-pointer overflow-hidden rounded-full border border-[#E2DBD0] bg-[#EFEAE0]"
             >
               <div
-                className="absolute top-0 bottom-0 right-0 rounded-full bg-[#304b3d] transition-all duration-150"
+                className="absolute top-0 bottom-0 right-0 rounded-full bg-[#2B2623] transition-all duration-150"
                 style={{
                   width: '34%',
                   transform: `translateX(${-scrollProgress * 194}%)`,
@@ -137,7 +137,7 @@ export default function CategoryCarousel({
                 type="button"
                 onClick={() => setPaused((value) => !value)}
                 aria-label={paused ? 'پخش خودکار دسته‌ها' : 'توقف چرخش دسته‌ها'}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DBD0] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
               >
                 {paused ? <Play size={15} /> : <Pause size={15} />}
               </button>
@@ -148,7 +148,7 @@ export default function CategoryCarousel({
                   move(-1);
                 }}
                 aria-label="دسته قبلی"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DBD0] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
               >
                 <ChevronRight size={18} />
               </button>
@@ -159,7 +159,7 @@ export default function CategoryCarousel({
                   move(1);
                 }}
                 aria-label="دسته بعدی"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DBD0] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
               >
                 <ChevronLeft size={18} />
               </button>
@@ -172,10 +172,10 @@ export default function CategoryCarousel({
             <button
               type="button"
               onClick={onViewAllCategories}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#304b3d] bg-white px-6 py-2 text-xs font-black text-[#304b3d] shadow-xs hover:bg-[#304b3d] hover:text-white transition cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B2623] bg-white px-6 py-2 text-xs font-black text-[#2B2623] shadow-xs hover:bg-[#2B2623] hover:text-[#F7F4EE] transition cursor-pointer"
             >
               <Grid2X2 size={15} />
-              <span>مشاهده همه دسته‌ها ({count.toLocaleString('fa-IR')})</span>
+              <span>مشاهده همه دسته‌های هنری ({count.toLocaleString('fa-IR')})</span>
             </button>
           </div>
         )}

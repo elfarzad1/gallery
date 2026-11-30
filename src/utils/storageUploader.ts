@@ -1,14 +1,17 @@
 import { compressImageToBlob, MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB } from './imageCompressor';
 import { localAuthMode } from '../lib/localAuth';
+import { isValidGlbFilename, validateGlbHeaderBytes, SCULPTURE_MAX_GLB_BYTES } from './sculptureHelpers';
 
 export { MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB };
 export const MAX_UPLOAD_FILE_SIZE_BYTES = MAX_FILE_SIZE_BYTES;
+
+export const MAX_GLB_FILE_BYTES = SCULPTURE_MAX_GLB_BYTES;
 
 export interface StorageUploadOptions {
   maxBytes?: number;
   maxDimension?: number;
   quality?: number;
-  category?: 'catalog' | 'chat-attachment';
+  category?: 'catalog' | 'chat-attachment' | 'sculpture-glb';
   onProgress?: (percent: number) => void;
 }
 
@@ -17,6 +20,17 @@ export interface StorageUploadResult {
   wasCompressed: boolean;
   originalBytes: number;
   finalBytes: number;
+}
+
+export interface GlbUploadResult {
+  url: string;
+  sizeBytes: number;
+}
+
+export function formatGlbSizeMb(bytes?: number | null): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes <= 0) return '0.00 MB';
+  const mb = bytes / (1024 * 1024);
+  return `${mb >= 10 ? mb.toFixed(1) : mb.toFixed(2)} MB`;
 }
 
 const DEFAULT_CHUNK_BYTES = 128 * 1024; // 128 KB: resilient against DPI/proxy resets
@@ -293,9 +307,9 @@ async function runChunkedSessionUpload(
   bytes: Uint8Array,
   totalSha256: string | null,
   chunkSize: number,
-  category: 'catalog' | 'chat-attachment',
+  category: 'catalog' | 'chat-attachment' | 'sculpture-glb',
   onProgress?: (percent: number) => void
-): Promise<string> {
+): Promise<{ url: string; sizeBytes: number }> {
   const totalSize = bytes.byteLength;
   const totalChunks = Math.max(1, Math.ceil(totalSize / chunkSize));
 
@@ -343,7 +357,10 @@ async function runChunkedSessionUpload(
         );
         if (typeof completeRes?.url === 'string') {
           onProgress?.(99);
-          return completeRes.url;
+          return {
+            url: completeRes.url,
+            sizeBytes: Number(completeRes.sizeBytes || totalSize),
+          };
         }
         throw new Error(completeRes?.error || 'تکمیل و تایید تصویر در سرور ناموفق بود.');
       } catch (err: any) {
@@ -429,10 +446,10 @@ export async function uploadImageWithDetails(
 
   const primaryChunkSize = Math.min(DEFAULT_CHUNK_BYTES, Math.max(bytes.byteLength, 1));
   try {
-    const url = await runChunkedSessionUpload(bytes, totalSha256, primaryChunkSize, category, options.onProgress);
+    const uploaded = await runChunkedSessionUpload(bytes, totalSha256, primaryChunkSize, category, options.onProgress);
     options.onProgress?.(100);
     return {
-      url,
+      url: uploaded.url,
       wasCompressed: compressed.wasCompressed,
       originalBytes: compressed.originalBytes,
       finalBytes: compressed.finalBytes,
@@ -448,10 +465,10 @@ export async function uploadImageWithDetails(
     }
 
     options.onProgress?.(24);
-    const url = await runChunkedSessionUpload(bytes, totalSha256, MICRO_CHUNK_BYTES, category, options.onProgress);
+    const uploaded = await runChunkedSessionUpload(bytes, totalSha256, MICRO_CHUNK_BYTES, category, options.onProgress);
     options.onProgress?.(100);
     return {
-      url,
+      url: uploaded.url,
       wasCompressed: compressed.wasCompressed,
       originalBytes: compressed.originalBytes,
       finalBytes: compressed.finalBytes,
@@ -467,15 +484,87 @@ export async function uploadImageToStorage(
   return (await uploadImageWithDetails(imageOrFile, filename, options)).url;
 }
 
+export async function uploadGlbWithDetails(
+  file: File | Blob,
+  options: { onProgress?: (percent: number) => void } = {}
+): Promise<GlbUploadResult> {
+  const fileName = file instanceof File ? file.name : 'model.glb';
+  if (file instanceof File && !isValidGlbFilename(fileName)) {
+    throw new Error('فقط فایل سه‌بعدی استاندارد با پسوند .glb مجاز است.');
+  }
+  if (file.size < 20) {
+    throw new Error('فایل GLB انتخابی معتبر نیست یا خالی است.');
+  }
+  if (file.size > MAX_GLB_FILE_BYTES) {
+    throw new Error('حجم فایل GLB نباید بیشتر از ۵۰ مگابایت باشد.');
+  }
+
+  options.onProgress?.(10);
+  const rawBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(rawBuffer);
+  const glbCheck = validateGlbHeaderBytes(bytes);
+  if (!glbCheck.valid) {
+    throw new Error(glbCheck.reasonFa || 'ساختار فایل باینری با استاندارد glTF 2.0 (.glb) مطابقت ندارد.');
+  }
+
+  if (!localAuthMode) {
+    options.onProgress?.(35);
+    const res = await fetch('/api/preview-media/glb', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: new Blob([bytes], { type: 'application/octet-stream' }),
+    });
+    const parsed = await res.json().catch(() => ({}));
+    if (!res.ok || typeof parsed?.url !== 'string') {
+      throw new Error(parsed?.error || 'آپلود مدل سه‌بعدی GLB ناموفق بود.');
+    }
+    options.onProgress?.(100);
+    return { url: parsed.url, sizeBytes: Number(parsed.sizeBytes || bytes.byteLength) };
+  }
+
+  const totalSha256 = await computeSha256Hex(bytes);
+  options.onProgress?.(24);
+  const primaryChunkSize = Math.min(DEFAULT_CHUNK_BYTES, Math.max(bytes.byteLength, 1));
+  try {
+    const uploaded = await runChunkedSessionUpload(bytes, totalSha256, primaryChunkSize, 'sculpture-glb', options.onProgress);
+    options.onProgress?.(100);
+    return { url: uploaded.url, sizeBytes: uploaded.sizeBytes || bytes.byteLength };
+  } catch (primaryErr: any) {
+    if (!(primaryErr instanceof RetryableUploadError) || bytes.byteLength <= MICRO_CHUNK_BYTES) {
+      throw primaryErr instanceof Error ? primaryErr : new Error('خطای شبکه در آپلود فایل GLB رخ داد.');
+    }
+    options.onProgress?.(24);
+    const uploaded = await runChunkedSessionUpload(bytes, totalSha256, MICRO_CHUNK_BYTES, 'sculpture-glb', options.onProgress);
+    options.onProgress?.(100);
+    return { url: uploaded.url, sizeBytes: uploaded.sizeBytes || bytes.byteLength };
+  }
+}
+
 export async function deleteImageFromStorage(imageUrl: string): Promise<boolean> {
-  if (!localAuthMode || !imageUrl || typeof imageUrl !== 'string') return false;
-  const match = imageUrl.match(/^\/media\/([a-zA-Z0-9_-]{1,100})\/([0-9a-f-]{36}\.(?:jpg|png|webp))$/);
+  if (!imageUrl || typeof imageUrl !== 'string') return false;
+  if (!localAuthMode) {
+    const previewMatch = imageUrl.match(/^\/media\/preview\/([0-9a-f-]{36}\.glb)$/);
+    if (previewMatch) {
+      const res = await fetch(`/api/preview-media/glb/${previewMatch[1]}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      return res.ok;
+    }
+    return false;
+  }
+  const match = imageUrl.match(/^\/media\/([a-zA-Z0-9_-]{1,100})\/([0-9a-f-]{36}\.(?:jpg|png|webp|glb))$/);
   if (!match) return false;
   const response = await fetch(`/api/local-storage/${match[1]}/${match[2]}`, {
     method: 'DELETE',
     credentials: 'same-origin',
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
-  if (!response.ok) throw new Error('حذف تصویر ناموفق بود.');
+  if (!response.ok) throw new Error('حذف فایل ناموفق بود.');
   return true;
 }

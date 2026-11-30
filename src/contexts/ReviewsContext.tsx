@@ -215,9 +215,9 @@ export const ReviewsProvider: React.FC<{ children: React.ReactNode }> = ({ child
       productId: reviewData.productId,
       productTitle: reviewData.productTitle,
       sellerId: reviewData.sellerId,
-      sellerName: reviewData.sellerName || 'dotVisionX Partner',
+      sellerName: reviewData.sellerName || 'نگارخانه همکار dotVisionX',
       userId: user.uid,
-      userName: user.displayName || 'کاربر همکار',
+      userName: user.displayName || 'مجموعه‌دار گرامی',
       userEmail: user.email,
       rating: Math.min(5, Math.max(1, reviewData.rating)),
       comment: reviewData.comment.trim(),
@@ -241,7 +241,7 @@ export const ReviewsProvider: React.FC<{ children: React.ReactNode }> = ({ child
     logServerEvent({
       category: 'review',
       action: 'REVIEW_ADDED',
-      message: `ثبت دیدگاه (${newReview.rating}/5 - در انتظار تایید) برای محصول «${newReview.productTitle}»`,
+      message: `ثبت یادداشت و دیدگاه (${newReview.rating}/5 - در انتظار تایید) برای اثر «${newReview.productTitle}»`,
       actorId: user.uid,
       actorName: user.displayName,
       actorRole: user.role,
@@ -256,7 +256,7 @@ export const ReviewsProvider: React.FC<{ children: React.ReactNode }> = ({ child
     status: 'pending' | 'approved' | 'rejected'
   ) => {
     if (!user || user.role !== 'admin') {
-      throw new Error('تنها مدیر کل سیستم اجازه تغییر وضعیت انتشار نظرات را دارد.');
+      throw new Error('تنها مدیر گالری اجازه تغییر وضعیت انتشار دیدگاه‌ها را دارد.');
     }
 
     if (localAuthMode) {

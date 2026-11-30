@@ -104,125 +104,126 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
   const articles = [
     {
       id: 1,
-      titleFa: 'راهنمای کامل انتخاب کاغذدیواری و پارکت با واقعیت افزوده (AR)',
-      titleEn: 'Complete Guide to Wallpapers & Parquet with AR',
-      categoryFa: 'راهنمای چیدمان',
+      titleFa: 'راهنمای کامل چیدمان دیوارنگاره و آثار کف با واقعیت افزوده (AR)',
+      titleEn: 'Complete Guide to Murals & Floor Art with AR',
+      categoryFa: 'راهنمای کیوریتوری',
       readTimeFa: '۵ دقیقه مطالعه',
-      summaryFa: 'چگونه قبل از خرید کاغذدیواری و پارکت، با دوربین گوشی طرح و بافت دقیق آن را روی دیوار و کف خانه شبیه‌سازی کنیم؟',
-      contentFa: `انتخاب پوشش مناسب برای دیوار و کف یکی از حساس‌ترین مراحل دکوراسیون داخلی است. با توسعه فناوری واقعیت افزوده (AR) و شبیه‌ساز سه‌بعدی dotVisionX، دیگر نیازی به حدس زدن نتیجه یا نگرانی از عدم هماهنگی رنگ‌ها نیست.
+      summaryFa: 'چگونه قبل از انتخاب آثار هنری، با دوربین گوشی طرح و بافت دقیق آن را روی دیوار و کف فضا شبیه‌سازی کنیم؟',
+      contentFa: `انتخاب اثر هنری مناسب برای دیوار و کف یکی از حساس‌ترین مراحل طراحی فضا است. با توسعه فناوری واقعیت افزوده (AR) و استودیو سه‌بعدی dotVisionX، دیگر نیازی به حدس زدن نتیجه یا نگرانی از عدم هماهنگی رنگ‌ها نیست.
 
 ۱. اندازه‌گیری دقیق ابعاد با خط‌کش هوشمند AR
-شبیه‌ساز dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر محصول را به سانتی‌متر تنظیم کنید و بافت کاغذدیواری یا کاشی را با بندکشی دقیق مشاهده نمایید.
+استودیو dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر اثر را به سانتی‌متر تنظیم کنید و بافت اثر یا دیوارنگاره را با جزئیات دقیق مشاهده نمایید.
 
 ۲. تست نورپردازی روز، غروب و شب
-یکی از برتری‌های پلتفرم dotVisionX، امکان تغییر نورپردازی محیط از روز به غروب و شب است تا تاثیر نور محیط روی جلوه بافت مشخص شود.
+یکی از برتری‌های گالری dotVisionX، امکان تغییر نورپردازی محیط از روز به غروب و شب است تا تاثیر نور محیط روی جلوه اثر مشخص شود.
 
-۳. پرو آنلاین با دوربین موبایل
-با کلیک روی گزینه AR، می‌توانید طرح مورد نظر را مستقیماً روی دیوار واقعی منزل خود قرار داده و تصویر آن را با دوستان و طراح دکوراسیون به اشتراک بگذارید.`
+۳. نمایش زنده با دوربین موبایل
+با کلیک روی گزینه AR، می‌توانید اثر مورد نظر را مستقیماً روی دیوار واقعی فضای خود قرار داده و تصویر آن را با مخاطبان و معماران به اشتراک بگذارید.`
     },
     {
       id: 2,
-      titleFa: 'چگونه فرش مناسب دکوراسیون پذیرایی را آنلاین پرو کنیم؟',
-      titleEn: 'How to Online Try-On the Perfect Rug for Living Room',
-      categoryFa: 'خرید هوشمند فرش',
+      titleFa: 'چگونه اثر و قالی هنری مناسب سالن را آنلاین پرو کنیم؟',
+      titleEn: 'How to Online Preview the Perfect Art Rug for Your Space',
+      categoryFa: 'کیوریتوری فرش و بافت',
       readTimeFa: '۴ دقیقه مطالعه',
-      summaryFa: 'تکنیک‌های سنجش ابعاد و رنگ فرش دستباف و ماشینی در سالن پذیرایی با شبیه‌ساز سه‌بعدی.',
-      contentFa: `فرش به عنوان نقطه عطف دکوراسیون خانه‌های ایرانی محسوب می‌شود. تناسب ابعاد فرش با مبلمان و رنگ کف‌پوش اهمیت فوق‌العاده‌ای دارد.
+      summaryFa: 'تکنیک‌های سنجش ابعاد و هارمونی فرش دستباف و آثار هنری با چیدمان سالن در شبیه‌ساز سه‌بعدی.',
+      contentFa: `فرش اصیل و آثار دست‌باف به عنوان نقطه کانونی معماری فضا محسوب می‌شوند. تناسب ابعاد اثر با مبلمان و نورپردازی محیط اهمیت فوق‌العاده‌ای دارد.
 
 تکنیک‌های کلیدی:
-• رعایت فاصله حداقل ۳۰ سانتی‌متری فرش از پایه‌های مبل جهت ایجاد تعادل بصری.
-• تست طرح‌های افشان و ترنج‌دار: فرش‌های ترنج‌دار مرکزیت بصری ایجاد می‌کنند و فرش‌های افشان محیط را بزرگتر نشان می‌دهند.
-• استفاده از پرو هوشمند dotVisionX: بدون جابجا کردن وسایل، فرش مورد نظر را زیر پایه مبلمان شبیه‌سازی کنید.`
+• رعایت فاصله مناسب و تعادل بصری در چیدمان مبلمان و اثر.
+• بررسی آثار ترنج‌دار و افشان در هماهنگی با ابعاد تالار.
+• استفاده از نمایش هوشمند dotVisionX برای بررسی زنده اثر در محیط واقعی.`
     },
     {
       id: 3,
-      titleFa: 'مزایای دیوارپوش بتن اکسپوز و سنگ اسلب در دکوراسیون مدرن',
-      titleEn: 'Exposed Concrete & Slab Stone Wall Panels Benefits',
-      categoryFa: 'معماری مدرن',
+      titleFa: 'مزایای دیوارنگاره‌ها و سنگ‌نگاره‌ها در معماری معاصر',
+      titleEn: 'Murals & Architectural Stone Art in Modern Spaces',
+      categoryFa: 'معماری معاصر',
       readTimeFa: '۶ دقیقه مطالعه',
-      summaryFa: 'بررسی مقاومت، انعکاس نور و نحوه اجرای دیوارپوش‌های سنگی و بتنی با شبیه‌ساز سه بعدی.',
-      contentFa: `دیوارپوش‌های بتن اکسپوز و اسلب‌های مرمر بزرگ، حس لوکس و مدرن به فضاهای اداری و مسکونی می‌بخشند.
+      summaryFa: 'بررسی مقاومت، انعکاس نور و نحوه نمایش آثار سطحی و دیوارنگاره‌ها در استودیو سه بعدی.',
+      contentFa: `دیوارنگاره‌ها و اسلب‌های هنری بزرگ، حس اصالت و وقار به گالری‌ها و فضاهای مسکونی می‌بخشند.
 
 ویژگی‌های برجسته:
-• طول عمر بالا و نگهداری آسان
-• قابلیت شبیه‌سازی رگه‌های سنگ و جلاپذیری صیقلی در آتلیه dotVisionX
-• قابلیت بندکشی اختصاصی و چیدمان پترن‌های متنوع`
+• ماندگاری بالا و نگهداری آسان
+• قابلیت شبیه‌سازی جزئیات بافت و نور در آتلیه dotVisionX
+• قابلیت تنظیم مقیاس و چیدمان پترن‌های متنوع`
     }
   ];
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           dir={isFa ? 'rtl' : 'ltr'}
-          className="npv-dialog relative w-full max-w-3xl bg-[#f7f6f2] border border-[#dce4db] rounded-3xl shadow-2xl overflow-hidden text-[#25332d] flex flex-col max-h-[90dvh]"
+          className="npv-dialog relative w-full max-w-3xl bg-[#F7F4EE] border border-[#E2DBD0] rounded-3xl shadow-2xl overflow-hidden text-[#1C1B18] flex flex-col max-h-[90dvh]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/80">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#3D3732] bg-[#2B2623]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <div className="w-10 h-10 rounded-xl bg-[#9C7A54]/20 border border-[#9C7A54]/40 flex items-center justify-center text-[#EFE5D8]">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  {isFa ? 'مرکز اطلاعات dotVisionX | درباره ما، تماس و مجله' : 'dotVisionX Info Center | About, Contact & Blog'}
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-normal">
-                    {isFa ? 'پلاتفرم واقعیت افزوده دکوراسیون' : 'AR Decor Platform'}
+                <h3 className="text-sm font-bold text-[#F7F4EE] flex items-center gap-2">
+                  {isFa ? 'مرکز اطلاعات گالری هنر dotVisionX' : 'dotVisionX Art Gallery Info Center'}
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#9C7A54]/25 text-[#EFE5D8] border border-[#9C7A54]/40 font-normal">
+                    {isFa ? 'گالری و واقعیت افزوده' : '3D & AR Gallery'}
                   </span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {isFa ? 'شبیه‌ساز تخصصی سه‌بعدی دیوارپوش، کفپوش و فرش' : 'Specialized 3D & AR Wall & Floor Visualizer'}
+                <p className="text-xs text-[#D6CEC1] mt-0.5">
+                  {isFa ? 'استودیو نمایش سه‌بعدی آثار هنری، تابلوها و سطوح' : 'Curated 3D & AR Art Exhibition Studio'}
                 </p>
               </div>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              aria-label={isFa ? 'بستن' : 'Close'}
+              className="p-2 rounded-xl text-[#D6CEC1] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 px-6 pt-3 border-b border-slate-800 bg-slate-950/40 text-xs font-semibold">
+          <div className="flex items-center gap-2 px-6 pt-3 border-b border-[#E2DBD0] bg-[#EFEAE0] text-xs font-semibold">
             <button
               onClick={() => { setActiveTab('about'); setSelectedArticleId(null); }}
-              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 ${
+              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'about'
-                  ? 'border-amber-400 text-amber-400 bg-slate-800/60 font-bold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-[#9C7A54] text-[#1C1B18] bg-[#F7F4EE] font-bold'
+                  : 'border-transparent text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
-              <Heart className="w-4 h-4 text-amber-400" />
-              {isFa ? 'درباره ما (dotVisionX)' : 'About Us'}
+              <Heart className="w-4 h-4 text-[#9C7A54]" />
+              {isFa ? 'درباره گالری' : 'About Gallery'}
             </button>
 
             <button
               onClick={() => { setActiveTab('contact'); setSelectedArticleId(null); }}
-              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 ${
+              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'contact'
-                  ? 'border-amber-400 text-amber-400 bg-slate-800/60 font-bold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-[#9C7A54] text-[#1C1B18] bg-[#F7F4EE] font-bold'
+                  : 'border-transparent text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
-              <Phone className="w-4 h-4 text-amber-400" />
-              {isFa ? 'ارتباط با ما و پشتیبانی' : 'Contact Us'}
+              <Phone className="w-4 h-4 text-[#9C7A54]" />
+              {isFa ? 'تماس و کیوریشن' : 'Contact Us'}
             </button>
 
             <button
               onClick={() => setActiveTab('blog')}
-              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 ${
+              className={`px-4 py-2.5 rounded-t-xl border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'blog'
-                  ? 'border-amber-400 text-amber-400 bg-slate-800/60 font-bold'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-[#9C7A54] text-[#1C1B18] bg-[#F7F4EE] font-bold'
+                  : 'border-transparent text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-amber-400" />
-              {isFa ? 'مجله راهنمای خرید و چیدمان' : 'Buyer Guides & Articles'}
+              <BookOpen className="w-4 h-4 text-[#9C7A54]" />
+              {isFa ? 'مجله هنر و راهنماها' : 'Editorial & Guides'}
             </button>
           </div>
 
@@ -231,40 +232,40 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
             {/* ABOUT US TAB */}
             {activeTab === 'about' && (
               <div className="space-y-6">
-                <div className="p-5 rounded-2xl bg-[#e8efe6] border border-[#dce4db] space-y-3">
-                  <h4 className="text-sm font-black text-amber-400 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-amber-400" />
-                    {isFa ? 'داستان شکل‌گیری dotVisionX' : 'The dotVisionX Story'}
+                <div className="p-5 rounded-2xl bg-[#EFEAE0] border border-[#E2DBD0] space-y-3">
+                  <h4 className="text-sm font-black text-[#7D5F3E] flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#9C7A54]" />
+                    {isFa ? 'داستان شکل‌گیری گالری dotVisionX' : 'The dotVisionX Gallery Story'}
                   </h4>
-                  <p className="text-xs text-slate-200 leading-relaxed">
+                  <p className="text-xs text-[#1C1B18] leading-relaxed">
                     {isFa
-                      ? 'مجموعه تخصصی dotVisionX پیشگام در ارائه جدیدترین زیرساخت‌های هوشمند واقعیت افزوده (AR) و شبیه‌سازی سه‌بعدی آنلاین برای صنعت فرش، تابلوفرش، کاغذ دیواری، سنگ و کف‌پوش است. ما خلاء بین انتخاب انتزاعی محصول و جلوه واقعی آن در منزل خریدار را پر کرده‌ایم.'
-                      : 'dotVisionX Visualizer is a pioneer in Augmented Reality (AR) and 3D simulation for carpets, tableau rugs, wallpapers, marble, and flooring.'}
+                      ? 'گالری هنر dotVisionX پیشگام ارائه زیرساخت واقعیت افزوده (AR) و نمایش سه‌بعدی آنلاین برای آثار هنری، تابلوفرش‌ها، دیوارنگاره‌ها و سطوح هنری است. ما فاصله میان انتخاب آنلاین اثر و حضور واقعی آن در فضای زندگی شما را از میان برداشته‌ایم.'
+                      : 'dotVisionX Art Gallery pioneers Augmented Reality (AR) and 3D exhibition curation for artworks, tapestries, and surface art.'}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                    <Layers className="w-6 h-6 text-amber-400" />
-                    <h5 className="text-xs font-bold text-white">{isFa ? 'دقت فیزیکی بالا' : 'High Physical Precision'}</h5>
-                    <p className="text-[11px] text-slate-400 leading-normal">
-                      {isFa ? 'تنظیم دقیق ابعاد به سانتی‌متر، عرض بندکشی، چیدمان پترن و جلاپذیری بافت.' : 'Millimeter precision for grout widths, patterns, and surface glossiness.'}
+                  <div className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
+                    <Layers className="w-6 h-6 text-[#9C7A54]" />
+                    <h5 className="text-xs font-bold text-[#1C1B18]">{isFa ? 'دقت ابعادی و تناسب' : 'Physical Precision'}</h5>
+                    <p className="text-[11px] text-[#6E675F] leading-normal">
+                      {isFa ? 'تنظیم دقیق ابعاد اثر به سانتی‌متر، جزئیات بافت، نورپردازی موزه و قاب‌بندی.' : 'Centimeter precision for dimensions, texture fidelity, and lighting.'}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                    <Eye className="w-6 h-6 text-emerald-400" />
-                    <h5 className="text-xs font-bold text-white">{isFa ? 'واقعیت افزوده (AR)' : 'Mobile Augmented Reality'}</h5>
-                    <p className="text-[11px] text-slate-400 leading-normal">
-                      {isFa ? 'پرو مستقیم محصول روی دیوار و کف خانه با دوربین گوشی بدون نیاز به نصب اپلیکیشن.' : 'Instant mobile AR camera projection on walls and floors.'}
+                  <div className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
+                    <Eye className="w-6 h-6 text-[#7D5F3E]" />
+                    <h5 className="text-xs font-bold text-[#1C1B18]">{isFa ? 'واقعیت افزوده (AR)' : 'Mobile Augmented Reality'}</h5>
+                    <p className="text-[11px] text-[#6E675F] leading-normal">
+                      {isFa ? 'پرو مستقیم اثر هنری روی دیوار و کف فضای واقعی با دوربین گوشی بدون نصب اپ.' : 'Instant mobile AR camera projection on walls and floors.'}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                    <ShieldCheck className="w-6 h-6 text-sky-400" />
-                    <h5 className="text-xs font-bold text-white">{isFa ? 'زیرساخت سئو هوشمند' : 'Smart SEO Engine'}</h5>
-                    <p className="text-[11px] text-slate-400 leading-normal">
-                      {isFa ? 'سازگاری کامل با داده‌های ساختاریافته Schema.org، متاتگ‌های زنده و موتورهای جستجوی AI.' : 'Full Schema.org integration with live AI search engine crawling.'}
+                  <div className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
+                    <ShieldCheck className="w-6 h-6 text-[#2B2623]" />
+                    <h5 className="text-xs font-bold text-[#1C1B18]">{isFa ? 'شناسنامه و سئو هنری' : 'Smart Curation & SEO'}</h5>
+                    <p className="text-[11px] text-[#6E675F] leading-normal">
+                      {isFa ? 'صفحات اختصاصی هنرمندان با داده‌های ساختاریافته Schema.org و کیوریشن معتبر.' : 'Dedicated artist spaces with Schema.org metadata and verified curation.'}
                     </p>
                   </div>
                 </div>
@@ -275,38 +276,38 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
             {activeTab === 'contact' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-amber-400 flex items-center gap-2">
+                  <h4 className="text-xs font-bold text-[#7D5F3E] flex items-center gap-2">
                     <Phone className="w-4 h-4" />
-                    {isFa ? 'اطلاعات تماس و دفتر مرکزی' : 'Contact Details'}
+                    {isFa ? 'اطلاعات تماس و دفتر گالری' : 'Contact Details'}
                   </h4>
 
-                  <div className="space-y-3 text-xs text-slate-300">
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-3 text-xs text-[#6E675F]">
+                    <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] flex items-start gap-3">
+                      <MapPin className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                       <div>
-                        <div className="font-bold text-white">{isFa ? 'آدرس دفتر مرکزی:' : 'Address:'}</div>
-                        <div className="text-slate-400 text-[11px] mt-0.5">
+                        <div className="font-bold text-[#1C1B18]">{isFa ? 'نشانی دفتر گالری:' : 'Address:'}</div>
+                        <div className="text-[#6E675F] text-[11px] mt-0.5">
                           {isFa ? 'پارک علم و فناوری البرز، ساختمان شهدای دانشگاهی، طبقه ۴، dotVisionX' : 'Alborz Science & Technology Park, Building 4, dotVisionX'}
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start gap-3">
-                      <Phone className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] flex items-start gap-3">
+                      <Phone className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                       <div>
-                        <div className="font-bold text-white">{isFa ? 'تلفن‌های پشتیبانی:' : 'Phone Numbers:'}</div>
-                        <div className="text-slate-400 text-[11px] mt-0.5 font-mono dir-ltr">
-                          09120630266 - | 09124991451
+                        <div className="font-bold text-[#1C1B18]">{isFa ? 'تلفن‌های مشاوره:' : 'Phone Numbers:'}</div>
+                        <div className="text-[#6E675F] text-[11px] mt-0.5 font-mono" dir="ltr">
+                          09120630266 · 09124991451
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-start gap-3">
-                      <Mail className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] flex items-start gap-3">
+                      <Mail className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                       <div>
-                        <div className="font-bold text-white">{isFa ? 'پست الکترونیک:' : 'Email Address:'}</div>
-                        <div className="text-slate-400 text-[11px] mt-0.5 font-mono">
-                          neginpardisvira@gmail.com 
+                        <div className="font-bold text-[#1C1B18]">{isFa ? 'پست الکترونیک:' : 'Email Address:'}</div>
+                        <div className="text-[#6E675F] text-[11px] mt-0.5 font-mono" dir="ltr">
+                          neginpardisvira@gmail.com
                         </div>
                       </div>
                     </div>
@@ -314,14 +315,14 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                 </div>
 
                 {/* Contact Form */}
-                <form onSubmit={handleContactSubmit} className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3 relative">
-                  <h4 className="text-xs font-bold text-white flex items-center justify-between">
+                <form onSubmit={handleContactSubmit} className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-3 relative">
+                  <h4 className="text-xs font-bold text-[#1C1B18] flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <Send className="w-4 h-4 text-amber-400" />
-                      {isFa ? 'ارسال پیام به تیم فنی و فروش' : 'Send us a Message'}
+                      <Send className="w-4 h-4 text-[#9C7A54]" />
+                      {isFa ? 'ارسال پیام به تیم کیوریشن' : 'Send us a Message'}
                     </span>
                     {user && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-normal flex items-center gap-1">
+                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#E8F2EC] text-[#2F684E] border border-[#2F684E]/20 font-normal flex items-center gap-1">
                         <UserCheck className="w-3 h-3" />
                         {user.displayName || user.email}
                       </span>
@@ -329,34 +330,34 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                   </h4>
 
                   {!user ? (
-                    <div className="p-6 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center space-y-3 my-2">
-                      <div className="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto border border-amber-500/30">
+                    <div className="p-6 rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] text-center space-y-3 my-2">
+                      <div className="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#9C7A54] flex items-center justify-center mx-auto border border-[#E2DBD0]">
                         <Lock className="w-5 h-5" />
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-amber-300">
+                        <h5 className="text-xs font-bold text-[#1C1B18]">
                           {isFa ? 'نیاز به ورود به حساب کاربری' : 'Sign In Required'}
                         </h5>
-                        <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                        <p className="text-[11px] text-[#6E675F] mt-1 leading-relaxed">
                           {isFa
-                            ? 'جهت ثبت و پیگیری هوشمند پیام پشتیبانی و احراز هویت فرستنده، ابتدا باید وارد حساب کاربری خود شوید.'
-                            : 'To submit a support message and track responses, please sign in to your account first.'}
+                            ? 'جهت ثبت و پیگیری پیام پشتیبانی در گالری، ابتدا وارد حساب کاربری خود شوید.'
+                            : 'To submit a support message and track responses, please sign in first.'}
                         </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => openAuthModal(isFa ? 'برای ارسال پیام به پشتیبانی، ابتدا وارد حساب کاربری شوید.' : 'Please sign in to send messages.')}
-                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors shadow-lg shadow-amber-500/20"
+                        onClick={() => openAuthModal(isFa ? 'برای ارسال پیام به گالری، ابتدا وارد حساب کاربری شوید.' : 'Please sign in to send messages.')}
+                        className="px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-colors cursor-pointer"
                       >
-                        {isFa ? 'ورود / ثبت‌نام در پلاتفرم' : 'Sign In / Register'}
+                        {isFa ? 'ورود / ثبت‌نام در گالری' : 'Sign In / Register'}
                       </button>
                     </div>
                   ) : (
                     <>
-                      <div className="text-[11px] text-slate-400 bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                      <div className="text-[11px] text-[#6E675F] bg-[#FAF8F4] p-2 rounded-lg border border-[#E2DBD0]">
                         {isFa
-                          ? `فرستنده: ${user.displayName || 'کاربر همکار'} (${user.email})`
-                          : `Sender: ${user.displayName || 'Partner User'} (${user.email})`}
+                          ? `فرستنده: ${user.displayName || 'مخاطب گالری'} (${user.email})`
+                          : `Sender: ${user.displayName || 'Gallery Visitor'} (${user.email})`}
                       </div>
 
                       <div>
@@ -366,7 +367,7 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           placeholder={isFa ? 'نام و نام خانوادگی' : 'Full Name'}
-                          className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl focus:outline-none focus:border-amber-500/50 text-slate-100 placeholder-slate-500"
+                          className="w-full px-3 py-2 text-xs bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#2B2623] text-[#1C1B18] placeholder-[#8A8177]"
                         />
                       </div>
 
@@ -377,7 +378,7 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder={isFa ? 'شماره تماس / واتساپ' : 'Phone Number'}
-                          className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl focus:outline-none focus:border-amber-500/50 text-slate-100 placeholder-slate-500"
+                          className="w-full px-3 py-2 text-xs bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#2B2623] text-[#1C1B18] placeholder-[#8A8177]"
                         />
                       </div>
 
@@ -387,31 +388,31 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                           rows={3}
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          placeholder={isFa ? 'متن پیام یا سوال خود را بنویسید...' : 'Your message...'}
-                          className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl focus:outline-none focus:border-amber-500/50 text-slate-100 placeholder-slate-500 resize-none"
+                          placeholder={isFa ? 'متن پیام یا استعلام خود را بنویسید...' : 'Your message...'}
+                          className="w-full px-3 py-2 text-xs bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#2B2623] text-[#1C1B18] placeholder-[#8A8177] resize-none"
                         />
                       </div>
 
                       {errorMsg && (
-                        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                        <div className="p-2.5 rounded-xl bg-[#FAEAEA] border border-[#9E3333]/30 text-[#9E3333] text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
                           <span>{errorMsg}</span>
                         </div>
                       )}
 
                       {formSent && (
-                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <span>{isFa ? 'پیام شما با موفقیت ثبت گردید و برای مدیر سیستم ارسال شد.' : 'Message sent successfully to admin!'}</span>
+                        <div className="p-2.5 rounded-xl bg-[#E8F2EC] border border-[#2F684E]/30 text-[#2F684E] text-xs flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{isFa ? 'پیام شما با موفقیت ثبت شد و برای بررسی به تیم گالری ارسال گردید.' : 'Message sent successfully!'}</span>
                         </div>
                       )}
 
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors disabled:opacity-50"
+                        className="w-full py-2.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-colors disabled:opacity-50 cursor-pointer"
                       >
-                        {isSubmitting ? (isFa ? 'در حال ثبت...' : 'Sending...') : (isFa ? 'ارسال پیام پشتیبانی' : 'Send Message')}
+                        {isSubmitting ? (isFa ? 'در حال ثبت...' : 'Sending...') : (isFa ? 'ارسال پیام' : 'Send Message')}
                       </button>
                     </>
                   )}
@@ -419,37 +420,34 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
               </div>
             )}
 
-            {/* BLOG & BUYER GUIDES TAB */}
+            {/* BLOG & CURATORIAL GUIDES TAB */}
             {activeTab === 'blog' && (
               <div className="space-y-4">
                 {selectedArticleId === null ? (
                   <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <span className="font-bold text-amber-400 flex items-center gap-2">
-                        <BookOpen className="w-4 h-4" />
-                        {isFa ? 'مجله راهنمای خرید و چیدمان دکوراسیون (سرور DB & Lazy Load)' : 'Decoration Buyer Magazine (Server DB & Lazy Loaded)'}
+                    <div className="p-3.5 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] text-xs text-[#1C1B18] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <span className="font-bold text-[#7D5F3E] flex items-center gap-2">
+                        <BookOpen className="w-4 h-4 text-[#9C7A54]" />
+                        {isFa ? 'مجله هنر و راهنمای کیوریشن گالری' : 'Art & Curatorial Magazine'}
                       </span>
                       <div className="flex items-center gap-2 text-[10px]">
-                        <span className="bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/20 font-mono">
-                          {totalArticles} {isFa ? 'مقاله در دیتابیس' : 'Articles'}
-                        </span>
-                        <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">
-                          {isFa ? '۳ مقاله در صفحه' : '3 / page'}
+                        <span className="bg-white text-[#1C1B18] px-2 py-0.5 rounded border border-[#E2DBD0] font-mono">
+                          {totalArticles} {isFa ? 'یادداشت' : 'Articles'}
                         </span>
                       </div>
                     </div>
 
-                    {/* Category Filter Pills & Search */}
+                    {/* Category Filter & Search */}
                     <div className="flex flex-col sm:flex-row gap-2">
                       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                        {['همه', 'راهنمای چیدمان', 'خرید هوشمند فرش', 'معماری مدرن', 'تکنولوژی و AR'].map((cat) => (
+                        {['همه', 'کیوریشن و فضا', 'مجموعه‌داری و هنر', 'معماری و نور', 'تکنولوژی و AR'].map((cat) => (
                           <button
                             key={cat}
                             onClick={() => handleCategoryChange(cat)}
-                            className={`px-3 py-1.5 rounded-xl font-medium shrink-0 transition-colors ${
+                            className={`px-3 py-1.5 rounded-xl font-medium shrink-0 transition-colors cursor-pointer ${
                               blogCategoryFilter === cat
-                                ? 'bg-amber-500 text-slate-950 font-bold'
-                                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                                ? 'bg-[#2B2623] text-[#F7F4EE] font-bold'
+                                : 'bg-white text-[#6E675F] hover:text-[#1C1B18] border border-[#E2DBD0]'
                             }`}
                           >
                             {cat}
@@ -461,25 +459,24 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                         type="text"
                         value={blogSearchQuery}
                         onChange={(e) => handleSearchChange(e.target.value)}
-                        placeholder={isFa ? 'جستجو در مقالات سرور...' : 'Search server articles...'}
-                        className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400 sm:w-48 placeholder-slate-500"
+                        placeholder={isFa ? 'جستجو در یادداشت‌ها...' : 'Search articles...'}
+                        className="bg-white border border-[#E2DBD0] rounded-xl px-3 py-1.5 text-xs text-[#1C1B18] focus:outline-none focus:border-[#2B2623] sm:w-48 placeholder-[#8A8177]"
                       />
                     </div>
 
-                    {/* Lazy Loaded Articles Grid (3 items per page) */}
                     {loadingArticles ? (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 min-h-[180px]">
                         {[1, 2, 3].map((n) => (
-                          <div key={n} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 animate-pulse space-y-3">
-                            <div className="w-full h-24 bg-slate-800 rounded-lg"></div>
-                            <div className="w-3/4 h-3 bg-slate-800 rounded"></div>
-                            <div className="w-1/2 h-2 bg-slate-800 rounded"></div>
+                          <div key={n} className="p-4 rounded-xl bg-white border border-[#E2DBD0] animate-pulse space-y-3">
+                            <div className="w-full h-24 bg-[#EFEAE0] rounded-lg"></div>
+                            <div className="w-3/4 h-3 bg-[#EFEAE0] rounded"></div>
+                            <div className="w-1/2 h-2 bg-[#EFEAE0] rounded"></div>
                           </div>
                         ))}
                       </div>
                     ) : paginatedArticles.length === 0 ? (
-                      <div className="p-8 text-center text-slate-400 text-xs bg-slate-950/50 rounded-xl border border-slate-800">
-                        {isFa ? 'هیچ مقاله‌ای یافت نشد.' : 'No articles found.'}
+                      <div className="p-8 text-center text-[#6E675F] text-xs bg-white rounded-xl border border-[#E2DBD0]">
+                        {isFa ? 'هیچ یادداشتی یافت نشد.' : 'No articles found.'}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -487,66 +484,67 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                           <div
                             key={art.id}
                             onClick={() => setSelectedArticleId(art.id)}
-                            className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 hover:border-amber-500/40 transition-all cursor-pointer space-y-2.5 flex flex-col justify-between group"
+                            className="p-3.5 rounded-xl bg-white border border-[#E2DBD0] hover:border-[#9C7A54] transition-all cursor-pointer space-y-2.5 flex flex-col justify-between group"
                           >
                             <div className="space-y-2">
-                              <div className="relative h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-800">
+                              <div className="relative h-28 rounded-lg overflow-hidden bg-[#EFEAE0] border border-[#E2DBD0]">
                                 <img
-                                  src={art.coverImage || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=600'}
+                                  src={art.coverImage || 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=600'}
                                   alt={art.titleFa}
+                                  referrerPolicy="no-referrer"
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 />
                                 {art.isAiGenerated && (
-                                  <span className="absolute top-2 left-2 text-[9px] bg-amber-500/90 text-slate-950 font-bold px-1.5 py-0.5 rounded shadow flex items-center gap-1">
+                                  <span className="absolute top-2 left-2 text-[9px] bg-[#2B2623]/90 text-[#EFE5D8] font-bold px-1.5 py-0.5 rounded shadow flex items-center gap-1">
                                     <Sparkles className="w-2.5 h-2.5" />
-                                    Gemini AI
+                                    یادداشت هوشمند
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex items-center justify-between text-[10px] text-slate-500">
-                                <span className="text-amber-400 font-semibold">{art.categoryFa}</span>
+                              <div className="flex items-center justify-between text-[10px] text-[#6E675F]">
+                                <span className="text-[#9C7A54] font-semibold">{art.categoryFa}</span>
                                 <span>{art.readTimeFa || '۵ دقیقه'}</span>
                               </div>
 
-                              <h5 className="text-xs font-bold text-white leading-snug group-hover:text-amber-300 transition-colors">
+                              <h5 className="text-xs font-bold text-[#1C1B18] leading-snug group-hover:text-[#9C7A54] transition-colors">
                                 {art.titleFa}
                               </h5>
 
-                              <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                              <p className="text-[11px] text-[#6E675F] line-clamp-2 leading-relaxed">
                                 {art.summaryFa}
                               </p>
                             </div>
 
-                            <div className="text-[11px] text-amber-400 font-bold flex items-center justify-between pt-2 border-t border-slate-800/60">
-                              <span>{isFa ? 'مطالعه مقاله کامل' : 'Read Article'}</span>
-                              <span className="text-[10px] text-slate-500 font-mono">{art.publishedAt}</span>
+                            <div className="text-[11px] text-[#2B2623] font-bold flex items-center justify-between pt-2 border-t border-[#E2DBD0]">
+                              <span>{isFa ? 'مطالعه کامل' : 'Read Article'}</span>
+                              <span className="text-[10px] text-[#8A8177] font-mono">{art.publishedAt}</span>
                             </div>
                           </div>
                         ))}
                       </div>
                     )}
 
-                    {/* Pagination Controls (3 per page) */}
+                    {/* Pagination Controls */}
                     {totalPages > 1 && (
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#E2DBD0] text-xs">
                         <button
                           onClick={() => setPage(p => Math.max(1, p - 1))}
                           disabled={page <= 1 || loadingArticles}
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800 disabled:opacity-40 font-medium"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-[#E2DBD0] text-[#1C1B18] hover:bg-[#EFEAE0] disabled:opacity-40 font-medium cursor-pointer"
                         >
                           {isFa ? '← صفحه قبل' : '← Previous'}
                         </button>
 
-                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#6E675F]">
                           {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
                             <button
                               key={pNum}
                               onClick={() => setPage(pNum)}
-                              className={`w-7 h-7 rounded-lg transition-colors font-bold ${
+                              className={`w-7 h-7 rounded-lg transition-colors font-bold cursor-pointer ${
                                 page === pNum
-                                  ? 'bg-amber-500 text-slate-950'
-                                  : 'bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800'
+                                  ? 'bg-[#2B2623] text-[#F7F4EE]'
+                                  : 'bg-white border border-[#E2DBD0] text-[#6E675F] hover:bg-[#EFEAE0]'
                               }`}
                             >
                               {pNum}
@@ -557,7 +555,7 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                         <button
                           onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                           disabled={page >= totalPages || loadingArticles}
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800 disabled:opacity-40 font-medium"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-[#E2DBD0] text-[#1C1B18] hover:bg-[#EFEAE0] disabled:opacity-40 font-medium cursor-pointer"
                         >
                           {isFa ? 'صفحه بعد →' : 'Next →'}
                         </button>
@@ -568,55 +566,56 @@ export default function AboutAndContactModal({ isOpen, onClose, language }: Abou
                   <div className="space-y-4">
                     <button
                       onClick={() => setSelectedArticleId(null)}
-                      className="text-xs text-amber-400 font-bold hover:underline flex items-center gap-1"
+                      className="text-xs text-[#9C7A54] font-bold hover:underline flex items-center gap-1 cursor-pointer"
                     >
-                      ← {isFa ? 'بازگشت به مجله و لیست مقالات' : 'Back to Magazine'}
+                      ← {isFa ? 'بازگشت به مجله هنر' : 'Back to Editorial'}
                     </button>
 
                     {(() => {
                       const art = paginatedArticles.find(a => a.id === selectedArticleId) || magazineArticles.find(a => a.id === selectedArticleId);
                       if (!art) return null;
                       return (
-                        <div className="p-5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-4 max-h-[420px] overflow-y-auto">
-                          <div className="border-b border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="p-5 rounded-2xl bg-white border border-[#E2DBD0] space-y-4 max-h-[420px] overflow-y-auto">
+                          <div className="border-b border-[#E2DBD0] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                                <span className="text-[10px] px-2 py-0.5 rounded bg-[#EFE5D8] text-[#7D5F3E] border border-[#E2DBD0]">
                                   {art.categoryFa}
                                 </span>
                                 {art.isAiGenerated && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#E8F2EC] text-[#2F684E] border border-[#2F684E]/20 flex items-center gap-1">
                                     <Sparkles className="w-3 h-3" />
-                                    تولیدشده توسط Gemini AI
+                                    تولیدشده توسط تحریریه هوشمند
                                   </span>
                                 )}
                               </div>
-                              <h3 className="text-sm font-bold text-white mt-2 leading-snug">{art.titleFa}</h3>
+                              <h3 className="text-sm font-bold text-[#1C1B18] mt-2 leading-snug">{art.titleFa}</h3>
                             </div>
 
-                            <div className="text-[10px] text-slate-400 font-mono shrink-0">
+                            <div className="text-[10px] text-[#8A8177] font-mono shrink-0">
                               {art.publishedAt}
                             </div>
                           </div>
 
                           <img
-                            src={art.coverImage || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800'}
+                            src={art.coverImage || 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800'}
                             alt={art.titleFa}
-                            className="w-full h-48 object-cover rounded-xl border border-slate-800"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-48 object-cover rounded-xl border border-[#E2DBD0]"
                           />
 
                           {art.targetKeywords && art.targetKeywords.length > 0 && (
-                            <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-amber-300 flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-slate-400">{isFa ? 'کلمات کلیدی سئو:' : 'SEO Keywords:'}</span>
+                            <div className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] text-[11px] text-[#7D5F3E] flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-[#6E675F]">{isFa ? 'کلمات کلیدی سئو:' : 'SEO Keywords:'}</span>
                               {art.targetKeywords.map((kw: string, i: number) => (
-                                <span key={i} className="bg-amber-500/10 px-2 py-0.5 rounded text-[10px]">
+                                <span key={i} className="bg-[#EFE5D8] px-2 py-0.5 rounded text-[10px]">
                                   #{kw}
                                 </span>
                               ))}
                             </div>
                           )}
 
-                          <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                          <div className="text-xs text-[#1C1B18] leading-relaxed whitespace-pre-line">
                             {art.contentFa}
                           </div>
                         </div>

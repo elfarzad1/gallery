@@ -244,20 +244,20 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
 
   if (!user) {
     return (
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-8 text-center space-y-3 text-[#25332d]">
-        <MapPin className="w-10 h-10 mx-auto text-[#708f7c]" />
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-8 text-center space-y-3 text-[#1C1B18]">
+        <MapPin className="w-10 h-10 mx-auto text-[#9C7A54]" />
         <h3 className="text-sm font-black">
           {isFa ? 'دفترچه آدرس‌های ذخیره‌شده' : 'Saved Address Book'}
         </h3>
-        <p className="text-xs text-[#64756d]">
+        <p className="text-xs text-[#6E675F]">
           {isFa
-            ? 'برای ذخیره آدرس‌های ارسال و انتخاب سریع هنگام خرید، ابتدا وارد حساب کاربری شوید.'
-            : 'Sign in to save shipping addresses for faster checkout.'}
+            ? 'برای ذخیره آدرس‌های ارسال اثر و انتخاب سریع هنگام ثبت سفارش، ابتدا وارد حساب کاربری شوید.'
+            : 'Sign in to save delivery addresses for faster acquisition.'}
         </p>
         <button
           type="button"
           onClick={() => openAuthModal?.()}
-          className="min-h-10 rounded-xl bg-[#304b3d] px-5 py-2 text-xs font-bold text-white hover:bg-[#24392e] transition cursor-pointer"
+          className="min-h-10 rounded-xl bg-[#2B2623] px-5 py-2 text-xs font-bold text-white hover:bg-[#171412] transition cursor-pointer"
         >
           {isFa ? 'ورود به حساب کاربری' : 'Sign In'}
         </button>
@@ -266,24 +266,24 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
   }
 
   return (
-    <div className="space-y-4 text-[#25332d]" dir={isFa ? 'rtl' : 'ltr'}>
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4 text-[#1C1B18]" dir={isFa ? 'rtl' : 'ltr'}>
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm sm:text-base font-black flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-[#304b3d]" />
+            <MapPin className="w-5 h-5 text-[#2B2623]" />
             <span>{isFa ? 'دفترچه آدرس‌های ذخیره‌شده' : 'Saved Address Book'}</span>
           </h3>
-          <p className="text-xs text-[#64756d] mt-0.5">
+          <p className="text-xs text-[#6E675F] mt-0.5">
             {isFa
-              ? 'آدرس‌های پرکاربرد خود را ذخیره کنید تا در سبد خرید با یک کلیک انتخاب شوند.'
-              : 'Manage your saved shipping addresses for 1-click checkout.'}
+              ? 'آدرس‌های پرکاربرد خود را ذخیره کنید تا در سبد انتخاب آثار با یک کلیک انتخاب شوند.'
+              : 'Manage your saved delivery addresses for 1-click selection.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => (showForm ? setShowForm(false) : openCreateForm())}
-          className="min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-[#304b3d] px-4 py-2 text-xs font-bold text-white hover:bg-[#24392e] transition cursor-pointer"
+          className="min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-[#2B2623] px-4 py-2 text-xs font-bold text-white hover:bg-[#171412] transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{showForm ? (isFa ? 'بستن فرم' : 'Close Form') : isFa ? 'افزودن آدرس جدید' : 'Add Address'}</span>
@@ -293,25 +293,25 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
       {showForm && (
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#dce4db] bg-white p-4 sm:p-5 space-y-3.5 text-xs"
+          className="rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 space-y-3.5 text-xs"
         >
-          <h4 className="font-black text-sm text-[#1e2a24]">
+          <h4 className="font-black text-sm text-[#1C1B18]">
             {editingId ? (isFa ? 'ویرایش آدرس' : 'Edit Address') : isFa ? 'ثبت آدرس جدید' : 'Add New Address'}
           </h4>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">{isFa ? 'عنوان آدرس' : 'Label'}</label>
+              <label className="block font-bold text-[#2B2623] mb-1">{isFa ? 'عنوان آدرس' : 'Label'}</label>
               <input
                 type="text"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder={isFa ? 'مثلاً: خانه، محل کار...' : 'Home, Work...'}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d]"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">
+              <label className="block font-bold text-[#2B2623] mb-1">
                 {isFa ? 'نام تحویل‌گیرنده *' : 'Recipient Name *'}
               </label>
               <input
@@ -319,11 +319,11 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
                 required
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d]"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">
+              <label className="block font-bold text-[#2B2623] mb-1">
                 {isFa ? 'شماره تماس *' : 'Phone Number *'}
               </label>
               <input
@@ -331,18 +331,18 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
                 required
                 value={recipientPhone}
                 onChange={(e) => setRecipientPhone(e.target.value)}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d] tabular-nums"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623] tabular-nums"
               />
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">{isFa ? 'استان' : 'Province'}</label>
+              <label className="block font-bold text-[#2B2623] mb-1">{isFa ? 'استان' : 'Province'}</label>
               <select
                 value={province}
                 onChange={(e) => setProvince(e.target.value)}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d]"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623]"
               >
                 {PROVINCES.map((p) => (
                   <option key={p} value={p}>
@@ -352,28 +352,28 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
               </select>
             </div>
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">{isFa ? 'شهر' : 'City'}</label>
+              <label className="block font-bold text-[#2B2623] mb-1">{isFa ? 'شهر' : 'City'}</label>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d]"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#304b3d] mb-1">{isFa ? 'کد پستی' : 'Postal Code'}</label>
+              <label className="block font-bold text-[#2B2623] mb-1">{isFa ? 'کد پستی' : 'Postal Code'}</label>
               <input
                 type="text"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 placeholder={isFa ? '۱۰ رقمی (اختیاری)' : 'Optional'}
-                className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d] tabular-nums"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623] tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-[#304b3d] mb-1">
+            <label className="block font-bold text-[#2B2623] mb-1">
               {isFa ? 'آدرس دقیق پستی، پلاک و واحد *' : 'Full Street Address *'}
             </label>
             <textarea
@@ -381,32 +381,32 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#304b3d]"
+              className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 outline-none focus:border-[#2B2623]"
             />
           </div>
 
-          <label className="inline-flex items-center gap-2 font-bold text-[#304b3d] cursor-pointer">
+          <label className="inline-flex items-center gap-2 font-bold text-[#2B2623] cursor-pointer">
             <input
               type="checkbox"
               checked={isDefault}
               onChange={(e) => setIsDefault(e.target.checked)}
-              className="rounded border-[#dce4db]"
+              className="rounded border-[#E2DBD0]"
             />
             <span>{isFa ? 'انتخاب به عنوان آدرس پیش‌فرض ارسال' : 'Set as default shipping address'}</span>
           </label>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#eceee9]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#E2DBD0]">
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="min-h-9 rounded-xl border border-[#dce4db] px-4 py-1.5 font-bold text-[#64756d] hover:bg-[#f7f6f2] cursor-pointer"
+              className="min-h-9 rounded-xl border border-[#E2DBD0] px-4 py-1.5 font-bold text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
             >
               {isFa ? 'انصراف' : 'Cancel'}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#304b3d] px-5 py-1.5 font-bold text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+              className="min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-[#2B2623] px-5 py-1.5 font-bold text-white hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>{saving ? (isFa ? 'در حال ذخیره...' : 'Saving...') : isFa ? 'ذخیره آدرس' : 'Save Address'}</span>
@@ -416,13 +416,13 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-[#dce4db] bg-white p-10 text-center text-xs text-[#64756d]">
+        <div className="rounded-2xl border border-[#E2DBD0] bg-white p-10 text-center text-xs text-[#6E675F]">
           {isFa ? 'در حال بارگذاری آدرس‌ها...' : 'Loading addresses...'}
         </div>
       ) : addresses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white p-10 text-center space-y-2">
-          <MapPin className="w-8 h-8 mx-auto text-[#91ad98]" />
-          <p className="text-xs font-bold text-[#64756d]">
+        <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white p-10 text-center space-y-2">
+          <MapPin className="w-8 h-8 mx-auto text-[#9C7A54]" />
+          <p className="text-xs font-bold text-[#6E675F]">
             {isFa ? 'هنوز آدرسی در دفترچه شما ذخیره نشده است.' : 'No addresses saved yet.'}
           </p>
         </div>
@@ -432,15 +432,15 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
             <article
               key={item.id}
               className={`rounded-2xl border p-4 space-y-2.5 transition ${
-                item.isDefault ? 'border-[#304b3d] bg-[#f8fbf7]' : 'border-[#dce4db] bg-white'
+                item.isDefault ? 'border-[#9C7A54] bg-[#EFE5D8]/50' : 'border-[#E2DBD0] bg-white'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 border-b border-[#eceee9] pb-2">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E2DBD0] pb-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-black text-xs text-[#1e2a24]">{item.label}</span>
+                  <span className="font-black text-xs text-[#1C1B18]">{item.label}</span>
                   {item.isDefault && (
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#304b3d] px-2 py-0.5 text-[10px] font-bold text-white">
-                      <Star className="w-3 h-3 fill-amber-300 text-amber-300" />
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#9C7A54] px-2 py-0.5 text-[10px] font-bold text-[#F7F4EE]">
+                      <Star className="w-3 h-3 fill-[#F7F4EE] text-[#F7F4EE]" />
                       <span>{isFa ? 'پیش‌فرض' : 'Default'}</span>
                     </span>
                   )}
@@ -451,7 +451,7 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
                     <button
                       type="button"
                       onClick={() => void handleSetDefault(item.id)}
-                      className="min-h-8 rounded-lg border border-[#dce4db] bg-white px-2.5 py-1 text-[11px] font-bold text-[#304b3d] hover:bg-[#edf2eb] cursor-pointer"
+                      className="min-h-8 rounded-lg border border-[#E2DBD0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#2B2623] hover:bg-[#EFEAE0] cursor-pointer"
                     >
                       {isFa ? 'پیش‌فرض شود' : 'Set Default'}
                     </button>
@@ -460,7 +460,7 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
                     type="button"
                     onClick={() => openEditForm(item)}
                     aria-label={isFa ? 'ویرایش' : 'Edit'}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#25332d] cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#1C1B18] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -468,18 +468,18 @@ export default function AddressBookPanel({ language }: AddressBookPanelProps) {
                     type="button"
                     onClick={() => void handleDelete(item.id)}
                     aria-label={isFa ? 'حذف' : 'Delete'}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333] hover:text-[#F7F4EE] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="text-xs leading-relaxed text-[#25332d] font-medium">
+              <div className="text-xs leading-relaxed text-[#1C1B18] font-medium">
                 {item.province}، {item.city} — {item.address}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64756d] tabular-nums">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#6E675F] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <User className="w-3 h-3" />
                   {item.recipientName}

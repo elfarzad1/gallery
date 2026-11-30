@@ -28,7 +28,19 @@ import {
   HeroSlide,
   HeroSlideTargetType,
 } from '../../types/database';
-import { uploadImageToStorage, uploadImageWithDetails } from '../../utils/storageUploader';
+import {
+  deleteImageFromStorage,
+  formatGlbSizeMb,
+  MAX_GLB_FILE_BYTES,
+  uploadGlbWithDetails,
+  uploadImageToStorage,
+  uploadImageWithDetails,
+} from '../../utils/storageUploader';
+import {
+  GLB_INPUT_ACCEPT,
+  isValidGlbFilename,
+} from '../../utils/sculptureHelpers';
+import { findDuplicateProductInStore } from '../../utils/productTitleUniqueness';
 import {
   HERO_PRESET_IMAGES,
   resolveHeroSlideImage,
@@ -108,6 +120,7 @@ import {
   Globe,
   TicketPercent,
   HelpCircle,
+  Box,
 } from 'lucide-react';
 
 export type AdminManagementSection = 'operations' | 'catalog';
@@ -268,7 +281,7 @@ export default function AdminPanel({
   const [bannerSelectedFile, setBannerSelectedFile] = useState<File | null>(null);
   const [bannerPreviewUrl, setBannerPreviewUrl] = useState<string | null>(null);
   const [bannerOverlayEnabled, setBannerOverlayEnabled] = useState(true);
-  const [bannerOverlayColor, setBannerOverlayColor] = useState('#14271e');
+  const [bannerOverlayColor, setBannerOverlayColor] = useState('#1C1B18');
   const [bannerSortOrder, setBannerSortOrder] = useState<number>(1);
   const [bannerIsActive, setBannerIsActive] = useState(true);
   const [bannerSaving, setBannerSaving] = useState(false);
@@ -300,6 +313,33 @@ export default function AdminPanel({
   const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminSelectedFile, setAdminSelectedFile] = useState<File | null>(null);
   const adminFileInputRef = useRef<HTMLInputElement>(null);
+  const [adminGlbSelectedFile, setAdminGlbSelectedFile] = useState<File | null>(null);
+  const [adminGlbPreviewUrl, setAdminGlbPreviewUrl] = useState<string | null>(null);
+  const adminGlbPreviewRef = useRef<string | null>(null);
+  const adminGlbFileInputRef = useRef<HTMLInputElement>(null);
+  const adminIsSculpture = resolveBaseType(adminCategory, categories) === 'sculpture';
+
+  const setAdminGlbObjectUrl = (nextUrl: string | null) => {
+    if (adminGlbPreviewRef.current && adminGlbPreviewRef.current.startsWith('blob:')) {
+      URL.revokeObjectURL(adminGlbPreviewRef.current);
+    }
+    adminGlbPreviewRef.current = nextUrl;
+    setAdminGlbPreviewUrl(nextUrl);
+  };
+
+  useEffect(() => {
+    if (adminIsSculpture) {
+      import('@google/model-viewer').catch(() => {});
+    }
+  }, [adminIsSculpture]);
+
+  useEffect(() => {
+    return () => {
+      if (adminGlbPreviewRef.current && adminGlbPreviewRef.current.startsWith('blob:')) {
+        URL.revokeObjectURL(adminGlbPreviewRef.current);
+      }
+    };
+  }, []);
 
   // Full Server ZIP Backup state
   const [backupExporting, setBackupExporting] = useState(false);
@@ -598,10 +638,20 @@ export default function AdminPanel({
   const handleSaveSellerCategories = async (seller: UserProfile) => {
     if (!updateUserProfileAdmin) return;
     const categoriesToSave = sellerCategoryAccess[seller.uid] ?? allowedProductCategories(seller, categories);
+    const hasSculptureCat = categoriesToSave.some(
+      (slug) => resolveBaseType(slug, categories) === 'sculpture'
+    );
+    const sculpturePatch: Partial<UserProfile> =
+      hasSculptureCat && !seller.sculptureArEnabled
+        ? { sculptureArEnabled: true, sculptureArLimit: Math.max(1, Number(seller.sculptureArLimit ?? 0) || 5) }
+        : !hasSculptureCat && seller.sculptureArEnabled
+        ? { sculptureArEnabled: false }
+        : {};
     setSavingMenuUid(seller.uid);
     try {
       await updateUserProfileAdmin(seller.uid, {
         allowedCategories: categoriesToSave,
+        ...sculpturePatch,
       });
       triggerFeedback(
         isFa
@@ -661,17 +711,135 @@ export default function AdminPanel({
     triggerFeedback(isFa ? 'پیش‌نمایش تصویر ایجاد شد.' : 'Image preview created.');
   };
 
+  const handleAdminGlbSelect = async (file: File | null | undefined) => {
+    if (!file) return;
+    if (!isValidGlbFilename(file.name)) {
+      triggerFeedback(isFa ? 'فقط فایل سه‌بعدی استاندارد با پسوند .glb مجاز است.' : 'Only binary .glb files are supported.', true);
+      return;
+    }
+    if (file.size > MAX_GLB_FILE_BYTES) {
+      triggerFeedback(
+        isFa
+          ? `حجم فایل GLB (${formatGlbSizeMb(file.size)}) از سقف ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} مگابایت بیشتر است.`
+          : `GLB file exceeds ${Math.round(MAX_GLB_FILE_BYTES / (1024 * 1024))} MB maximum.`,
+        true
+      );
+      return;
+    }
+    try {
+      const headerSlice = new Uint8Array(await file.slice(0, 20).arrayBuffer());
+      const view = new DataView(headerSlice.buffer);
+      if (headerSlice.byteLength < 20 || view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2) {
+        triggerFeedback(isFa ? 'ساختار فایل با استاندارد glTF 2.0 (.glb) مطابقت ندارد.' : 'Invalid glTF 2.0 binary header.', true);
+        return;
+      }
+      const declaredLen = view.getUint32(8, true);
+      if (declaredLen < 20 || declaredLen > file.size) {
+        triggerFeedback(isFa ? 'فایل GLB آسیب دیده یا بریده شده است.' : 'GLB binary appears truncated.', true);
+        return;
+      }
+    } catch {
+      triggerFeedback(isFa ? 'خطا در خواندن فایل GLB.' : 'Could not read GLB file.', true);
+      return;
+    }
+    setAdminGlbSelectedFile(file);
+    setAdminGlbObjectUrl(URL.createObjectURL(file));
+    triggerFeedback(
+      isFa
+        ? `فایل GLB آماده ثبت شد (${formatGlbSizeMb(file.size)}).`
+        : `GLB model ready (${formatGlbSizeMb(file.size)}).`
+    );
+  };
+
   const handleAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminTitleFa || !adminTitleEn || (!adminImageUrl && !adminSelectedFile)) {
+    const trimmedFa = adminTitleFa.trim();
+    const trimmedEn = adminTitleEn.trim();
+    if (!trimmedFa || !trimmedEn || (!adminImageUrl && !adminSelectedFile)) {
       triggerFeedback(isFa ? 'لطفاً عناوین فارسی و انگلیسی و تصویر را وارد کنید.' : 'Please provide titles and image.', true);
       return;
     }
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9 .&'_-]*$/.test(trimmedEn)) {
+      triggerFeedback(isFa ? 'نام انگلیسی اثر باید با حروف لاتین وارد شود.' : 'English title must use Latin characters.', true);
+      return;
+    }
+    if (adminIsSculpture && !adminGlbSelectedFile) {
+      triggerFeedback(
+        isFa ? 'برای دسته مجسمه، انتخاب فایل سه‌بعدی باینری .glb الزامی است.' : 'Please attach a .glb 3D file for sculpture artworks.',
+        true
+      );
+      return;
+    }
+
+    const parsedMaxOrderQty =
+      adminMaxOrderQty.trim() === ''
+        ? null
+        : Number.isSafeInteger(Number(adminMaxOrderQty)) && Number(adminMaxOrderQty) >= 1
+        ? Number(adminMaxOrderQty)
+        : undefined;
+    if (parsedMaxOrderQty === undefined) {
+      triggerFeedback(
+        isFa ? 'سقف سفارش اختصاصی باید خالی یا عدد صحیح مثبت باشد.' : 'Max order qty must be positive integer.',
+        true
+      );
+      return;
+    }
+
+    const cleanedAdminVariants: ProductSizeVariant[] = [];
+    for (let idx = 0; idx < adminSizeVariants.length; idx++) {
+      const v = adminSizeVariants[idx];
+      const lbl = (v.label || '').trim();
+      const wCm = Number(v.widthCm);
+      const hCm = Number(v.heightCm);
+      const vPrice = Number(v.price);
+      if (!lbl && !v.widthCm && !v.heightCm && !v.price) continue;
+      if (!lbl || !Number.isFinite(wCm) || wCm <= 0 || !Number.isFinite(hCm) || hCm <= 0) {
+        triggerFeedback(
+          isFa ? `مشخصات ردیف سایز ${idx + 1} را کامل وارد کنید.` : `Complete size row ${idx + 1}.`,
+          true
+        );
+        return;
+      }
+      cleanedAdminVariants.push({
+        id: v.id || `var-${Date.now()}-${idx}`,
+        label: lbl,
+        widthCm: wCm,
+        heightCm: hCm,
+        price: Number.isFinite(vPrice) && vPrice >= 0 ? Math.round(vPrice) : 0,
+      });
+    }
+
+    const dupAdmin = findDuplicateProductInStore(products, adminSellerId, trimmedFa, trimmedEn);
+    if (dupAdmin) {
+      triggerFeedback(
+        dupAdmin.field === 'titleFa'
+          ? isFa
+            ? `اثری با نام فارسی «${trimmedFa}» قبلاً در این نگارخانه ثبت شده است.`
+            : `Artwork named "${trimmedFa}" already exists in this gallery.`
+          : isFa
+          ? `اثری با نام انگلیسی «${trimmedEn}» قبلاً در این نگارخانه ثبت شده است.`
+          : `Artwork named "${trimmedEn}" already exists in this gallery.`,
+        true
+      );
+      return;
+    }
+
     setAdminSubmitting(true);
+    let uploadedImageForRollback: string | null = null;
+    let uploadedGlbForRollback: string | null = null;
     try {
       let finalUrl = adminImageUrl;
       if (adminSelectedFile) {
-        finalUrl = await uploadImageToStorage(adminSelectedFile, adminTitleEn || adminTitleFa || 'admin-product');
+        finalUrl = await uploadImageToStorage(adminSelectedFile, trimmedEn || trimmedFa || 'admin-product');
+        uploadedImageForRollback = finalUrl;
+      }
+      let adminGlbUrl: string | null = null;
+      let adminGlbBytes: number | null = null;
+      if (adminIsSculpture && adminGlbSelectedFile) {
+        const glbRes = await uploadGlbWithDetails(adminGlbSelectedFile);
+        adminGlbUrl = glbRes.url;
+        adminGlbBytes = glbRes.sizeBytes;
+        uploadedGlbForRollback = glbRes.url;
       }
 
       let sellerName = 'dotVisionX Prime';
@@ -684,46 +852,6 @@ export default function AdminPanel({
         }
       }
 
-      const parsedMaxOrderQty =
-        adminMaxOrderQty.trim() === ''
-          ? null
-          : Number.isSafeInteger(Number(adminMaxOrderQty)) && Number(adminMaxOrderQty) >= 1
-          ? Number(adminMaxOrderQty)
-          : undefined;
-      if (parsedMaxOrderQty === undefined) {
-        triggerFeedback(
-          isFa ? 'سقف سفارش اختصاصی باید خالی یا عدد صحیح مثبت باشد.' : 'Max order qty must be positive integer.',
-          true
-        );
-        setAdminSubmitting(false);
-        return;
-      }
-
-      const cleanedAdminVariants: ProductSizeVariant[] = [];
-      for (let idx = 0; idx < adminSizeVariants.length; idx++) {
-        const v = adminSizeVariants[idx];
-        const lbl = (v.label || '').trim();
-        const wCm = Number(v.widthCm);
-        const hCm = Number(v.heightCm);
-        const vPrice = Number(v.price);
-        if (!lbl && !v.widthCm && !v.heightCm && !v.price) continue;
-        if (!lbl || !Number.isFinite(wCm) || wCm <= 0 || !Number.isFinite(hCm) || hCm <= 0) {
-          triggerFeedback(
-            isFa ? `مشخصات ردیف سایز ${idx + 1} را کامل وارد کنید.` : `Complete size row ${idx + 1}.`,
-            true
-          );
-          setAdminSubmitting(false);
-          return;
-        }
-        cleanedAdminVariants.push({
-          id: v.id || `var-${Date.now()}-${idx}`,
-          label: lbl,
-          widthCm: wCm,
-          heightCm: hCm,
-          price: Number.isFinite(vPrice) && vPrice >= 0 ? Math.round(vPrice) : 0,
-        });
-      }
-
       const derivedAdminPrice =
         adminPrice !== ''
           ? Number(adminPrice)
@@ -732,9 +860,9 @@ export default function AdminPanel({
           : null;
 
       await addProduct({
-        titleFa: adminTitleFa,
+        titleFa: trimmedFa,
         price: derivedAdminPrice,
-        titleEn: adminTitleEn,
+        titleEn: trimmedEn,
         descriptionFa: adminDescFa,
         descriptionEn: adminDescEn,
         imageUrl: finalUrl,
@@ -748,6 +876,7 @@ export default function AdminPanel({
         unitLabelEn: adminUnitLabelEn.trim() || null,
         maxOrderQty: parsedMaxOrderQty,
         sizeVariants: cleanedAdminVariants,
+        ...(adminGlbUrl ? { glbFileUrl: adminGlbUrl, glbFileSizeBytes: adminGlbBytes } : {}),
         sellerId: adminSellerId,
         sellerName,
         sellerNameEn,
@@ -764,6 +893,8 @@ export default function AdminPanel({
       setAdminImageUrl('');
       setAdminUploadedImage(null);
       setAdminSelectedFile(null);
+      setAdminGlbSelectedFile(null);
+      setAdminGlbObjectUrl(null);
       setAdminSelectedTags([]);
       setAdminUnitLabelFa('');
       setAdminUnitLabelEn('');
@@ -771,6 +902,12 @@ export default function AdminPanel({
       setAdminSizeVariants([]);
       triggerFeedback(isFa ? 'اثر با موفقیت منتشر شد.' : 'Artwork published successfully.');
     } catch (err: any) {
+      if (uploadedImageForRollback) {
+        deleteImageFromStorage(uploadedImageForRollback).catch(() => {});
+      }
+      if (uploadedGlbForRollback) {
+        deleteImageFromStorage(uploadedGlbForRollback).catch(() => {});
+      }
       triggerFeedback(err.message || 'Error uploading product', true);
     } finally {
       setAdminSubmitting(false);
@@ -985,14 +1122,14 @@ export default function AdminPanel({
       });
       triggerFeedback(
         isFa
-          ? `حساب مشتری «${banTargetCustomer.displayName || banTargetCustomer.email}» مسدود شد.`
-          : `Customer "${banTargetCustomer.displayName || banTargetCustomer.email}" banned.`
+          ? `حساب مجموعه‌دار «${banTargetCustomer.displayName || banTargetCustomer.email}» مسدود شد.`
+          : `Collector "${banTargetCustomer.displayName || banTargetCustomer.email}" banned.`
       );
       setBanTargetCustomer(null);
       setBanReasonDraft('');
       await loadUsersData();
     } catch (err: any) {
-      triggerFeedback(err?.message || (isFa ? 'خطا در مسدودسازی مشتری' : 'Failed to ban customer'), true);
+      triggerFeedback(err?.message || (isFa ? 'خطا در مسدودسازی مجموعه‌دار' : 'Failed to ban collector'), true);
     } finally {
       setBanSaving(false);
     }
@@ -1001,7 +1138,7 @@ export default function AdminPanel({
   const handleUnbanCustomer = async (customer: UserProfile) => {
     if (!updateUserProfileAdmin) return;
     const confirmed = await requestAppConfirm({
-      title: isFa ? 'رفع مسدودیت حساب مشتری' : 'Unban Customer Account',
+      title: isFa ? 'رفع مسدودیت حساب مجموعه‌دار' : 'Unban Collector Account',
       message: isFa
         ? `آیا مطمئن هستید مسدودیت حساب «${customer.displayName || customer.email}» برداشته شود؟`
         : `Restore access for "${customer.displayName || customer.email}"?`,
@@ -1171,7 +1308,7 @@ export default function AdminPanel({
       URL.revokeObjectURL(bannerPreviewUrl);
     }
     setEditingBannerId(null);
-    setBannerLabel('پاساژ دکوراسیون dotVisionX');
+    setBannerLabel('گالری هنر dotVisionX');
     setBannerTitle('');
     setBannerDescription('');
     setBannerActionLabel('مشاهده');
@@ -1181,7 +1318,7 @@ export default function AdminPanel({
     setBannerSelectedFile(null);
     setBannerPreviewUrl(null);
     setBannerOverlayEnabled(true);
-    setBannerOverlayColor('#14271e');
+    setBannerOverlayColor('#1C1B18');
     setBannerSortOrder(heroSlides.length + 1);
     setBannerIsActive(true);
     setBannerEditorMode('create');
@@ -1202,7 +1339,7 @@ export default function AdminPanel({
     setBannerSelectedFile(null);
     setBannerPreviewUrl(null);
     setBannerOverlayEnabled(slide.overlayEnabled !== false);
-    setBannerOverlayColor(slide.overlayColor || '#14271e');
+    setBannerOverlayColor(slide.overlayColor || '#1C1B18');
     setBannerSortOrder(slide.sortOrder ?? 1);
     setBannerIsActive(slide.isActive !== false);
     setBannerEditorMode('edit');
@@ -1259,7 +1396,7 @@ export default function AdminPanel({
             : bannerTargetValue.trim() || 'categories',
         imageUrl: finalImage,
         overlayEnabled: bannerOverlayEnabled,
-        overlayColor: bannerOverlayColor || '#14271e',
+        overlayColor: bannerOverlayColor || '#1C1B18',
         sortOrder: Number(bannerSortOrder) || 1,
         isActive: bannerIsActive,
       };
@@ -1338,7 +1475,7 @@ export default function AdminPanel({
   const currentCatalogPage = Math.min(catalogPage, catalogPageCount);
 
   return (
-    <div className="space-y-5 text-[#25332d]" dir={isFa ? 'rtl' : 'ltr'}>
+    <div className="space-y-5 text-[#1C1B18]" dir={isFa ? 'rtl' : 'ltr'}>
       {/* Standalone 2-Section Selector when rendered directly without parent shell */}
       {!section && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1347,15 +1484,15 @@ export default function AdminPanel({
             onClick={() => setActiveSection('operations')}
             className={`flex items-center justify-between rounded-2xl border p-4 text-start transition-colors cursor-pointer ${
               activeSection === 'operations'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
             }`}
           >
             <div>
               <div className="text-sm font-black">
                 {isFa ? 'بخش ۱: کاربران، گالری‌ها و نظارت ارتباطات' : 'Section 1: Galleries, Users & Comms Oversight'}
               </div>
-              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'operations' ? 'text-white/80' : 'text-[#64756d]'}`}>
+              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'operations' ? 'text-white/80' : 'text-[#6E675F]'}`}>
                 {isFa
                   ? 'ویرایش نام و تنظیمات گالری‌ها، نقش کاربران، چت‌ها و نظرات'
                   : 'Gallery settings & names, user roles, chat control & reviews'}
@@ -1369,15 +1506,15 @@ export default function AdminPanel({
             onClick={() => setActiveSection('catalog')}
             className={`flex items-center justify-between rounded-2xl border p-4 text-start transition-colors cursor-pointer ${
               activeSection === 'catalog'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
             }`}
           >
             <div>
               <div className="text-sm font-black">
                 {isFa ? 'بخش ۲: کاتالوگ، تایید محتوا و تحلیل سامانه' : 'Section 2: Catalog, Moderation & Analytics'}
               </div>
-              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'catalog' ? 'text-white/80' : 'text-[#64756d]'}`}>
+              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'catalog' ? 'text-white/80' : 'text-[#6E675F]'}`}>
                 {isFa
                   ? `آمار سامانه، صف تایید (${pendingProducts.length})، مدیریت اثر و پایگاه‌داده`
                   : `KPIs, approval queue (${pendingProducts.length}), catalog & DB tools`}
@@ -1396,13 +1533,13 @@ export default function AdminPanel({
           {/* Segmented Sub-navigation */}
           <nav
             aria-label={isFa ? 'زیربخش‌های عملیات و ارتباطات' : 'Operations sub-navigation'}
-            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#dce4db] bg-white p-2"
+            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#E2DBD0] bg-white p-2"
           >
             <button
               type="button"
               onClick={() => setOpsSubTab('orders')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                opsSubTab === 'orders' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'orders' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <span>{isFa ? 'سفارش‌ها و مرجوعی' : 'Orders & Returns'}</span>
@@ -1411,29 +1548,29 @@ export default function AdminPanel({
               type="button"
               onClick={() => setOpsSubTab('sellers')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                opsSubTab === 'sellers' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'sellers' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <Store className="w-4 h-4" />
-              <span>{isFa ? `گالری‌ها و گالری‌ها (${sellersList.length})` : `Partner Galleries (${sellersList.length})`}</span>
+              <span>{isFa ? `هنرمندان و گالری‌ها (${sellersList.length})` : `Partner Galleries (${sellersList.length})`}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setOpsSubTab('customers')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                opsSubTab === 'customers' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'customers' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>{isFa ? `مشتریان و خریداران (${customersList.length})` : `Customers (${customersList.length})`}</span>
+              <span>{isFa ? `مجموعه‌داران و مخاطبان (${customersList.length})` : `Collectors (${customersList.length})`}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setOpsSubTab('users')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                opsSubTab === 'users' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'users' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <UserCheck className="w-4 h-4" />
@@ -1444,7 +1581,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setOpsSubTab('messages')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                opsSubTab === 'messages' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'messages' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <Mail className="w-4 h-4" />
@@ -1458,7 +1595,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setOpsSubTab('reviews')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                opsSubTab === 'reviews' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'reviews' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <MessageSquare className="w-4 h-4" />
@@ -1469,7 +1606,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setOpsSubTab('coupons')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                opsSubTab === 'coupons' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'coupons' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <TicketPercent className="w-4 h-4" />
@@ -1480,12 +1617,12 @@ export default function AdminPanel({
               type="button"
               onClick={() => setOpsSubTab('questions')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                opsSubTab === 'questions' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2] hover:text-[#25332d]'
+                opsSubTab === 'questions' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE] hover:text-[#1C1B18]'
               }`}
             >
               <HelpCircle className="w-4 h-4" />
               <span>
-                {isFa ? 'پرسش و پاسخ خریداران' : 'Artwork Q&A'}
+                {isFa ? 'پرسش و پاسخ مجموعه‌داران' : 'Artwork Q&A'}
                 {pendingQuestionsCount > 0 && (
                   isFa
                     ? ` (${pendingQuestionsCount.toLocaleString('fa-IR')} جدید)`
@@ -1510,32 +1647,32 @@ export default function AdminPanel({
 
           {/* SUB-TAB 1A: SELLERS HUB (STORE RENAMING + LIMITS + MENU CUSTOMIZATION) */}
           {opsSubTab === 'sellers' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                    <Settings className="w-4 h-4 text-[#304b3d]" />
+                  <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                    <Settings className="w-4 h-4 text-[#9C7A54]" />
                     <span>
                       {isFa
                         ? 'مدیریت نام گالری‌ها، اشتراک، سقف آپلود و دسترسی گالری‌ها'
                         : 'Gallery Names, Memberships, Quotas & Access'}
                     </span>
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {isFa
-                      ? 'ویرایش نام فارسی و انگلیسی هر گالری فقط در این بخش برای مدیر کل فعال است و خودکار روی آثاری گالری اعمال می‌شود.'
+                      ? 'ویرایش نام فارسی و انگلیسی هر گالری فقط در این بخش برای مدیر کل فعال است و خودکار روی آثار گالری اعمال می‌شود.'
                       : 'Only Admin can rename partner galleries here; changes automatically sync to their artworks.'}
                   </p>
                 </div>
 
                 <div className="relative w-full md:w-72">
-                  <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     placeholder={isFa ? 'جستجوی نام گالری یا ایمیل...' : 'Search gallery or email...'}
                     value={companySearchQuery}
                     onChange={(e) => setCompanySearchQuery(e.target.value)}
-                    className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d] placeholder:text-[#84958c] focus:outline-none focus:border-[#304b3d]"
+                    className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18] placeholder:text-[#8A8177] focus:outline-none focus:border-[#2B2623]"
                   />
                 </div>
               </div>
@@ -1554,7 +1691,7 @@ export default function AdminPanel({
 
                   if (filteredSellers.length === 0) {
                     return (
-                      <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                      <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                         {isFa ? 'هنرمندی با این مشخصات یافت نشد.' : 'No matching artists found.'}
                       </div>
                     );
@@ -1576,37 +1713,55 @@ export default function AdminPanel({
                         key={sel.uid}
                         className={`rounded-2xl border p-4 space-y-4 transition-colors ${
                           isExpired || sel.isSuspended
-                            ? 'border-rose-200 bg-rose-50/40'
-                            : 'border-[#dce4db] bg-[#fbfbf9]'
+                            ? 'border-[#9E3333]/30 bg-[#FAEAEA]/55'
+                            : 'border-[#E2DBD0] bg-[#FAF8F4]'
                         }`}
                       >
                         {/* Header Info */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-10 min-w-[40px] max-w-[100px] px-2 rounded-xl bg-[#edf2eb] border border-[#dce4db] text-[#304b3d] flex items-center justify-center font-black text-sm shrink-0 overflow-hidden">
+                            <div className="h-10 min-w-[40px] max-w-[100px] px-2 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] text-[#9C7A54] flex items-center justify-center font-black text-sm shrink-0 overflow-hidden">
                               {sel.companyLogo &&
                               (sel.companyLogo.startsWith('http') || sel.companyLogo.startsWith('data:')) ? (
-                                <img src={sel.companyLogo} alt="" className="max-h-full max-w-full object-contain" />
+                                <img src={sel.companyLogo} alt="" referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain" />
                               ) : (
                                 <span>{sel.displayName ? sel.displayName.charAt(0).toUpperCase() : 'S'}</span>
                               )}
                             </div>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="font-black text-[#25332d]">{sel.displayName || sel.email}</span>
+                                <span className="font-black text-[#1C1B18]">{sel.displayName || sel.email}</span>
                                 {isExpired && (
-                                  <span className="text-[11px] font-bold text-rose-700">
+                                  <span className="text-[11px] font-bold text-[#9E3333]">
                                     · {isFa ? 'عضویت منقضی' : 'Expired'}
                                   </span>
                                 )}
                                 {sel.isSuspended && (
-                                  <span className="text-[11px] font-bold text-rose-700">
+                                  <span className="text-[11px] font-bold text-[#9E3333]">
                                     · {isFa ? 'مسدود' : 'Suspended'}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#64756d] font-mono mt-0.5 truncate">
+                              <div className="text-[11px] text-[#6E675F] font-mono mt-0.5 truncate">
                                 {sel.email} · {sellerProducts.length} {isFa ? 'اثر' : 'items'}
+                                {(() => {
+                                  const sellerSculptures = sellerProducts.filter(
+                                    (p) => resolveBaseType(getEffectiveProductCategorySlug(p, categories), categories) === 'sculpture'
+                                  );
+                                  const totalGlbBytes = sellerSculptures.reduce(
+                                    (sum, p) => sum + (Number(p.glbFileSizeBytes) || 0),
+                                    0
+                                  );
+                                  if (!sel.sculptureArEnabled && sellerSculptures.length === 0) return null;
+                                  return (
+                                    <span className="text-[#7D5F3E] font-bold">
+                                      {' · '}
+                                      {isFa
+                                        ? `مجسمه AR: ${sellerSculptures.length}/${sel.sculptureArLimit ?? 0} (${formatGlbSizeMb(totalGlbBytes)})`
+                                        : `Sculpture AR: ${sellerSculptures.length}/${sel.sculptureArLimit ?? 0} (${formatGlbSizeMb(totalGlbBytes)})`}
+                                    </span>
+                                  );
+                                })()}
                               </div>
                             </div>
                           </div>
@@ -1617,8 +1772,8 @@ export default function AdminPanel({
                               onClick={() => handleUpdateSellerConfig(sel.uid, { isSuspended: !sel.isSuspended })}
                               className={`min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer ${
                                 sel.isSuspended
-                                  ? 'border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c]'
-                                  : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                  ? 'border-[#E2DBD0] bg-[#EFE5D8] text-[#2F684E]'
+                                  : 'border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15'
                               }`}
                             >
                               {sel.isSuspended ? <Unlock className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
@@ -1636,9 +1791,9 @@ export default function AdminPanel({
                             <button
                               type="button"
                               onClick={() => setExpandedSellerUid(isExpanded ? null : sel.uid)}
-                              className="min-h-9 px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#25332d] hover:border-[#304b3d] flex items-center gap-1.5 cursor-pointer"
+                              className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#1C1B18] hover:border-[#9C7A54] flex items-center gap-1.5 cursor-pointer"
                             >
-                              <Sliders className="w-3.5 h-3.5 text-[#304b3d]" />
+                              <Sliders className="w-3.5 h-3.5 text-[#9C7A54]" />
                               <span>{isFa ? 'نام و دسته‌بندی گالری' : 'Gallery Name & Access'}</span>
                               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                             </button>
@@ -1647,10 +1802,10 @@ export default function AdminPanel({
 
                         {/* Upload Limits, Collection Quota, Image Cap & Subscription Expiration */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                          <div className="p-3 rounded-xl bg-white border border-[#dce4db] space-y-2">
+                          <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-[#4c5e56]">{isFa ? 'سقف ثبت اثر' : 'Artwork Quota'}</span>
-                              <span className="font-black text-[#304b3d] tabular-nums">
+                              <span className="font-bold text-[#6E675F]">{isFa ? 'سقف ثبت اثر' : 'Artwork Quota'}</span>
+                              <span className="font-black text-[#9C7A54] tabular-nums">
                                 {sellerProducts.length} / {currentUploadLimit}
                               </span>
                             </div>
@@ -1660,28 +1815,28 @@ export default function AdminPanel({
                                 onClick={() =>
                                   handleUpdateSellerConfig(sel.uid, { uploadLimit: Math.max(1, currentUploadLimit - 1) })
                                 }
-                                className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-xs font-bold hover:border-[#304b3d] cursor-pointer tabular-nums"
+                                className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs font-bold hover:border-[#9C7A54] cursor-pointer tabular-nums"
                               >
                                 -1
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleUpdateSellerConfig(sel.uid, { uploadLimit: currentUploadLimit + 1 })}
-                                className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-xs font-bold hover:border-[#304b3d] cursor-pointer tabular-nums"
+                                className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs font-bold hover:border-[#9C7A54] cursor-pointer tabular-nums"
                               >
                                 +1
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleUpdateSellerConfig(sel.uid, { uploadLimit: currentUploadLimit + 5 })}
-                                className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-xs font-bold hover:border-[#304b3d] cursor-pointer tabular-nums"
+                                className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs font-bold hover:border-[#9C7A54] cursor-pointer tabular-nums"
                               >
                                 +5
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleUpdateSellerConfig(sel.uid, { uploadLimit: 10 })}
-                                className="px-2.5 py-1 rounded-lg bg-[#edf2eb] border border-[#dce4db] text-xs font-bold text-[#304b3d] ms-auto cursor-pointer tabular-nums"
+                                className="px-2.5 py-1 rounded-lg bg-[#EFEAE0] border border-[#E2DBD0] text-xs font-bold text-[#9C7A54] ms-auto cursor-pointer tabular-nums"
                               >
                                 {isFa ? 'پیش‌فرض ۱۰' : 'Default 10'}
                               </button>
@@ -1692,10 +1847,10 @@ export default function AdminPanel({
                             const sellerColCount = storeCollections.filter((c) => c.sellerId === sel.uid).length;
                             const currentMaxCols = sel.maxCollections ?? 5;
                             return (
-                              <div className="p-3 rounded-xl bg-white border border-[#dce4db] space-y-2">
+                              <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
                                 <div className="flex items-center justify-between text-xs">
-                                  <span className="font-bold text-[#4c5e56]">{isFa ? 'سقف ساخت کالکشن' : 'Collection Quota'}</span>
-                                  <span className="font-black text-[#304b3d] tabular-nums">
+                                  <span className="font-bold text-[#6E675F]">{isFa ? 'سقف ساخت کالکشن' : 'Collection Quota'}</span>
+                                  <span className="font-black text-[#9C7A54] tabular-nums">
                                     {sellerColCount} / {currentMaxCols}
                                   </span>
                                 </div>
@@ -1705,21 +1860,21 @@ export default function AdminPanel({
                                     onClick={() =>
                                       handleUpdateSellerConfig(sel.uid, { maxCollections: Math.max(1, currentMaxCols - 1) })
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-xs font-bold hover:border-[#304b3d] cursor-pointer tabular-nums"
+                                    className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs font-bold hover:border-[#9C7A54] cursor-pointer tabular-nums"
                                   >
                                     -1
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateSellerConfig(sel.uid, { maxCollections: currentMaxCols + 1 })}
-                                    className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-xs font-bold hover:border-[#304b3d] cursor-pointer tabular-nums"
+                                    className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs font-bold hover:border-[#9C7A54] cursor-pointer tabular-nums"
                                   >
                                     +1
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateSellerConfig(sel.uid, { maxCollections: 5 })}
-                                    className="px-2.5 py-1 rounded-lg bg-[#edf2eb] border border-[#dce4db] text-xs font-bold text-[#304b3d] ms-auto cursor-pointer tabular-nums"
+                                    className="px-2.5 py-1 rounded-lg bg-[#EFEAE0] border border-[#E2DBD0] text-xs font-bold text-[#9C7A54] ms-auto cursor-pointer tabular-nums"
                                   >
                                     {isFa ? 'پیش‌فرض ۵' : 'Default 5'}
                                   </button>
@@ -1728,8 +1883,8 @@ export default function AdminPanel({
                             );
                           })()}
 
-                          <label className="p-3 rounded-xl bg-white border border-[#dce4db] block space-y-1.5">
-                            <span className="text-xs font-bold text-[#4c5e56] block">
+                          <label className="p-3 rounded-xl bg-white border border-[#E2DBD0] block space-y-1.5">
+                            <span className="text-xs font-bold text-[#6E675F] block">
                               {isFa ? 'حداکثر حجم هر تصویر (مگابایت)' : 'Max Image Size (MB)'}
                             </span>
                             <input
@@ -1738,7 +1893,7 @@ export default function AdminPanel({
                               min="0.1"
                               step="0.1"
                               defaultValue={sel.maxImageSizeMb ?? 2.5}
-                              className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d] tabular-nums"
+                              className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18] tabular-nums"
                               onBlur={(event) => {
                                 const value = Number(event.target.value);
                                 if (Number.isFinite(value) && value > 0 && value !== (sel.maxImageSizeMb ?? 2.5)) {
@@ -1750,8 +1905,8 @@ export default function AdminPanel({
                             />
                           </label>
 
-                          <label className="p-3 rounded-xl bg-white border border-[#dce4db] block space-y-1.5">
-                            <span className="text-xs font-bold text-[#4c5e56] block">
+                          <label className="p-3 rounded-xl bg-white border border-[#E2DBD0] block space-y-1.5">
+                            <span className="text-xs font-bold text-[#6E675F] block">
                               {isFa ? 'اولویت ترتیب نمایش گالری' : 'Artist Gallery Display Order'}
                             </span>
                             <input
@@ -1760,7 +1915,7 @@ export default function AdminPanel({
                               min="1"
                               step="1"
                               defaultValue={sel.storeSortOrder ?? 1000}
-                              className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d] tabular-nums"
+                              className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18] tabular-nums"
                               onBlur={(event) => {
                                 const value = Math.round(Number(event.target.value));
                                 if (Number.isFinite(value) && value >= 1 && value !== (sel.storeSortOrder ?? 1000)) {
@@ -1770,18 +1925,18 @@ export default function AdminPanel({
                                 }
                               }}
                             />
-                            <span className="text-[10px] text-[#64756d] block">
+                            <span className="text-[10px] text-[#6E675F] block">
                               {isFa ? 'عدد کوچک‌تر = نمایش بالاتر در صفحه اول' : 'Lower number renders first'}
                             </span>
                           </label>
 
-                          <div className="p-3 rounded-xl bg-white border border-[#dce4db] space-y-2">
+                          <div className="p-3 rounded-xl bg-white border border-[#E2DBD0] space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-[#4c5e56] flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-[#304b3d]" />
+                              <span className="font-bold text-[#6E675F] flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 text-[#9C7A54]" />
                                 <span>{isFa ? 'اعتبار عضویت' : 'Membership'}</span>
                               </span>
-                              <span className="font-bold text-[#25332d] tabular-nums">
+                              <span className="font-bold text-[#1C1B18] tabular-nums">
                                 {sel.membershipExpiresAt
                                   ? remainingDays === 0
                                     ? isFa
@@ -1806,7 +1961,7 @@ export default function AdminPanel({
                                     const base = Math.max(Date.now(), sel.membershipExpiresAt || Date.now());
                                     handleUpdateSellerConfig(sel.uid, { membershipExpiresAt: base + ext.ms });
                                   }}
-                                  className="px-2 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-[11px] font-bold hover:border-[#304b3d] cursor-pointer"
+                                  className="px-2 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-[11px] font-bold hover:border-[#9C7A54] cursor-pointer"
                                 >
                                   {ext.label}
                                 </button>
@@ -1814,7 +1969,7 @@ export default function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() => handleUpdateSellerConfig(sel.uid, { membershipExpiresAt: undefined })}
-                                className="px-2 py-1 rounded-lg bg-[#edf2eb] border border-[#dce4db] text-[11px] font-bold text-[#304b3d] ms-auto cursor-pointer"
+                                className="px-2 py-1 rounded-lg bg-[#EFEAE0] border border-[#E2DBD0] text-[11px] font-bold text-[#9C7A54] ms-auto cursor-pointer"
                               >
                                 {isFa ? 'دائمی' : 'Lifetime'}
                               </button>
@@ -1823,20 +1978,20 @@ export default function AdminPanel({
                         </div>
 
                         {/* Per-Seller Direct Customer Chat Toggle */}
-                        <div className="p-3.5 rounded-xl bg-white border border-[#dce4db] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="p-3.5 rounded-xl bg-white border border-[#E2DBD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-start gap-2.5">
-                            <MessageSquare className="w-4 h-4 text-[#304b3d] shrink-0 mt-0.5" />
+                            <MessageSquare className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                             <div>
-                              <div className="text-xs font-black text-[#25332d]">
+                              <div className="text-xs font-black text-[#1C1B18]">
                                 {isFa
-                                  ? 'اجازه گفتگوی مستقیم مشتری با این هنرمند'
-                                  : 'Allow Direct Customer Chat with This Artist'}
+                                  ? 'اجازه گفتگوی مستقیم مجموعه‌دار با این هنرمند'
+                                  : 'Allow Direct Collector Chat with This Artist'}
                               </div>
-                              <p className="text-[11px] text-[#64756d] mt-0.5">
+                              <p className="text-[11px] text-[#6E675F] mt-0.5">
                                 {Boolean(sel.allowDirectChat)
                                   ? isFa
-                                    ? 'فعال: مشتریان می‌توانند مستقیماً با این گالری گفتگو و استعلام ثبت کنند (با نظارت کامل ادمین).'
-                                    : 'Enabled: Customers can message this gallery directly (under Admin oversight).'
+                                    ? 'فعال: مجموعه‌داران می‌توانند مستقیماً با این گالری گفتگو و استعلام ثبت کنند (با نظارت کامل ادمین).'
+                                    : 'Enabled: Collectors can message this gallery directly (under Admin oversight).'
                                   : isFa
                                   ? 'غیرفعال: تمام پیام‌ها و استعلام‌های این گالری به‌صورت خودکار به پشتیبانی ادمین هدایت می‌شوند.'
                                   : 'Disabled: Inquiries and chats for this gallery route to central Admin support.'}
@@ -1855,13 +2010,13 @@ export default function AdminPanel({
                             }
                             className={`min-h-9 px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 shrink-0 transition-colors cursor-pointer ${
                               Boolean(sel.allowDirectChat)
-                                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                                : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:border-[#91ad98]'
+                                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                                : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F] hover:border-[#9C7A54]'
                             }`}
                           >
                             <span
                               className={`w-2.5 h-2.5 rounded-full ${
-                                Boolean(sel.allowDirectChat) ? 'bg-emerald-300' : 'bg-[#9aa9a1]'
+                                Boolean(sel.allowDirectChat) ? 'bg-[#2F684E]' : 'bg-[#8A8177]'
                               }`}
                             />
                             <span>
@@ -1876,22 +2031,159 @@ export default function AdminPanel({
                           </button>
                         </div>
 
+                        {/* Per-Artist Sculpture AR (GLB) Feature Permission & Count Quota */}
+                        {(() => {
+                          const sellerSculptures = sellerProducts.filter(
+                            (p) => resolveBaseType(getEffectiveProductCategorySlug(p, categories), categories) === 'sculpture'
+                          );
+                          const totalGlbBytes = sellerSculptures.reduce(
+                            (sum, p) => sum + (Number(p.glbFileSizeBytes) || 0),
+                            0
+                          );
+                          const currentSculptureLimit = Math.max(0, Number(sel.sculptureArLimit ?? 0));
+                          const isSculptureArOn = Boolean(sel.sculptureArEnabled);
+
+                          return (
+                            <div className="p-3.5 rounded-xl bg-white border border-[#9C7A54]/35 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                              <div className="flex items-start gap-2.5">
+                                <Box className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
+                                <div>
+                                  <div className="text-xs font-black text-[#1C1B18] flex flex-wrap items-center gap-2">
+                                    <span>
+                                      {isFa
+                                        ? 'اجازه استفاده از واقعیت افزوده مجسمه (آپلود GLB) و سقف تعداد'
+                                        : 'Sculpture AR Feature Permission (.glb Upload & Quota)'}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-md bg-[#EFE5D8] text-[10px] font-bold text-[#7D5F3E] tabular-nums">
+                                      {isFa
+                                        ? `${sellerSculptures.length} از ${currentSculptureLimit} ثبت‌شده · مجموع ${formatGlbSizeMb(totalGlbBytes)}`
+                                        : `${sellerSculptures.length}/${currentSculptureLimit} used · ${formatGlbSizeMb(totalGlbBytes)}`}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-[#6E675F] mt-0.5">
+                                    {isSculptureArOn
+                                      ? isFa
+                                        ? `فعال: هنرمند می‌تواند تا ${currentSculptureLimit} مجسمه با فایل .glb در ویترین سه‌بعدی آپلود کند.`
+                                        : `Enabled: Artist can upload up to ${currentSculptureLimit} .glb sculptures.`
+                                      : isFa
+                                      ? 'غیرفعال: گزینه مجسمه سه‌بعدی در پنل این هنرمند پنهان و مسدود است.'
+                                      : 'Disabled: Sculpture 3D/AR upload is locked for this artist.'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <label className="flex items-center gap-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 py-1 text-[11px] font-bold text-[#6E675F]">
+                                  <span>{isFa ? 'سقف مجسمه:' : 'Limit:'}</span>
+                                  <input
+                                    key={`${sel.uid}-sc-${currentSculptureLimit}`}
+                                    type="number"
+                                    min="0"
+                                    max="500"
+                                    defaultValue={currentSculptureLimit}
+                                    className="w-14 bg-white border border-[#E2DBD0] rounded-lg px-2 py-0.5 text-center text-xs font-black text-[#1C1B18] tabular-nums"
+                                    onBlur={(event) => {
+                                      const val = Math.max(0, Math.round(Number(event.target.value) || 0));
+                                      if (val !== currentSculptureLimit) {
+                                        const enabling = val > 0 && !isSculptureArOn;
+                                        const nextAllowed =
+                                          val > 0 && Array.isArray(sel.allowedCategories) && !sel.allowedCategories.includes('sculpture')
+                                            ? [...sel.allowedCategories, 'sculpture']
+                                            : sel.allowedCategories;
+                                        handleUpdateSellerConfig(sel.uid, {
+                                          sculptureArLimit: val,
+                                          ...(enabling ? { sculptureArEnabled: true } : {}),
+                                          ...(nextAllowed !== sel.allowedCategories ? { allowedCategories: nextAllowed } : {}),
+                                        });
+                                      }
+                                    }}
+                                  />
+                                </label>
+
+                                {[3, 5, 10].map((preset) => (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => {
+                                      const nextAllowed =
+                                        Array.isArray(sel.allowedCategories) && !sel.allowedCategories.includes('sculpture')
+                                          ? [...sel.allowedCategories, 'sculpture']
+                                          : sel.allowedCategories;
+                                      handleUpdateSellerConfig(sel.uid, {
+                                        sculptureArEnabled: true,
+                                        sculptureArLimit: preset,
+                                        ...(nextAllowed !== sel.allowedCategories ? { allowedCategories: nextAllowed } : {}),
+                                      });
+                                    }}
+                                    className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer tabular-nums ${
+                                      isSculptureArOn && currentSculptureLimit === preset
+                                        ? 'bg-[#9C7A54] text-white border-[#9C7A54]'
+                                        : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
+                                    }`}
+                                  >
+                                    {preset}
+                                  </button>
+                                ))}
+
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={isSculptureArOn}
+                                  onClick={() => {
+                                    const nextEnabled = !isSculptureArOn;
+                                    const nextLimit = nextEnabled ? Math.max(1, currentSculptureLimit || 5) : currentSculptureLimit;
+                                    const nextAllowed =
+                                      nextEnabled && Array.isArray(sel.allowedCategories) && !sel.allowedCategories.includes('sculpture')
+                                        ? [...sel.allowedCategories, 'sculpture']
+                                        : sel.allowedCategories;
+                                    handleUpdateSellerConfig(sel.uid, {
+                                      sculptureArEnabled: nextEnabled,
+                                      sculptureArLimit: nextLimit,
+                                      ...(nextAllowed !== sel.allowedCategories ? { allowedCategories: nextAllowed } : {}),
+                                    });
+                                  }}
+                                  className={`min-h-9 px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 shrink-0 transition-colors cursor-pointer ${
+                                    isSculptureArOn
+                                      ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                                      : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F] hover:border-[#9C7A54]'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-2.5 h-2.5 rounded-full ${
+                                      isSculptureArOn ? 'bg-[#2F684E]' : 'bg-[#8A8177]'
+                                    }`}
+                                  />
+                                  <span>
+                                    {isSculptureArOn
+                                      ? isFa
+                                        ? 'مجوز مجسمه AR فعال'
+                                        : 'Sculpture AR On'
+                                      : isFa
+                                      ? 'مجوز مجسمه AR غیرفعال'
+                                      : 'Sculpture AR Off'}
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
+
                         {/* Expanded Panel: Rename Store (Admin Exclusive) + Menu Customization + Category Access */}
                         {isExpanded && (
-                          <div className="pt-4 border-t border-[#dce4db] space-y-5">
+                          <div className="pt-4 border-t border-[#E2DBD0] space-y-5">
                             {/* Admin-Only Store Rename */}
-                            <div className="rounded-xl border border-[#dce4db] bg-white p-4 space-y-3">
+                            <div className="rounded-xl border border-[#E2DBD0] bg-white p-4 space-y-3">
                               <div className="flex items-center justify-between">
-                                <h4 className="text-xs font-black text-[#25332d]">
+                                <h4 className="text-xs font-black text-[#1C1B18]">
                                   {isFa ? 'ویرایش نام گالری (انحصاری مدیر کل)' : 'Rename Gallery (Admin Only)'}
                                 </h4>
-                                <span className="text-[11px] text-[#64756d]">
+                                <span className="text-[11px] text-[#6E675F]">
                                   {isFa ? 'روی آثار این گالری نیز اعمال می‌شود' : 'Syncs across gallery artworks'}
                                 </span>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                                 <label className="space-y-1 block">
-                                  <span className="text-[11px] font-bold text-[#4c5e56]">
+                                  <span className="text-[11px] font-bold text-[#6E675F]">
                                     {isFa ? 'نام فارسی گالری' : 'Gallery Name (FA)'}
                                   </span>
                                   <input
@@ -1903,11 +2195,11 @@ export default function AdminPanel({
                                         [sel.uid]: { ...nameDraft, displayName: e.target.value },
                                       }))
                                     }
-                                    className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                                    className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                                   />
                                 </label>
                                 <label className="space-y-1 block">
-                                  <span className="text-[11px] font-bold text-[#4c5e56]">
+                                  <span className="text-[11px] font-bold text-[#6E675F]">
                                     {isFa ? 'شناسه/نام انگلیسی گالری' : 'Gallery Name (EN)'}
                                   </span>
                                   <input
@@ -1920,14 +2212,14 @@ export default function AdminPanel({
                                         [sel.uid]: { ...nameDraft, displayNameEn: e.target.value },
                                       }))
                                     }
-                                    className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-mono text-[#25332d]"
+                                    className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-mono text-[#1C1B18]"
                                   />
                                 </label>
                                 <button
                                   type="button"
                                   disabled={savingSellerNameUid === sel.uid}
                                   onClick={() => handleSaveSellerStoreName(sel)}
-                                  className="min-h-9 px-4 py-2 rounded-lg bg-[#304b3d] text-white text-xs font-bold hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+                                  className="min-h-9 px-4 py-2 rounded-lg bg-[#2B2623] text-white text-xs font-bold hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
                                 >
                                   {savingSellerNameUid === sel.uid
                                     ? isFa
@@ -1941,16 +2233,16 @@ export default function AdminPanel({
                             </div>
 
                             {/* Allowed Categories */}
-                            <div className="rounded-xl border border-[#dce4db] bg-white p-4 space-y-4">
-                              <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5 space-y-2">
-                                <p className="text-xs font-bold text-[#25332d]">
+                            <div className="rounded-xl border border-[#E2DBD0] bg-white p-4 space-y-4">
+                              <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5 space-y-2">
+                                <p className="text-xs font-bold text-[#1C1B18]">
                                   {isFa ? 'دسته‌های مجاز برای ثبت اثر توسط این گالری:' : 'Allowed upload categories:'}
                                 </p>
                                 <div className="flex flex-wrap gap-4">
                                   {categories.map((cat) => {
                                     const allowed = sellerCategoryAccess[sel.uid] ?? allowedProductCategories(sel, categories);
                                     return (
-                                      <label key={cat.slug} className="flex items-center gap-2 text-xs text-[#25332d] cursor-pointer">
+                                      <label key={cat.slug} className="flex items-center gap-2 text-xs text-[#1C1B18] cursor-pointer">
                                         <input
                                           type="checkbox"
                                           checked={allowed.includes(cat.slug)}
@@ -1978,7 +2270,7 @@ export default function AdminPanel({
                                   type="button"
                                   onClick={() => handleSaveSellerCategories(sel)}
                                   disabled={savingMenuUid === sel.uid}
-                                  className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                                  className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                                 >
                                   <Check className="w-4 h-4" />
                                   <span>
@@ -2014,31 +2306,31 @@ export default function AdminPanel({
               if (role === 'admin') {
                 return {
                   label: isFa ? 'مدیر کل' : 'Admin',
-                  className: 'bg-[#25332d] text-white border-[#25332d]',
+                  className: 'bg-[#1C1B18] text-white border-[#1C1B18]',
                 };
               }
               if (role === 'seller') {
                 return {
                   label: isFa ? 'هنرمند' : 'Artist',
-                  className: 'bg-[#eff4ff] text-[#1f66ff] border-[#1f66ff]/25',
+                  className: 'bg-[#EAF1F8] text-[#1F4E78] border-[#1F4E78]/25',
                 };
               }
               return {
                 label: isFa ? 'کاربر عادی' : 'Regular User',
-                className: 'bg-[#f4f5f2] text-[#4c5e56] border-[#dce4db]',
+                className: 'bg-[#FAF8F4] text-[#6E675F] border-[#E2DBD0]',
               };
             };
 
             return (
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-5">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-5">
                 {/* Header & Summary Strip */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#eceee9]">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E2DBD0]">
                   <div>
-                    <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <UserCheck className="w-5 h-5 text-[#304b3d]" />
+                    <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <UserCheck className="w-5 h-5 text-[#9C7A54]" />
                       <span>{isFa ? 'مدیریت یکپارچه کاربران و ارتقای نقش' : 'Unified Users & Role Management'}</span>
                     </h3>
-                    <p className="text-xs text-[#64756d] mt-1">
+                    <p className="text-xs text-[#6E675F] mt-1">
                       {isFa
                         ? 'ثبت‌نام عمومی فقط با نقش کاربر عادی انجام می‌شود؛ در این بخش می‌توانید حساب‌ها را جستجو، به هنرمند ارتقا، پیام مستقیم ارسال یا مسدود کنید.'
                         : 'Public signups always begin as regular users. Search, promote to artist, message, or suspend accounts here.'}
@@ -2049,7 +2341,7 @@ export default function AdminPanel({
                     type="button"
                     onClick={() => loadUsersData()}
                     disabled={usersLoading}
-                    className="min-h-10 px-3.5 py-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] hover:bg-[#edf2eb] text-xs font-bold text-[#25332d] flex items-center gap-1.5 self-start lg:self-auto cursor-pointer disabled:opacity-60"
+                    className="min-h-10 px-3.5 py-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] hover:bg-[#EFEAE0] text-xs font-bold text-[#1C1B18] flex items-center gap-1.5 self-start lg:self-auto cursor-pointer disabled:opacity-60"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${usersLoading ? 'animate-spin' : ''}`} />
                     <span>{isFa ? 'بروزرسانی لیست' : 'Refresh List'}</span>
@@ -2064,25 +2356,25 @@ export default function AdminPanel({
                         key: 'all',
                         label: isFa ? 'کل حساب‌ها' : 'All Users',
                         count: totalUsersCount,
-                        accent: 'text-[#25332d]',
+                        accent: 'text-[#1C1B18]',
                       },
                       {
                         key: 'visitor',
                         label: isFa ? 'کاربران عادی' : 'Regular Users',
                         count: regularUsersCount,
-                        accent: 'text-[#4c5e56]',
+                        accent: 'text-[#6E675F]',
                       },
                       {
                         key: 'seller',
                         label: isFa ? 'هنرمندان' : 'Artists',
                         count: activeSellersCount,
-                        accent: 'text-[#1f66ff]',
+                        accent: 'text-[#1F4E78]',
                       },
                       {
                         key: 'suspended',
                         label: isFa ? 'مسدودشده' : 'Suspended',
                         count: suspendedUsersCount,
-                        accent: 'text-rose-700',
+                        accent: 'text-[#9E3333]',
                       },
                     ] as const
                   ).map((kpi) => {
@@ -2094,11 +2386,11 @@ export default function AdminPanel({
                         onClick={() => setUserRoleFilter(kpi.key)}
                         className={`rounded-xl border p-3 text-start transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#304b3d] bg-[#edf2eb]'
-                            : 'border-[#dce4db] bg-[#fbfbf9] hover:border-[#91ad98]'
+                            ? 'border-[#2B2623] bg-[#EFEAE0]'
+                            : 'border-[#E2DBD0] bg-[#FAF8F4] hover:border-[#9C7A54]'
                         }`}
                       >
-                        <div className="text-[11px] font-bold text-[#64756d]">{kpi.label}</div>
+                        <div className="text-[11px] font-bold text-[#6E675F]">{kpi.label}</div>
                         <div className={`mt-1 text-lg font-black tabular-nums ${kpi.accent}`}>{kpi.count}</div>
                       </button>
                     );
@@ -2108,7 +2400,7 @@ export default function AdminPanel({
                 {/* Search & Filter Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="relative flex-1 sm:max-w-sm">
-                    <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       placeholder={
@@ -2116,10 +2408,10 @@ export default function AdminPanel({
                       }
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
-                      className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d]"
+                      className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18]"
                     />
                   </div>
-                  <span className="text-xs font-bold text-[#64756d] tabular-nums">
+                  <span className="text-xs font-bold text-[#6E675F] tabular-nums">
                     {isFa
                       ? `نمایش ${filteredUsers.length} از ${totalUsersCount} حساب`
                       : `Showing ${filteredUsers.length} of ${totalUsersCount}`}
@@ -2127,19 +2419,19 @@ export default function AdminPanel({
                 </div>
 
                 {usersLoading ? (
-                  <div className="py-12 text-center text-xs text-[#64756d]">
+                  <div className="py-12 text-center text-xs text-[#6E675F]">
                     {isFa ? 'در حال دریافت لیست کاربران...' : 'Loading users...'}
                   </div>
                 ) : filteredUsers.length === 0 ? (
-                  <div className="py-12 rounded-xl border border-dashed border-[#dce4db] bg-[#fbfbf9] text-center text-xs text-[#64756d]">
+                  <div className="py-12 rounded-xl border border-dashed border-[#E2DBD0] bg-[#FAF8F4] text-center text-xs text-[#6E675F]">
                     {isFa ? 'هیچ کاربری با فیلتر فعلی یافت نشد.' : 'No users match current filters.'}
                   </div>
                 ) : (
                   <>
                     {/* Desktop Table View */}
-                    <div className="hidden md:block overflow-x-auto rounded-xl border border-[#dce4db]">
+                    <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E2DBD0]">
                       <table className="w-full text-xs text-start border-collapse">
-                        <thead className="bg-[#f7f6f2] border-b border-[#dce4db] text-[#4c5e56]">
+                        <thead className="bg-[#F7F4EE] border-b border-[#E2DBD0] text-[#6E675F]">
                           <tr>
                             <th className="px-4 py-3 font-black text-start">{isFa ? 'کاربر' : 'User'}</th>
                             <th className="px-4 py-3 font-black text-start">{isFa ? 'اطلاعات تماس' : 'Contact'}</th>
@@ -2148,17 +2440,17 @@ export default function AdminPanel({
                             <th className="px-4 py-3 font-black text-end">{isFa ? 'عملیات و تغییر نقش' : 'Actions'}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#eceee9] bg-white">
+                        <tbody className="divide-y divide-[#E2DBD0] bg-white">
                           {filteredUsers.map((u) => {
                             const isSelf = Boolean(currentAdmin && currentAdmin.uid === u.uid);
                             const isAdminUser = u.role === 'admin';
                             const badge = roleBadgeInfo(u.role);
                             const isUpdating = roleUpdatingUid === u.uid;
                             return (
-                              <tr key={u.uid} className="hover:bg-[#fbfbf9] transition-colors">
+                              <tr key={u.uid} className="hover:bg-[#FAF8F4] transition-colors">
                                 <td className="px-4 py-3 align-middle">
                                   <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-xl bg-[#edf2eb] border border-[#dce4db] flex items-center justify-center text-[#304b3d] font-black text-xs shrink-0">
+                                    <div className="w-9 h-9 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] flex items-center justify-center text-[#9C7A54] font-black text-xs shrink-0">
                                       {u.displayName ? (
                                         u.displayName.charAt(0).toUpperCase()
                                       ) : (
@@ -2166,16 +2458,16 @@ export default function AdminPanel({
                                       )}
                                     </div>
                                     <div className="min-w-0">
-                                      <div className="font-bold text-[#25332d] flex items-center gap-1.5">
+                                      <div className="font-bold text-[#1C1B18] flex items-center gap-1.5">
                                         <span className="truncate max-w-[180px]">{u.displayName || u.email}</span>
                                         {isSelf && (
-                                          <span className="text-[10px] font-bold text-[#304b3d]">
+                                          <span className="text-[10px] font-bold text-[#9C7A54]">
                                             ({isFa ? 'شما' : 'You'})
                                           </span>
                                         )}
                                       </div>
                                       {u.displayNameEn && (
-                                        <div className="text-[11px] text-[#64756d]" dir="ltr">
+                                        <div className="text-[11px] text-[#6E675F]" dir="ltr">
                                           {u.displayNameEn}
                                         </div>
                                       )}
@@ -2184,11 +2476,11 @@ export default function AdminPanel({
                                 </td>
 
                                 <td className="px-4 py-3 align-middle">
-                                  <div className="font-mono text-[11px] text-[#25332d]" dir="ltr">
+                                  <div className="font-mono text-[11px] text-[#1C1B18]" dir="ltr">
                                     {u.email}
                                   </div>
                                   {u.phoneNumber && (
-                                    <div className="text-[11px] text-[#64756d] mt-0.5 tabular-nums" dir="ltr">
+                                    <div className="text-[11px] text-[#6E675F] mt-0.5 tabular-nums" dir="ltr">
                                       {u.phoneNumber}
                                     </div>
                                   )}
@@ -2202,12 +2494,12 @@ export default function AdminPanel({
                                       {badge.label}
                                     </span>
                                     {u.isSuspended ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700">
+                                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FAEAEA] border border-[#9E3333]/30 text-[11px] font-bold text-[#9E3333]">
                                         <Ban className="w-3 h-3" />
                                         {isFa ? 'مسدود' : 'Banned'}
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2F684E]">
                                         <CheckCircle2 className="w-3.5 h-3.5" />
                                         {isFa ? 'فعال' : 'Active'}
                                       </span>
@@ -2215,14 +2507,14 @@ export default function AdminPanel({
                                   </div>
                                 </td>
 
-                                <td className="px-4 py-3 align-middle text-[11px] text-[#64756d] tabular-nums">
+                                <td className="px-4 py-3 align-middle text-[11px] text-[#6E675F] tabular-nums">
                                   {u.createdAt ? formatDate(u.createdAt) : '—'}
                                 </td>
 
                                 <td className="px-4 py-3 align-middle">
                                   <div className="flex items-center justify-end gap-1.5 flex-wrap">
                                     {isAdminUser || isSelf ? (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#edf2eb] text-[#304b3d] text-[11px] font-bold">
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFEAE0] text-[#9C7A54] text-[11px] font-bold">
                                         <Shield className="w-3.5 h-3.5" />
                                         {isFa ? 'حساب مدیریتی محافظت‌شده' : 'Protected Admin'}
                                       </span>
@@ -2233,7 +2525,7 @@ export default function AdminPanel({
                                             type="button"
                                             disabled={isUpdating}
                                             onClick={() => handleRoleChange(u.uid, 'seller')}
-                                            className="min-h-8 px-3 py-1.5 rounded-lg bg-[#304b3d] hover:bg-[#24392e] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                            className="min-h-8 px-3 py-1.5 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                           >
                                             {isUpdating
                                               ? '...'
@@ -2250,7 +2542,7 @@ export default function AdminPanel({
                                                 setExpandedSellerUid(u.uid);
                                                 setOpsSubTab('sellers');
                                               }}
-                                              className="min-h-8 px-2.5 py-1.5 rounded-lg border border-[#bdd1c3] bg-[#edf5ef] hover:bg-[#dfeee3] text-[#285e3c] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                              className="min-h-8 px-2.5 py-1.5 rounded-lg border border-[#E2DBD0] bg-[#EFE5D8] hover:bg-[#EFE5D8] text-[#2F684E] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                                             >
                                               <Store className="w-3.5 h-3.5" />
                                               <span>{isFa ? 'مدیریت گالری' : 'Gallery Settings'}</span>
@@ -2259,7 +2551,7 @@ export default function AdminPanel({
                                               type="button"
                                               disabled={isUpdating}
                                               onClick={() => handleRoleChange(u.uid, 'visitor')}
-                                              className="min-h-8 px-2.5 py-1.5 rounded-lg border border-[#dce4db] bg-white hover:bg-[#f7f6f2] text-[#4c5e56] text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                              className="min-h-8 px-2.5 py-1.5 rounded-lg border border-[#E2DBD0] bg-white hover:bg-[#F7F4EE] text-[#6E675F] text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                             >
                                               {isUpdating ? '...' : isFa ? 'کاربر عادی' : 'Set Visitor'}
                                             </button>
@@ -2273,7 +2565,7 @@ export default function AdminPanel({
                                             setDirectMsgDraft('');
                                           }}
                                           title={isFa ? 'ارسال پیام مستقیم' : 'Send Direct Message'}
-                                          className="min-h-8 p-2 rounded-lg border border-[#dce4db] bg-white hover:border-[#304b3d] text-[#304b3d] cursor-pointer"
+                                          className="min-h-8 p-2 rounded-lg border border-[#E2DBD0] bg-white hover:border-[#9C7A54] text-[#9C7A54] cursor-pointer"
                                         >
                                           <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                                         </button>
@@ -2283,7 +2575,7 @@ export default function AdminPanel({
                                             type="button"
                                             onClick={() => handleUnbanCustomer(u)}
                                             title={isFa ? 'رفع مسدودیت' : 'Unban'}
-                                            className="min-h-8 p-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+                                            className="min-h-8 p-2 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] hover:bg-[#2F684E]/15 text-[#2F684E] cursor-pointer"
                                           >
                                             <Unlock className="w-3.5 h-3.5" />
                                           </button>
@@ -2295,7 +2587,7 @@ export default function AdminPanel({
                                               setBanReasonDraft(u.banReason || '');
                                             }}
                                             title={isFa ? 'مسدودسازی حساب' : 'Ban Account'}
-                                            className="min-h-8 p-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                                            className="min-h-8 p-2 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] hover:bg-[#9E3333]/15 text-[#9E3333] cursor-pointer"
                                           >
                                             <Ban className="w-3.5 h-3.5" />
                                           </button>
@@ -2321,23 +2613,23 @@ export default function AdminPanel({
                         return (
                           <div
                             key={u.uid}
-                            className="p-3.5 rounded-xl border border-[#dce4db] bg-[#fbfbf9] space-y-3"
+                            className="p-3.5 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] space-y-3"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-9 h-9 rounded-xl bg-[#edf2eb] border border-[#dce4db] flex items-center justify-center text-[#304b3d] font-black text-xs shrink-0">
+                                <div className="w-9 h-9 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] flex items-center justify-center text-[#9C7A54] font-black text-xs shrink-0">
                                   {u.displayName ? u.displayName.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-bold text-xs text-[#25332d] truncate">
+                                  <div className="font-bold text-xs text-[#1C1B18] truncate">
                                     {u.displayName || u.email}
                                     {isSelf ? ` (${isFa ? 'شما' : 'You'})` : ''}
                                   </div>
-                                  <div className="font-mono text-[11px] text-[#64756d] truncate" dir="ltr">
+                                  <div className="font-mono text-[11px] text-[#6E675F] truncate" dir="ltr">
                                     {u.email}
                                   </div>
                                   {u.phoneNumber && (
-                                    <div className="text-[11px] text-[#64756d] tabular-nums" dir="ltr">
+                                    <div className="text-[11px] text-[#6E675F] tabular-nums" dir="ltr">
                                       {u.phoneNumber}
                                     </div>
                                   )}
@@ -2351,13 +2643,13 @@ export default function AdminPanel({
                             </div>
 
                             {!isAdminUser && !isSelf && (
-                              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#eceee9]">
+                              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E2DBD0]">
                                 {u.role === 'visitor' ? (
                                   <button
                                     type="button"
                                     disabled={isUpdating}
                                     onClick={() => handleRoleChange(u.uid, 'seller')}
-                                    className="flex-1 min-h-9 px-3 rounded-lg bg-[#304b3d] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                    className="flex-1 min-h-9 px-3 rounded-lg bg-[#2B2623] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                   >
                                     {isUpdating ? '...' : isFa ? 'ارتقا به هنرمند' : 'Make Artist'}
                                   </button>
@@ -2370,7 +2662,7 @@ export default function AdminPanel({
                                         setExpandedSellerUid(u.uid);
                                         setOpsSubTab('sellers');
                                       }}
-                                      className="flex-1 min-h-9 px-2.5 rounded-lg border border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c] text-[11px] font-bold cursor-pointer"
+                                      className="flex-1 min-h-9 px-2.5 rounded-lg border border-[#E2DBD0] bg-[#EFE5D8] text-[#2F684E] text-[11px] font-bold cursor-pointer"
                                     >
                                       {isFa ? 'مدیریت گالری' : 'Gallery'}
                                     </button>
@@ -2378,7 +2670,7 @@ export default function AdminPanel({
                                       type="button"
                                       disabled={isUpdating}
                                       onClick={() => handleRoleChange(u.uid, 'visitor')}
-                                      className="min-h-9 px-2.5 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                      className="min-h-9 px-2.5 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                     >
                                       {isUpdating ? '...' : isFa ? 'کاربر عادی' : 'Visitor'}
                                     </button>
@@ -2390,7 +2682,7 @@ export default function AdminPanel({
                                     setDirectMsgCustomer(u);
                                     setDirectMsgDraft('');
                                   }}
-                                  className="min-h-9 px-2.5 rounded-lg border border-[#dce4db] bg-white text-[#304b3d] cursor-pointer"
+                                  className="min-h-9 px-2.5 rounded-lg border border-[#E2DBD0] bg-white text-[#9C7A54] cursor-pointer"
                                   aria-label={isFa ? 'پیام مستقیم' : 'Direct Message'}
                                 >
                                   <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
@@ -2399,7 +2691,7 @@ export default function AdminPanel({
                                   <button
                                     type="button"
                                     onClick={() => handleUnbanCustomer(u)}
-                                    className="min-h-9 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-bold cursor-pointer"
+                                    className="min-h-9 px-2.5 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] text-[#2F684E] text-[11px] font-bold cursor-pointer"
                                   >
                                     {isFa ? 'رفع مسدودیت' : 'Unban'}
                                   </button>
@@ -2410,7 +2702,7 @@ export default function AdminPanel({
                                       setBanTargetCustomer(u);
                                       setBanReasonDraft(u.banReason || '');
                                     }}
-                                    className="min-h-9 px-2.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 cursor-pointer"
+                                    className="min-h-9 px-2.5 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] cursor-pointer"
                                     aria-label={isFa ? 'مسدودسازی' : 'Ban'}
                                   >
                                     <Ban className="w-3.5 h-3.5" />
@@ -2430,24 +2722,24 @@ export default function AdminPanel({
 
           {/* SUB-TAB 1B-2: CUSTOMERS & BUYERS MANAGEMENT */}
           {opsSubTab === 'customers' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#304b3d]" />
+                  <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#9C7A54]" />
                     <span>
-                      {isFa ? 'مدیریت مشتریان، خریداران و مسدودسازی حساب‌ها' : 'Customer Management & Account Bans'}
+                      {isFa ? 'مدیریت مجموعه‌داران، مخاطبان و مسدودسازی حساب‌ها' : 'Collector Management & Account Bans'}
                     </span>
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {isFa
-                      ? 'مشاهده اطلاعات تماس، آمار سفارش‌ها، ارسال پیام مستقیم و مسدودسازی یا رفع مسدودیت مشتریان.'
-                      : 'View customer contact info, order totals, send direct messages, or ban/unban accounts.'}
+                      ? 'مشاهده اطلاعات تماس، آمار سفارش‌ها، ارسال پیام مستقیم و مسدودسازی یا رفع مسدودیت مجموعه‌داران.'
+                      : 'View collector contact info, order totals, send direct messages, or ban/unban accounts.'}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-1 rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-1">
+                  <div className="flex items-center gap-1 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-1">
                     {(
                       [
                         { id: 'all', fa: 'همه', en: 'All' },
@@ -2461,8 +2753,8 @@ export default function AdminPanel({
                         onClick={() => setCustomerStatusFilter(st.id)}
                         className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                           customerStatusFilter === st.id
-                            ? 'bg-[#304b3d] text-white'
-                            : 'text-[#4c5e56] hover:text-[#25332d]'
+                            ? 'bg-[#2B2623] text-white'
+                            : 'text-[#6E675F] hover:text-[#1C1B18]'
                         }`}
                       >
                         {isFa ? st.fa : st.en}
@@ -2471,13 +2763,13 @@ export default function AdminPanel({
                   </div>
 
                   <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       placeholder={isFa ? 'جستجوی نام، ایمیل یا تلفن...' : 'Search name, email, phone...'}
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
-                      className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d]"
+                      className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18]"
                     />
                   </div>
                 </div>
@@ -2499,16 +2791,16 @@ export default function AdminPanel({
 
                 if (usersLoading || ordersLoading) {
                   return (
-                    <div className="py-12 text-center text-xs text-[#64756d]">
-                      {isFa ? 'در حال بارگذاری اطلاعات مشتریان و سفارش‌ها...' : 'Loading customers and orders...'}
+                    <div className="py-12 text-center text-xs text-[#6E675F]">
+                      {isFa ? 'در حال بارگذاری اطلاعات مجموعه‌داران و سفارش‌ها...' : 'Loading collectors and orders...'}
                     </div>
                   );
                 }
 
                 if (filteredCustomers.length === 0) {
                   return (
-                    <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
-                      {isFa ? 'مشتری با این مشخصات یافت نشد.' : 'No customers matched the filter.'}
+                    <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
+                      {isFa ? 'مجموعه‌داری با این مشخصات یافت نشد.' : 'No collectors matched the filter.'}
                     </div>
                   );
                 }
@@ -2522,13 +2814,13 @@ export default function AdminPanel({
                           key={customer.uid}
                           className={`p-4 rounded-2xl border transition-colors space-y-3 ${
                             customer.isSuspended
-                              ? 'border-rose-200 bg-rose-50/40'
-                              : 'border-[#dce4db] bg-[#fbfbf9]'
+                              ? 'border-[#9E3333]/30 bg-[#FAEAEA]/55'
+                              : 'border-[#E2DBD0] bg-[#FAF8F4]'
                           }`}
                         >
                           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div className="flex items-start gap-3 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#edf2eb] border border-[#dce4db] flex items-center justify-center text-[#304b3d] font-black text-sm shrink-0">
+                              <div className="w-10 h-10 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] flex items-center justify-center text-[#9C7A54] font-black text-sm shrink-0">
                                 {customer.displayName ? (
                                   customer.displayName.charAt(0).toUpperCase()
                                 ) : (
@@ -2537,21 +2829,21 @@ export default function AdminPanel({
                               </div>
                               <div className="min-w-0 space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-xs font-black text-[#25332d]">
+                                  <span className="text-xs font-black text-[#1C1B18]">
                                     {customer.displayName || customer.email}
                                   </span>
                                   {customer.isSuspended ? (
-                                    <span className="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">
+                                    <span className="px-2 py-0.5 rounded-lg bg-[#FAEAEA] text-[#9E3333] text-[11px] font-bold">
                                       {isFa ? 'مسدودشده' : 'Banned'}
                                     </span>
                                   ) : (
-                                    <span className="px-2 py-0.5 rounded-lg bg-[#edf5ef] text-[#285e3c] text-[11px] font-bold">
+                                    <span className="px-2 py-0.5 rounded-lg bg-[#EFE5D8] text-[#2F684E] text-[11px] font-bold">
                                       {isFa ? 'فعال' : 'Active'}
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#64756d]">
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#6E675F]">
                                   <span className="font-mono">{customer.email}</span>
                                   <span className="flex items-center gap-1 tabular-nums">
                                     <Phone className="w-3 h-3" />
@@ -2570,7 +2862,7 @@ export default function AdminPanel({
                                 </div>
 
                                 {customer.isSuspended && customer.banReason && (
-                                  <div className="text-[11px] font-bold text-rose-700 pt-0.5">
+                                  <div className="text-[11px] font-bold text-[#9E3333] pt-0.5">
                                     {isFa ? `دلیل مسدودیت: ${customer.banReason}` : `Ban reason: ${customer.banReason}`}
                                   </div>
                                 )}
@@ -2578,13 +2870,13 @@ export default function AdminPanel({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2 shrink-0">
-                              <div className="px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white text-[11px] font-bold text-[#25332d] flex items-center gap-1.5 tabular-nums">
-                                <ShoppingBag className="w-3.5 h-3.5 text-[#304b3d]" />
+                              <div className="px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-[11px] font-bold text-[#1C1B18] flex items-center gap-1.5 tabular-nums">
+                                <ShoppingBag className="w-3.5 h-3.5 text-[#9C7A54]" />
                                 <span>
                                   {stats.count} {isFa ? 'سفارش' : 'orders'}
                                 </span>
-                                <span className="text-[#91ad98]">·</span>
-                                <span className="text-[#304b3d]">
+                                <span className="text-[#9C7A54]">·</span>
+                                <span className="text-[#9C7A54]">
                                   {stats.totalAmount.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
                                   {isFa ? 'تومان' : 'Tomans'}
                                 </span>
@@ -2596,7 +2888,7 @@ export default function AdminPanel({
                                   setDirectMsgCustomer(customer);
                                   setDirectMsgDraft('');
                                 }}
-                                className="min-h-9 px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#304b3d] hover:border-[#304b3d] flex items-center gap-1.5 cursor-pointer"
+                                className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#9C7A54] hover:border-[#9C7A54] flex items-center gap-1.5 cursor-pointer"
                               >
                                 <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                                 <span>{isFa ? 'ارسال پیام' : 'Message'}</span>
@@ -2609,7 +2901,7 @@ export default function AdminPanel({
                                   setOpsSubTab('messages');
                                 }}
                                 title={isFa ? 'مشاهده ترد گفتگو در پنل چت' : 'Open thread in chats'}
-                                className="min-h-9 px-2.5 py-1.5 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] hover:border-[#304b3d] hover:text-[#25332d] flex items-center gap-1 cursor-pointer"
+                                className="min-h-9 px-2.5 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] hover:border-[#9C7A54] hover:text-[#1C1B18] flex items-center gap-1 cursor-pointer"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />
                               </button>
@@ -2618,7 +2910,7 @@ export default function AdminPanel({
                                 <button
                                   type="button"
                                   onClick={() => handleUnbanCustomer(customer)}
-                                  className="min-h-9 px-3 py-1.5 rounded-xl border border-[#bdd1c3] bg-[#edf5ef] text-xs font-bold text-[#285e3c] hover:bg-[#dcebe0] flex items-center gap-1.5 cursor-pointer"
+                                  className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-[#EFE5D8] text-xs font-bold text-[#2F684E] hover:bg-[#EFE5D8] flex items-center gap-1.5 cursor-pointer"
                                 >
                                   <Unlock className="w-3.5 h-3.5" />
                                   <span>{isFa ? 'رفع مسدودیت' : 'Unban'}</span>
@@ -2630,7 +2922,7 @@ export default function AdminPanel({
                                     setBanTargetCustomer(customer);
                                     setBanReasonDraft('');
                                   }}
-                                  className="min-h-9 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-bold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 cursor-pointer"
+                                  className="min-h-9 px-3 py-1.5 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] text-xs font-bold text-[#9E3333] hover:bg-[#9E3333]/15 flex items-center gap-1.5 cursor-pointer"
                                 >
                                   <Ban className="w-3.5 h-3.5" />
                                   <span>{isFa ? 'مسدودسازی' : 'Ban'}</span>
@@ -2668,13 +2960,13 @@ export default function AdminPanel({
           {/* Segmented Sub-navigation */}
           <nav
             aria-label={isFa ? 'زیربخش‌های کاتالوگ و تحلیل' : 'Catalog sub-navigation'}
-            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#dce4db] bg-white p-2"
+            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#E2DBD0] bg-white p-2"
           >
             <button
               type="button"
               onClick={() => setCatalogSubTab('moderation')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'moderation' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'moderation' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Shield className="w-4 h-4" />
@@ -2687,7 +2979,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('catalog')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'catalog' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'catalog' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -2699,10 +2991,10 @@ export default function AdminPanel({
               onClick={() => setCatalogSubTab('stock')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                 catalogSubTab === 'stock'
-                  ? 'bg-[#304b3d] text-white'
+                  ? 'bg-[#2B2623] text-white'
                   : expiredRenewableProducts.length > 0
-                  ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                  : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                  ? 'bg-[#FAF1E2] text-[#A66E24] border border-[#A66E24]/30 hover:bg-[#EFE5D8]'
+                  : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Package className="w-4 h-4" />
@@ -2717,7 +3009,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('categories')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'categories' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'categories' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <FolderKanban className="w-4 h-4" />
@@ -2728,18 +3020,18 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('banners')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'banners' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'banners' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>{isFa ? `بنرهای صفحه دکور (${heroSlides.length})` : `Hero Banners (${heroSlides.length})`}</span>
+              <span>{isFa ? `بنرهای ویترین گالری (${heroSlides.length})` : `Hero Banners (${heroSlides.length})`}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setCatalogSubTab('upload')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                catalogSubTab === 'upload' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'upload' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Upload className="w-4 h-4" />
@@ -2750,7 +3042,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('analytics')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                catalogSubTab === 'analytics' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'analytics' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <TrendingUp className="w-4 h-4" />
@@ -2761,7 +3053,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('oversight')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                catalogSubTab === 'oversight' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'oversight' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <BarChart3 className="w-4 h-4" />
@@ -2772,7 +3064,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('maintenance')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'maintenance' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'maintenance' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <HardDrive className="w-4 h-4" />
@@ -2783,7 +3075,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('seo')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                catalogSubTab === 'seo' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'seo' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Globe className="w-4 h-4" />
@@ -2794,7 +3086,7 @@ export default function AdminPanel({
               type="button"
               onClick={() => setCatalogSubTab('logs')}
               className={`min-h-10 flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                catalogSubTab === 'logs' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:bg-[#f7f6f2]'
+                catalogSubTab === 'logs' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:bg-[#F7F4EE]'
               }`}
             >
               <Terminal className="w-4 h-4" />
@@ -2804,19 +3096,19 @@ export default function AdminPanel({
 
           {/* SUB-TAB 2A: MODERATION QUEUE */}
           {catalogSubTab === 'moderation' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eceee9]">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2DBD0]">
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d]">
+                  <h3 className="text-sm font-black text-[#1C1B18]">
                     {isFa ? 'صف بررسی و تایید آثار جدید هنرمندان' : 'Pending Artwork Moderation Queue'}
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {isFa
                       ? 'آثار ثبت‌شده توسط هنرمندان پس از تایید شما در گالری عمومی نمایش داده می‌شوند.'
                       : 'Approve or reject artist uploads before public listing.'}
                   </p>
                 </div>
-                <span className="text-xs font-bold text-[#304b3d] tabular-nums">
+                <span className="text-xs font-bold text-[#9C7A54] tabular-nums">
                   {isFa ? `${pendingProducts.length} مورد در صف` : `${pendingProducts.length} pending`}
                 </span>
               </div>
@@ -2827,32 +3119,49 @@ export default function AdminPanel({
                     <div
                       key={prod.id}
                       className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                        prod.hasNudity ? 'border-rose-300 bg-rose-50/50' : 'border-[#dce4db] bg-[#fbfbf9]'
+                        prod.hasNudity ? 'border-[#9E3333]/35 bg-[#FAEAEA]/60' : 'border-[#E2DBD0] bg-[#FAF8F4]'
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-[#f7f6f2] border border-[#dce4db] flex items-center justify-center">
+                        <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-[#F7F4EE] border border-[#E2DBD0] flex items-center justify-center">
                           {prod.imageUrl ? (
-                            <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                            <img src={prod.imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                           ) : (
-                            <ImageIcon className="w-6 h-6 text-[#84958c]" />
+                            <ImageIcon className="w-6 h-6 text-[#8A8177]" />
                           )}
                         </div>
                         <div className="space-y-1">
-                          <div className="text-xs font-bold text-[#25332d] flex flex-wrap items-center gap-2">
+                          <div className="text-xs font-bold text-[#1C1B18] flex flex-wrap items-center gap-2">
                             <span>{isFa ? prod.titleFa : prod.titleEn}</span>
+                            {prod.glbFileUrl && (
+                              <span
+                                className="inline-flex items-center gap-1 rounded-md bg-[#EFE5D8] border border-[#9C7A54]/35 px-2 py-0.5 text-[11px] font-bold text-[#7D5F3E] tabular-nums"
+                                dir="ltr"
+                              >
+                                <Box className="w-3.5 h-3.5" />
+                                GLB{prod.glbFileSizeBytes ? ` · ${formatGlbSizeMb(prod.glbFileSizeBytes)}` : ''}
+                              </span>
+                            )}
                             {prod.hasNudity && (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#9E3333]">
                                 <AlertTriangle className="w-3.5 h-3.5" />
                                 <span>{isFa ? 'هشدار محتوای تصویر' : 'Content Flag'}</span>
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#64756d]">
+                          <div className="text-[11px] text-[#6E675F]">
                             {artworkCategoryLabel(prod)} · {artworkMaterialLabel(prod)} · {isFa ? 'هنرمند:' : 'Artist:'} {prod.sellerName}
+                            {prod.glbFileUrl && (
+                              <span className="font-bold text-[#2F684E] ms-2 tabular-nums">
+                                ·{' '}
+                                {isFa
+                                  ? `حجم فایل سه‌بعدی GLB: ${prod.glbFileSizeBytes ? formatGlbSizeMb(prod.glbFileSizeBytes) : 'ثبت‌شده'}`
+                                  : `Uploaded GLB Size: ${prod.glbFileSizeBytes ? formatGlbSizeMb(prod.glbFileSizeBytes) : 'Attached'}`}
+                              </span>
+                            )}
                           </div>
                           {prod.tags?.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 text-[11px] text-[#526e5c]">
+                            <div className="flex flex-wrap gap-1.5 text-[11px] text-[#6E675F]">
                               {prod.tags.map((t) => (
                                 <span key={t}>#{t}</span>
                               ))}
@@ -2865,7 +3174,7 @@ export default function AdminPanel({
                         <button
                           type="button"
                           onClick={() => (onOpenProduct ? onOpenProduct(prod) : onLaunch(prod.category, prod.id))}
-                          className="min-h-9 p-2 rounded-xl border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                          className="min-h-9 p-2 rounded-xl border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                           title={isFa ? 'مشاهده صفحه اثر' : 'View Artwork Details'}
                         >
                           <Eye className="w-4 h-4" />
@@ -2873,7 +3182,7 @@ export default function AdminPanel({
                         <button
                           type="button"
                           onClick={() => setAdminDeletingProductConfirm(prod)}
-                          className="min-h-9 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-9 px-3 py-1.5 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                           <span>{isFa ? 'رد و حذف' : 'Reject'}</span>
@@ -2888,7 +3197,7 @@ export default function AdminPanel({
                               triggerFeedback(err.message || 'Error approving product', true);
                             }
                           }}
-                          className="min-h-9 px-4 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-9 px-4 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                         >
                           <Check className="w-4 h-4" />
                           <span>{isFa ? 'تایید انتشار' : 'Approve'}</span>
@@ -2897,7 +3206,7 @@ export default function AdminPanel({
                     </div>
                   ))
                 ) : (
-                  <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                  <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                     {isFa ? 'در حال حاضر هیچ اثری در صف انتظار تایید نیست.' : 'No pending artworks in the moderation queue.'}
                   </div>
                 )}
@@ -2907,13 +3216,13 @@ export default function AdminPanel({
 
           {/* SUB-TAB 2B: ALL PRODUCTS CATALOG HUB */}
           {catalogSubTab === 'catalog' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h3 className="text-sm font-black text-[#25332d]">
+                <h3 className="text-sm font-black text-[#1C1B18]">
                   {isFa ? 'فهرست جامع آثار پلتفرم' : 'Complete Platform Catalog'}
                 </h3>
                 <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     placeholder={isFa ? 'جستجوی عنوان، گالری یا متریال...' : 'Search artworks or gallery...'}
@@ -2922,33 +3231,144 @@ export default function AdminPanel({
                       setProductSearch(e.target.value);
                       setCatalogPage(1);
                     }}
-                    className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d]"
+                    className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18]"
                   />
                 </div>
               </div>
+
+              {(() => {
+                const uploadedSculptures = products.filter(
+                  (p) => resolveBaseType(getEffectiveProductCategorySlug(p, categories), categories) === 'sculpture' || Boolean(p.glbFileUrl)
+                );
+                if (uploadedSculptures.length === 0) return null;
+                const totalGlbBytes = uploadedSculptures.reduce(
+                  (sum, p) => sum + (Number(p.glbFileSizeBytes) || 0),
+                  0
+                );
+                return (
+                  <div className="rounded-2xl border border-[#9C7A54]/35 bg-[#FAF7F2] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-black text-[#1C1B18]">
+                        <Box className="w-4 h-4 text-[#9C7A54]" />
+                        <span>
+                          {isFa
+                            ? 'گزارش فایل‌های سه‌بعدی مجسمه‌ها (GLB) و حجم آپلودشده (مگابایت)'
+                            : 'Uploaded Sculpture GLB Models & Storage Audit (MB)'}
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-[#EFE5D8] border border-[#9C7A54]/30 text-[11px] font-black text-[#7D5F3E] tabular-nums">
+                        {isFa
+                          ? `${uploadedSculptures.length} مجسمه · مجموع حجم: ${formatGlbSizeMb(totalGlbBytes)}`
+                          : `${uploadedSculptures.length} sculptures · Total: ${formatGlbSizeMb(totalGlbBytes)}`}
+                      </span>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-xl border border-[#E2DBD0] bg-white">
+                      <table className="w-full text-xs text-start border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F]">
+                            <th className="py-2 px-3 font-bold text-start">{isFa ? 'مجسمه / اثر' : 'Sculpture'}</th>
+                            <th className="py-2 px-3 font-bold text-start">{isFa ? 'هنرمند / گالری' : 'Artist'}</th>
+                            <th className="py-2 px-3 font-bold text-center">{isFa ? 'وضعیت' : 'Status'}</th>
+                            <th className="py-2 px-3 font-bold text-center">{isFa ? 'حجم فایل GLB (مگابایت)' : 'GLB Size (MB)'}</th>
+                            <th className="py-2 px-3 font-bold text-end">{isFa ? 'اقدام' : 'Action'}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E2DBD0] tabular-nums">
+                          {uploadedSculptures.map((sc) => (
+                            <tr key={sc.id} className="hover:bg-[#FAF8F4]">
+                              <td className="py-2 px-3 font-bold text-[#1C1B18]">
+                                {isFa ? sc.titleFa : sc.titleEn}
+                              </td>
+                              <td className="py-2 px-3 text-[#6E675F]">
+                                {sc.sellerName || 'dotVisionX Prime'}
+                              </td>
+                              <td className="py-2 px-3 text-center">
+                                <span
+                                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                    sc.approved === false
+                                      ? 'bg-[#FAF1E2] text-[#A66E24]'
+                                      : 'bg-[#E8F2EC] text-[#2F684E]'
+                                  }`}
+                                >
+                                  {sc.approved === false
+                                    ? isFa
+                                      ? 'در انتظار تایید'
+                                      : 'Pending'
+                                    : isFa
+                                    ? 'منتشرشده'
+                                    : 'Published'}
+                                </span>
+                              </td>
+                              <td className="py-2 px-3 text-center font-mono font-black text-[#7D5F3E]" dir="ltr">
+                                {sc.glbFileSizeBytes != null && sc.glbFileSizeBytes > 0
+                                  ? formatGlbSizeMb(sc.glbFileSizeBytes)
+                                  : sc.glbFileUrl
+                                  ? isFa
+                                    ? 'متصل (نامشخص)'
+                                    : 'Linked'
+                                  : '—'}
+                              </td>
+                              <td className="py-2 px-3 text-end">
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => (onOpenProduct ? onOpenProduct(sc) : onLaunch(sc.category, sc.id))}
+                                    className="p-1.5 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
+                                    title={isFa ? 'مشاهده ۳بعدی و مشخصات' : 'Inspect 3D'}
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setAdminEditingProduct(sc)}
+                                    className="p-1.5 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
+                                    title={isFa ? 'ویرایش' : 'Edit'}
+                                  >
+                                    <Edit className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="space-y-2 max-h-[55vh] overflow-y-auto">
                 {filteredProducts.slice((currentCatalogPage - 1) * 20, currentCatalogPage * 20).map((prod) => (
                   <div
                     key={prod.id}
-                    className="p-3 rounded-xl border border-[#dce4db] bg-[#fbfbf9] flex items-center justify-between gap-4"
+                    className="p-3 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-[#f7f6f2] border border-[#dce4db]">
+                      <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-[#F7F4EE] border border-[#E2DBD0]">
                         {prod.imageUrl ? (
-                          <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                          <img src={prod.imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                         ) : (
-                          <ImageIcon className="w-4 h-4 text-[#84958c]" />
+                          <ImageIcon className="w-4 h-4 text-[#8A8177]" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#25332d] flex flex-wrap items-center gap-2">
+                        <div className="text-xs font-bold text-[#1C1B18] flex flex-wrap items-center gap-2">
                           <span className="truncate">{isFa ? prod.titleFa : prod.titleEn}</span>
+                          {prod.glbFileUrl && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded bg-[#EFE5D8] border border-[#9C7A54]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#7D5F3E] tabular-nums"
+                              dir="ltr"
+                            >
+                              <Box className="w-3 h-3" />
+                              GLB{prod.glbFileSizeBytes ? ` · ${formatGlbSizeMb(prod.glbFileSizeBytes)}` : ''}
+                            </span>
+                          )}
                           {prod.imageUrl && (prod.imageUrl.startsWith('data:') || prod.imageUrl.length > 500) && (
-                            <span className="text-[10px] font-mono font-bold text-rose-700">· Base64</span>
+                            <span className="text-[10px] font-mono font-bold text-[#9E3333]">· Base64</span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#64756d] mt-0.5">
+                        <div className="text-[11px] text-[#6E675F] mt-0.5">
                           {artworkCategoryLabel(prod)} · {artworkMaterialLabel(prod)} · {isFa ? 'هنرمند:' : 'Artist:'}{' '}
                           {prod.sellerName || 'dotVisionX Prime'}
                         </div>
@@ -2959,7 +3379,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={() => (onOpenProduct ? onOpenProduct(prod) : onLaunch(prod.category, prod.id))}
-                        className="p-2 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                        className="p-2 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                         title={isFa ? 'مشاهده صفحه اثر' : 'View Artwork Details'}
                       >
                         <Eye className="w-4 h-4" />
@@ -2967,7 +3387,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={() => setAdminEditingProduct(prod)}
-                        className="p-2 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                        className="p-2 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                         title={isFa ? 'ویرایش' : 'Edit'}
                       >
                         <Edit className="w-4 h-4" />
@@ -2975,7 +3395,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={() => setAdminDeletingProductConfirm(prod)}
-                        className="p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                        className="p-2 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                         title={isFa ? 'حذف' : 'Delete'}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2984,7 +3404,7 @@ export default function AdminPanel({
                   </div>
                 ))}
                 {filteredProducts.length === 0 && (
-                  <div className="py-8 text-center text-xs text-[#64756d]">
+                  <div className="py-8 text-center text-xs text-[#6E675F]">
                     {isFa ? 'اثری یافت نشد.' : 'No artworks found.'}
                   </div>
                 )}
@@ -2996,7 +3416,7 @@ export default function AdminPanel({
                     type="button"
                     disabled={currentCatalogPage === 1}
                     onClick={() => setCatalogPage(currentCatalogPage - 1)}
-                    className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-4 font-bold disabled:opacity-40 cursor-pointer"
+                    className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-4 font-bold disabled:opacity-40 cursor-pointer"
                   >
                     {isFa ? 'قبلی' : 'Previous'}
                   </button>
@@ -3007,7 +3427,7 @@ export default function AdminPanel({
                     type="button"
                     disabled={currentCatalogPage === catalogPageCount}
                     onClick={() => setCatalogPage(currentCatalogPage + 1)}
-                    className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-4 font-bold disabled:opacity-40 cursor-pointer"
+                    className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-4 font-bold disabled:opacity-40 cursor-pointer"
                   >
                     {isFa ? 'بعدی' : 'Next'}
                   </button>
@@ -3018,21 +3438,21 @@ export default function AdminPanel({
 
           {/* SUB-TAB 2B-STOCK: OUT-OF-STOCK & 30-DAY EXPIRED PRODUCTS REVIEW */}
           {catalogSubTab === 'stock' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#304b3d]" />
+                  <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                    <Package className="w-4 h-4 text-[#9C7A54]" />
                     <span>
                       {isFa
                         ? 'بررسی آثار ناموجود و منقضی‌شده (بیش از ۱ ماه)'
                         : 'Out-of-Stock & Expired Renewable Artworks'}
                     </span>
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {isFa
-                      ? 'آثار ناموجود قابل تمدید پس از انقضای مهلت ۳۰ روزه و آثار ناموجود دائمی از دید مشتریان مخفی هستند و در این بخش مدیریت می‌شوند.'
-                      : 'Expired 30-day renewable artworks and permanently out-of-stock items are hidden from customers and reviewed here.'}
+                      ? 'آثار ناموجود قابل تمدید پس از انقضای مهلت ۳۰ روزه و آثار ناموجود دائمی از دید مجموعه‌داران مخفی هستند و در این بخش مدیریت می‌شوند.'
+                      : 'Expired 30-day renewable artworks and permanently out-of-stock items are hidden from collectors and reviewed here.'}
                   </p>
                 </div>
 
@@ -3063,8 +3483,8 @@ export default function AdminPanel({
                       onClick={() => setStockFilter(flt.id)}
                       className={`min-h-8 px-3 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer tabular-nums ${
                         stockFilter === flt.id
-                          ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                          : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                          ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                          : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                       }`}
                     >
                       {isFa ? flt.fa : flt.en}
@@ -3084,29 +3504,29 @@ export default function AdminPanel({
                         key={prod.id}
                         className={`p-4 rounded-2xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                           expired || status === 'out_of_stock_permanent'
-                            ? 'border-rose-200 bg-rose-50/40'
-                            : 'border-amber-200 bg-amber-50/40'
+                            ? 'border-[#9E3333]/30 bg-[#FAEAEA]/55'
+                            : 'border-[#A66E24]/30 bg-[#FAF1E2]/60'
                         }`}
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#f7f6f2] border border-[#dce4db] flex items-center justify-center">
+                          <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#F7F4EE] border border-[#E2DBD0] flex items-center justify-center">
                             {prod.imageUrl ? (
-                              <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                              <img src={prod.imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                             ) : (
-                              <ImageIcon className="w-5 h-5 text-[#84958c]" />
+                              <ImageIcon className="w-5 h-5 text-[#8A8177]" />
                             )}
                           </div>
                           <div className="space-y-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-black text-[#25332d]">
+                              <span className="text-xs font-black text-[#1C1B18]">
                                 {isFa ? prod.titleFa : prod.titleEn}
                               </span>
                               {status === 'out_of_stock_permanent' ? (
-                                <span className="text-[11px] font-bold text-rose-700">
+                                <span className="text-[11px] font-bold text-[#9E3333]">
                                   · {isFa ? 'ناموجود غیرقابل تمدید (دائمی)' : 'Permanent Out of Stock'}
                                 </span>
                               ) : expired ? (
-                                <span className="text-[11px] font-bold text-rose-700 flex items-center gap-1">
+                                <span className="text-[11px] font-bold text-[#9E3333] flex items-center gap-1">
                                   <AlertTriangle className="w-3.5 h-3.5" />
                                   <span>
                                     {isFa
@@ -3115,7 +3535,7 @@ export default function AdminPanel({
                                   </span>
                                 </span>
                               ) : (
-                                <span className="text-[11px] font-bold text-amber-800 flex items-center gap-1 tabular-nums">
+                                <span className="text-[11px] font-bold text-[#A66E24] flex items-center gap-1 tabular-nums">
                                   <Clock className="w-3.5 h-3.5" />
                                   <span>
                                     {isFa
@@ -3126,7 +3546,7 @@ export default function AdminPanel({
                               )}
                             </div>
 
-                            <div className="text-[11px] text-[#4c5e56] flex flex-wrap items-center gap-3 tabular-nums">
+                            <div className="text-[11px] text-[#6E675F] flex flex-wrap items-center gap-3 tabular-nums">
                               <span>
                                 {isFa ? 'گالری:' : 'Gallery:'} <strong>{prod.sellerName || 'dotVisionX Prime'}</strong>
                               </span>
@@ -3153,7 +3573,7 @@ export default function AdminPanel({
                               type="button"
                               disabled={stockActionId === prod.id}
                               onClick={() => handleAdminExtendRenewal(prod)}
-                              className="min-h-9 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-amber-900 hover:bg-amber-50 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                              className="min-h-9 px-3 py-1.5 rounded-xl border border-[#A66E24]/35 bg-white text-[#7A4E16] hover:bg-[#FAF1E2] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                             >
                               <RefreshCw className="w-3.5 h-3.5" />
                               <span>{isFa ? 'تمدید +۳۰ روز' : 'Extend +30d'}</span>
@@ -3166,7 +3586,7 @@ export default function AdminPanel({
                               setAdminRestockTarget(prod);
                               setAdminRestockPrice(prod.price != null ? String(prod.price) : '');
                             }}
-                            className="min-h-9 px-3 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-9 px-3 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>{isFa ? 'موجود کردن + قیمت جدید' : 'Restock + New Price'}</span>
@@ -3175,7 +3595,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() => (onOpenProduct ? onOpenProduct(prod) : onLaunch(prod.category, prod.id))}
-                            className="p-2 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                            className="p-2 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                             title={isFa ? 'مشاهده صفحه اثر' : 'View'}
                           >
                             <Eye className="w-4 h-4" />
@@ -3183,7 +3603,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() => setAdminEditingProduct(prod)}
-                            className="p-2 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                            className="p-2 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                             title={isFa ? 'ویرایش کامل' : 'Edit'}
                           >
                             <Edit className="w-4 h-4" />
@@ -3191,7 +3611,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() => setAdminDeletingProductConfirm(prod)}
-                            className="p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                            className="p-2 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                             title={isFa ? 'حذف اثر' : 'Delete'}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -3201,7 +3621,7 @@ export default function AdminPanel({
                     );
                   })
                 ) : (
-                  <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                  <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                     {isFa
                       ? 'هیچ اثر ناموجود یا منقضی‌شده‌ای مطابق فیلتر انتخابی وجود ندارد.'
                       : 'No out-of-stock or expired artworks match this filter.'}
@@ -3214,27 +3634,27 @@ export default function AdminPanel({
           {/* SUB-TAB 2B-2: DYNAMIC CATEGORIES, FILTERS & AR ENGINE BINDING */}
           {catalogSubTab === 'categories' && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                   <div>
-                    <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <FolderKanban className="w-4 h-4 text-[#304b3d]" />
+                    <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <FolderKanban className="w-4 h-4 text-[#9C7A54]" />
                       <span>
                         {isFa
                           ? 'مدیریت دسته‌بندی‌های مستقل، فیلترها، هشتگ‌ها و اتصال موتور AR'
                           : 'Dynamic Categories, Filters, Hashtags & AR Engine Binding'}
                       </span>
                     </h3>
-                    <p className="text-xs text-[#64756d] mt-0.5">
+                    <p className="text-xs text-[#6E675F] mt-0.5">
                       {isFa
-                        ? 'هر دسته‌بندی آدرس URL اختصاصی (/dotgallery/npv/:slug)، فیلترها و هشتگ‌های مجاز خود را دارد و به یکی از ۴ موتور سه‌بعدی و AR متصل می‌شود.'
-                        : 'Each category gets its own URL (/dotgallery/npv/:slug), custom filters, curated hashtags, and binds to one of the 4 3D/AR engines.'}
+                        ? 'هر دسته‌بندی آدرس URL اختصاصی (/dotgallery/dotvisionx/:slug)، فیلترها و هشتگ‌های مجاز خود را دارد و به یکی از ۳ موتور سه‌بعدی و AR متصل می‌شود.'
+                        : 'Each category gets its own URL (/dotgallery/dotvisionx/:slug), custom filters, curated hashtags, and binds to one of the 3 3D/AR engines.'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={openCreateCategoryForm}
-                    className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{isFa ? 'ساخت دسته‌بندی جدید' : 'Create Category'}</span>
@@ -3244,10 +3664,10 @@ export default function AdminPanel({
                 {catEditorMode !== 'closed' && (
                   <form
                     onSubmit={handleSaveCategory}
-                    className="rounded-2xl border border-[#bdd1c3] bg-[#f7f6f2] p-4 sm:p-5 space-y-5"
+                    className="rounded-2xl border border-[#E2DBD0] bg-[#F7F4EE] p-4 sm:p-5 space-y-5"
                   >
-                    <div className="flex items-center justify-between border-b border-[#dce4db] pb-3">
-                      <h4 className="text-xs font-black text-[#25332d]">
+                    <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-3">
+                      <h4 className="text-xs font-black text-[#1C1B18]">
                         {catEditorMode === 'create'
                           ? isFa
                             ? 'ایجاد دسته‌بندی جدید'
@@ -3262,7 +3682,7 @@ export default function AdminPanel({
                           setCatEditorMode('closed');
                           setEditingCatId(null);
                         }}
-                        className="p-1.5 rounded-lg text-[#4c5e56] hover:bg-white cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#6E675F] hover:bg-white cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -3270,7 +3690,7 @@ export default function AdminPanel({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'نام فارسی دسته *' : 'Persian Name *'}
                         </span>
                         <input
@@ -3279,11 +3699,11 @@ export default function AdminPanel({
                           value={catNameFa}
                           onChange={(e) => setCatNameFa(e.target.value)}
                           placeholder={isFa ? 'مثال: نقاشی و آثار دیواری' : 'e.g. Painting and Wall Art'}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'نام انگلیسی دسته *' : 'English Name *'}
                         </span>
                         <input
@@ -3305,11 +3725,11 @@ export default function AdminPanel({
                             }
                           }}
                           placeholder="e.g. Hardwood Parquet"
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'شناسه آدرس URL (Slug) *' : 'URL Slug *'}
                         </span>
                         <input
@@ -3323,10 +3743,10 @@ export default function AdminPanel({
                             )
                           }
                           placeholder="parquet-laminate"
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs font-mono text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs font-mono text-[#1C1B18]"
                         />
                         {catEditorMode === 'edit' && editingCatId && CORE_BASE_TYPES.includes(editingCatId as BaseProductType) && (
-                          <span className="text-[10px] text-[#304b3d] block leading-relaxed">
+                          <span className="text-[10px] text-[#9C7A54] block leading-relaxed">
                             {isFa
                               ? 'تغییر Slug به صورت خودکار به مسیر /dotgallery/dotvisionx/... و تمام آثار این دسته منتقل می‌شود (موتور ۳بعدی محفوظ است).'
                               : 'Changing slug cascades to /dotgallery/dotvisionx/... and existing artworks automatically while preserving 3D engine.'}
@@ -3335,16 +3755,16 @@ export default function AdminPanel({
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="space-y-1 block">
-                          <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'ترتیب' : 'Order'}</span>
+                          <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'ترتیب' : 'Order'}</span>
                           <input
                             type="number"
                             min="1"
                             value={catSortOrder}
                             onChange={(e) => setCatSortOrder(Number(e.target.value) || 1)}
-                            className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs font-bold text-[#25332d] tabular-nums"
+                            className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs font-bold text-[#1C1B18] tabular-nums"
                           />
                         </label>
-                        <label className="flex items-center gap-2 pt-6 text-xs font-bold text-[#25332d] cursor-pointer">
+                        <label className="flex items-center gap-2 pt-6 text-xs font-bold text-[#1C1B18] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={catIsActive}
@@ -3357,18 +3777,18 @@ export default function AdminPanel({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'توضیحات فارسی دسته' : 'Description (FA)'}
                         </span>
                         <input
                           type="text"
                           value={catDescFa}
                           onChange={(e) => setCatDescFa(e.target.value)}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'توضیحات انگلیسی دسته' : 'Description (EN)'}
                         </span>
                         <input
@@ -3376,14 +3796,14 @@ export default function AdminPanel({
                           dir="ltr"
                           value={catDescEn}
                           onChange={(e) => setCatDescEn(e.target.value)}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
                     </div>
 
                     {/* AR & 3D Base Engine Selector */}
                     <div className="space-y-2">
-                      <span className="text-xs font-black text-[#25332d] block">
+                      <span className="text-xs font-black text-[#1C1B18] block">
                         {isFa
                           ? 'اتصال به موتور پردازش سه‌بعدی، انتخاب نهایی و AR (الزامی):'
                           : 'Bind to 3D / Final Selection / AR Engine (Required):'}
@@ -3413,15 +3833,15 @@ export default function AdminPanel({
                                 isLockedCoreEngine ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
                               } ${
                                 selected
-                                  ? 'border-[#304b3d] bg-[#edf5ef] text-[#25332d]'
-                                  : 'border-[#dce4db] bg-white text-[#4c5e56] hover:border-[#91ad98]'
+                                  ? 'border-[#2B2623] bg-[#EFE5D8] text-[#1C1B18]'
+                                  : 'border-[#E2DBD0] bg-white text-[#6E675F] hover:border-[#9C7A54]'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-2 text-xs font-black text-[#25332d]">
+                              <div className="flex items-center justify-between gap-2 text-xs font-black text-[#1C1B18]">
                                 <span>{isFa ? bt.fa : bt.en}</span>
-                                <span className="font-mono text-[10px] text-[#304b3d]">{bt.id}</span>
+                                <span className="font-mono text-[10px] text-[#9C7A54]">{bt.id}</span>
                               </div>
-                              <p className="text-[11px] text-[#64756d] mt-1">
+                              <p className="text-[11px] text-[#6E675F] mt-1">
                                 {isFa ? bt.engineFa : bt.engineEn}
                               </p>
                             </button>
@@ -3431,8 +3851,8 @@ export default function AdminPanel({
                     </div>
 
                     {/* Filters Config */}
-                    <div className="space-y-2 rounded-xl border border-[#dce4db] bg-white p-3.5">
-                      <span className="text-xs font-black text-[#25332d] block">
+                    <div className="space-y-2 rounded-xl border border-[#E2DBD0] bg-white p-3.5">
+                      <span className="text-xs font-black text-[#1C1B18] block">
                         {isFa ? 'فیلترهای فعال در صفحه این دسته‌بندی:' : 'Active Artist Gallery Filters:'}
                       </span>
                       <div className="flex flex-wrap gap-3">
@@ -3441,7 +3861,7 @@ export default function AdminPanel({
                           return (
                             <label
                               key={flt.key}
-                              className="flex items-center gap-2 text-xs text-[#25332d] cursor-pointer"
+                              className="flex items-center gap-2 text-xs text-[#1C1B18] cursor-pointer"
                             >
                               <input
                                 type="checkbox"
@@ -3462,14 +3882,14 @@ export default function AdminPanel({
                     </div>
 
                     {/* Pricing Inquiry Layer + Category Units & Max Qty Config */}
-                    <div className="rounded-xl border border-[#dce4db] bg-white p-4 space-y-4">
+                    <div className="rounded-xl border border-[#E2DBD0] bg-white p-4 space-y-4">
                       <div className="space-y-2.5">
-                        <span className="text-xs font-black text-[#25332d] block">
+                        <span className="text-xs font-black text-[#1C1B18] block">
                           {isFa
                             ? 'لایه قیمت‌گذاری و استعلام قیمت دسته:'
                             : 'Category Pricing & Inquiry Mode:'}
                         </span>
-                        <label className="flex items-start gap-2.5 text-xs text-[#25332d] cursor-pointer">
+                        <label className="flex items-start gap-2.5 text-xs text-[#1C1B18] cursor-pointer">
                           <input
                             type="checkbox"
                             className="mt-0.5"
@@ -3482,19 +3902,19 @@ export default function AdminPanel({
                           <span>
                             <strong className="block">
                               {isFa
-                                ? 'فعال‌سازی دکمه استعلام قیمت (تبدیل قیمت همه آثاری این دسته به استعلام)'
+                                ? 'فعال‌سازی دکمه استعلام قیمت (تبدیل قیمت همه آثار این دسته به استعلام)'
                                 : 'Convert all artwork prices in this category to "Price Inquiry" CTA'}
                             </strong>
-                            <span className="text-[11px] text-[#64756d]">
+                            <span className="text-[11px] text-[#6E675F]">
                               {isFa
-                                ? 'امکان خرید آنلاین غیرفعال می‌شود و درخواست مشتری به چت مستقیم هنرمند (در صورت داشتن مجوز) یا پنل مدیر کل ارسال خواهد شد.'
-                                : 'Disables direct cart checkout and routes customer requests to Artist chat (if permitted) or Admin.'}
+                                ? 'امکان خرید آنلاین غیرفعال می‌شود و درخواست مجموعه‌دار به چت مستقیم هنرمند (در صورت داشتن مجوز) یا پنل مدیر کل ارسال خواهد شد.'
+                                : 'Disables direct cart checkout and routes collector requests to Artist chat (if permitted) or Admin.'}
                             </span>
                           </span>
                         </label>
 
                         {catPriceInquiryOnly && (
-                          <label className="ms-6 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950 cursor-pointer">
+                          <label className="ms-6 flex items-start gap-2.5 rounded-xl border border-[#A66E24]/30 bg-[#FAF1E2]/70 p-3 text-xs text-[#7A4E16] cursor-pointer">
                             <input
                               type="checkbox"
                               className="mt-0.5"
@@ -3507,9 +3927,9 @@ export default function AdminPanel({
                                   ? 'نمایش آخرین قیمت ثبت‌شده در کنار پیام استعلام'
                                   : 'Show last recorded price alongside inquiry notice'}
                               </strong>
-                              <span className="text-[11px] text-amber-800">
+                              <span className="text-[11px] text-[#A66E24]">
                                 {isFa
-                                  ? 'به مشتری نمایش داده می‌شود که آخرین قیمت ثبت‌شده چقدر بوده و برای دریافت قیمت روز روی دکمه استعلام کلیک کند.'
+                                  ? 'به مجموعه‌دار نمایش داده می‌شود که آخرین قیمت ثبت‌شده چقدر بوده و برای دریافت قیمت روز روی دکمه استعلام کلیک کند.'
                                   : 'Displays a notice showing the previously recorded price before asking user to click inquiry.'}
                               </span>
                             </span>
@@ -3517,9 +3937,9 @@ export default function AdminPanel({
                         )}
                       </div>
 
-                      <div className="border-t border-[#eceee9] pt-3 space-y-2.5">
+                      <div className="border-t border-[#E2DBD0] pt-3 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-black text-[#25332d]">
+                          <span className="text-xs font-black text-[#1C1B18]">
                             {isFa ? 'واحد شمارش اثر و سقف تعداد سفارش:' : 'Ordering Unit & Quantity Cap:'}
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -3528,8 +3948,8 @@ export default function AdminPanel({
                               onClick={() => setCatMaxOrderQty('1')}
                               className={`px-2 py-0.5 rounded-lg border font-bold cursor-pointer ${
                                 catMaxOrderQty === '1'
-                                  ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                  : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db]'
+                                  ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                  : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0]'
                               }`}
                             >
                               {isFa ? 'تک‌عددی (سقف ۱)' : 'Unique (Max 1)'}
@@ -3539,8 +3959,8 @@ export default function AdminPanel({
                               onClick={() => setCatMaxOrderQty('2')}
                               className={`px-2 py-0.5 rounded-lg border font-bold cursor-pointer ${
                                 catMaxOrderQty === '2'
-                                  ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                  : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db]'
+                                  ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                  : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0]'
                               }`}
                             >
                               {isFa ? 'جفتی (سقف ۲)' : 'Pair (Max 2)'}
@@ -3550,8 +3970,8 @@ export default function AdminPanel({
                               onClick={() => setCatMaxOrderQty('')}
                               className={`px-2 py-0.5 rounded-lg border font-bold cursor-pointer ${
                                 catMaxOrderQty === ''
-                                  ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                  : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db]'
+                                  ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                  : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0]'
                               }`}
                             >
                               {isFa ? 'نامحدود' : 'Unlimited'}
@@ -3561,7 +3981,7 @@ export default function AdminPanel({
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa ? 'واحد شمارش فارسی (مثلاً تخته، رول، مترمربع)' : 'Persian Unit Label'}
                             </span>
                             <input
@@ -3569,11 +3989,11 @@ export default function AdminPanel({
                               value={catUnitLabelFa}
                               onChange={(e) => setCatUnitLabelFa(e.target.value)}
                               placeholder="تخته / رول / متر مربع"
-                              className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa ? 'واحد انگلیسی' : 'English Unit Label'}
                             </span>
                             <input
@@ -3582,11 +4002,11 @@ export default function AdminPanel({
                               value={catUnitLabelEn}
                               onChange={(e) => setCatUnitLabelEn(e.target.value)}
                               placeholder="Piece / Roll / Sq.m"
-                              className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa ? 'سقف مجاز در هر سفارش (خالی = نامحدود)' : 'Max Order Qty (empty = unlimited)'}
                             </span>
                             <input
@@ -3596,13 +4016,13 @@ export default function AdminPanel({
                               value={catMaxOrderQty}
                               onChange={(e) => setCatMaxOrderQty(e.target.value)}
                               placeholder={isFa ? 'مثلاً ۱ برای دستباف یا خالی' : 'Unlimited'}
-                              className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d] tabular-nums"
+                              className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18] tabular-nums"
                             />
                           </label>
                         </div>
 
-                        <div className="border-t border-[#eceee9] pt-3">
-                          <label className="flex items-start gap-2.5 text-xs text-[#25332d] cursor-pointer">
+                        <div className="border-t border-[#E2DBD0] pt-3">
+                          <label className="flex items-start gap-2.5 text-xs text-[#1C1B18] cursor-pointer">
                             <input
                               type="checkbox"
                               className="mt-0.5"
@@ -3615,7 +4035,7 @@ export default function AdminPanel({
                                   ? 'آیا این اثر ممکن است اندازه‌های متفاوت و قیمت متفاوت داشته باشد؟'
                                   : 'Can artworks in this category have multiple sizes with different prices?'}
                               </strong>
-                              <span className="text-[11px] text-[#64756d]">
+                              <span className="text-[11px] text-[#6E675F]">
                                 {isFa
                                   ? 'با فعال شدن این گزینه، هنرمندان و مدیر کل می‌توانند هنگام ثبت یا ویرایش اثر، اندازه‌ها و قیمت‌های مختلف تعریف کنند.'
                                   : 'Enables dynamic multi-size and multi-price variant rows in artwork create/edit forms.'}
@@ -3629,26 +4049,26 @@ export default function AdminPanel({
                     {/* Materials & Hashtags Config */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Materials */}
-                      <div className="rounded-xl border border-[#dce4db] bg-white p-3.5 space-y-3">
-                        <span className="text-xs font-black text-[#25332d] block">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-white p-3.5 space-y-3">
+                        <span className="text-xs font-black text-[#1C1B18] block">
                           {isFa ? 'متریال‌های مجاز این دسته:' : 'Category Materials:'}
                         </span>
                         <div className="space-y-1.5 max-h-40 overflow-y-auto">
                           {catMaterials.map((mat, idx) => (
                             <div
                               key={`${mat.value}-${idx}`}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f7f6f2] border border-[#eceee9] text-xs"
+                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-xs"
                             >
                               <div className="min-w-0 truncate">
-                                <span className="font-bold text-[#25332d]">{mat.labelFa}</span>
-                                <span className="text-[#64756d] mx-1">/</span>
-                                <span className="text-[#4c5e56]">{mat.labelEn}</span>
-                                <span className="text-[10px] font-mono text-[#73847b] ms-2">({mat.value})</span>
+                                <span className="font-bold text-[#1C1B18]">{mat.labelFa}</span>
+                                <span className="text-[#6E675F] mx-1">/</span>
+                                <span className="text-[#6E675F]">{mat.labelEn}</span>
+                                <span className="text-[10px] font-mono text-[#8A8177] ms-2">({mat.value})</span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => setCatMaterials((prev) => prev.filter((_, i) => i !== idx))}
-                                className="p-1 text-rose-700 hover:bg-rose-50 rounded cursor-pointer"
+                                className="p-1 text-[#9E3333] hover:bg-[#FAEAEA] rounded cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -3662,14 +4082,14 @@ export default function AdminPanel({
                             placeholder="key (e.g. wool)"
                             value={newMatValue}
                             onChange={(e) => setNewMatValue(e.target.value)}
-                            className="min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-[11px]"
+                            className="min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-[11px]"
                           />
                           <input
                             type="text"
                             placeholder={isFa ? 'عنوان فارسی' : 'Label FA'}
                             value={newMatFa}
                             onChange={(e) => setNewMatFa(e.target.value)}
-                            className="min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-[11px]"
+                            className="min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-[11px]"
                           />
                           <div className="flex gap-1">
                             <input
@@ -3678,7 +4098,7 @@ export default function AdminPanel({
                               placeholder="Label EN"
                               value={newMatEn}
                               onChange={(e) => setNewMatEn(e.target.value)}
-                              className="min-h-8 w-full rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-[11px]"
+                              className="min-h-8 w-full rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-[11px]"
                             />
                             <button
                               type="button"
@@ -3693,7 +4113,7 @@ export default function AdminPanel({
                                 setNewMatFa('');
                                 setNewMatEn('');
                               }}
-                              className="px-2.5 rounded-lg bg-[#304b3d] text-white text-xs font-bold cursor-pointer shrink-0"
+                              className="px-2.5 rounded-lg bg-[#2B2623] text-white text-xs font-bold cursor-pointer shrink-0"
                             >
                               +
                             </button>
@@ -3702,21 +4122,21 @@ export default function AdminPanel({
                       </div>
 
                       {/* Hashtags */}
-                      <div className="rounded-xl border border-[#dce4db] bg-white p-3.5 space-y-3">
-                        <span className="text-xs font-black text-[#25332d] block">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-white p-3.5 space-y-3">
+                        <span className="text-xs font-black text-[#1C1B18] block">
                           {isFa ? 'هشتگ‌های انحصاری دسته (انتخاب‌شده توسط ادمین):' : 'Curated Category Hashtags:'}
                         </span>
                         <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
                           {catHashtags.map((tag, idx) => (
                             <span
                               key={`${tag.fa}-${tag.en}-${idx}`}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#edf2eb] border border-[#dce4db] text-xs font-bold text-[#25332d]"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EFEAE0] border border-[#E2DBD0] text-xs font-bold text-[#1C1B18]"
                             >
                               <span>#{isFa ? tag.fa : tag.en}</span>
                               <button
                                 type="button"
                                 onClick={() => setCatHashtags((prev) => prev.filter((_, i) => i !== idx))}
-                                className="text-rose-700 hover:text-rose-900 cursor-pointer"
+                                className="text-[#9E3333] hover:text-[#7E2626] cursor-pointer"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -3729,7 +4149,7 @@ export default function AdminPanel({
                             placeholder={isFa ? 'هشتگ فارسی (بدون #)' : 'Tag FA'}
                             value={newTagFa}
                             onChange={(e) => setNewTagFa(e.target.value)}
-                            className="flex-1 min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px]"
+                            className="flex-1 min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px]"
                           />
                           <input
                             type="text"
@@ -3737,7 +4157,7 @@ export default function AdminPanel({
                             placeholder="Tag EN"
                             value={newTagEn}
                             onChange={(e) => setNewTagEn(e.target.value)}
-                            className="flex-1 min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px]"
+                            className="flex-1 min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px]"
                           />
                           <button
                             type="button"
@@ -3749,7 +4169,7 @@ export default function AdminPanel({
                               setNewTagFa('');
                               setNewTagEn('');
                             }}
-                            className="px-3 min-h-8 rounded-lg bg-[#304b3d] text-white text-xs font-bold cursor-pointer shrink-0"
+                            className="px-3 min-h-8 rounded-lg bg-[#2B2623] text-white text-xs font-bold cursor-pointer shrink-0"
                           >
                             {isFa ? 'افزودن' : 'Add'}
                           </button>
@@ -3757,21 +4177,21 @@ export default function AdminPanel({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#dce4db]">
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2DBD0]">
                       <button
                         type="button"
                         onClick={() => {
                           setCatEditorMode('closed');
                           setEditingCatId(null);
                         }}
-                        className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                        className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
                       >
                         {isFa ? 'انصراف' : 'Cancel'}
                       </button>
                       <button
                         type="submit"
                         disabled={catSaving}
-                        className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                         <span>
@@ -3799,26 +4219,26 @@ export default function AdminPanel({
                     return (
                       <div
                         key={cat.id}
-                        className="p-4 rounded-2xl border border-[#dce4db] bg-[#fbfbf9] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="p-4 rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] flex flex-col md:flex-row md:items-center justify-between gap-4"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-black text-[#25332d]">{isFa ? cat.nameFa : cat.nameEn}</span>
-                            <span className="font-mono text-[11px] text-[#64756d]" dir="ltr">
+                            <span className="font-black text-[#1C1B18]">{isFa ? cat.nameFa : cat.nameEn}</span>
+                            <span className="font-mono text-[11px] text-[#6E675F]" dir="ltr">
                               /dotgallery/dotvisionx/{cat.slug}
                             </span>
                             {!cat.isActive && (
-                              <span className="text-[11px] font-bold text-amber-700">
+                              <span className="text-[11px] font-bold text-[#A66E24]">
                                 · {isFa ? 'غیرفعال' : 'Inactive'}
                               </span>
                             )}
                             {isCore && (
-                              <span className="text-[11px] font-bold text-[#304b3d]">
+                              <span className="text-[11px] font-bold text-[#9C7A54]">
                                 · {isFa ? 'هسته سیستم' : 'Core Engine'}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#4c5e56] flex flex-wrap items-center gap-3 tabular-nums">
+                          <div className="text-[11px] text-[#6E675F] flex flex-wrap items-center gap-3 tabular-nums">
                             <span>
                               {isFa ? 'موتور AR:' : 'Engine:'} <strong>{isFa ? baseInfo?.fa : baseInfo?.en}</strong>
                             </span>
@@ -3835,17 +4255,17 @@ export default function AdminPanel({
                               {isFa ? 'واحد:' : 'Unit:'} <strong>{cat.unitLabelFa || getBaseTypeDefaultUnit(cat.baseType).unitFa}</strong>
                             </span>
                             {cat.maxOrderQty != null && (
-                              <span className="rounded bg-[#edf2eb] px-1.5 py-0.5 font-bold text-[#304b3d]">
+                              <span className="rounded bg-[#EFEAE0] px-1.5 py-0.5 font-bold text-[#9C7A54]">
                                 {isFa ? `سقف ${cat.maxOrderQty}` : `Max ${cat.maxOrderQty}`}
                               </span>
                             )}
                             {cat.hasSizeVariants && (
-                              <span className="rounded bg-blue-50 border border-blue-200 px-1.5 py-0.5 font-bold text-blue-800">
+                              <span className="rounded bg-[#EAF1F8] border border-[#1F4E78]/25 px-1.5 py-0.5 font-bold text-[#1F4E78]">
                                 {isFa ? 'تنوع سایز/قیمت' : 'Size Variants'}
                               </span>
                             )}
                             {cat.priceInquiryOnly && (
-                              <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-800">
+                              <span className="rounded bg-[#FAF1E2] px-1.5 py-0.5 font-bold text-[#A66E24]">
                                 {isFa
                                   ? cat.showLastPriceOnInquiry
                                     ? 'استعلام قیمت (+آخرین قیمت)'
@@ -3873,8 +4293,8 @@ export default function AdminPanel({
                             }}
                             className={`min-h-9 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
                               cat.isActive
-                                ? 'border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c]'
-                                : 'border-[#dce4db] bg-white text-[#64756d]'
+                                ? 'border-[#E2DBD0] bg-[#EFE5D8] text-[#2F684E]'
+                                : 'border-[#E2DBD0] bg-white text-[#6E675F]'
                             }`}
                           >
                             {cat.isActive ? (isFa ? 'فعال' : 'Active') : isFa ? 'غیرفعال' : 'Inactive'}
@@ -3883,7 +4303,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() => openEditCategoryForm(cat)}
-                            className="min-h-9 px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#25332d] hover:border-[#304b3d] flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#1C1B18] hover:border-[#9C7A54] flex items-center gap-1.5 cursor-pointer"
                           >
                             <Edit className="w-3.5 h-3.5" />
                             <span>{isFa ? 'ویرایش و فیلترها' : 'Edit'}</span>
@@ -3920,7 +4340,7 @@ export default function AdminPanel({
                                   triggerFeedback(err?.message || 'Failed to delete category', true);
                                 }
                               }}
-                              className="min-h-9 p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                              className="min-h-9 p-2 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                               title={isFa ? 'حذف دسته' : 'Delete Category'}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -3938,18 +4358,18 @@ export default function AdminPanel({
           {/* SUB-TAB 2B-3: DYNAMIC HERO SLIDER & PER-BANNER GRADIENT MANAGER */}
           {catalogSubTab === 'banners' && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                   <div>
-                    <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-[#304b3d]" />
+                    <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#9C7A54]" />
                       <span>
                         {isFa
-                          ? 'مدیریت اسلایدر صفحه دکوراسیون و گرادیانت بنرها (DecorHero)'
-                          : 'Dynamic Decor Hero Slider & Gradient Manager'}
+                          ? 'مدیریت اسلایدر ویترین گالری و گرادیانت بنرها (DecorHero)'
+                          : 'Dynamic Gallery Hero Slider & Gradient Manager'}
                       </span>
                     </h3>
-                    <p className="text-xs text-[#64756d] mt-0.5">
+                    <p className="text-xs text-[#6E675F] mt-0.5">
                       {isFa
                         ? 'اسلایدهای بنر صفحه دکور، لینک مقصد، آپلود مستقیم تصویر و روشن/خاموش یا رنگ گرادیانت هر بنر را مدیریت کنید.'
                         : 'Manage hero slides, target destinations, local images, and per-banner gradient overlays.'}
@@ -3959,7 +4379,7 @@ export default function AdminPanel({
                   <button
                     type="button"
                     onClick={openCreateBannerForm}
-                    className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{isFa ? 'افزودن اسلاید جدید' : 'Add New Slide'}</span>
@@ -3969,10 +4389,10 @@ export default function AdminPanel({
                 {bannerEditorMode !== 'closed' && (
                   <form
                     onSubmit={handleSaveBanner}
-                    className="rounded-2xl border border-[#bdd1c3] bg-[#f7f6f2] p-4 space-y-4"
+                    className="rounded-2xl border border-[#E2DBD0] bg-[#F7F4EE] p-4 space-y-4"
                   >
-                    <div className="flex items-center justify-between pb-2 border-b border-[#dce4db]">
-                      <h4 className="text-xs font-black text-[#25332d]">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E2DBD0]">
+                      <h4 className="text-xs font-black text-[#1C1B18]">
                         {bannerEditorMode === 'create'
                           ? isFa
                             ? 'ایجاد اسلاید بنر جدید'
@@ -3987,17 +4407,18 @@ export default function AdminPanel({
                           setBannerEditorMode('closed');
                           setEditingBannerId(null);
                         }}
-                        className="p-1.5 rounded-lg text-[#64756d] hover:bg-white cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#6E675F] hover:bg-white cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
 
                     {/* Live Hero Preview */}
-                    <div className="relative isolate min-h-[210px] overflow-hidden rounded-2xl bg-[#263c35] border border-[#dce4db]">
+                    <div className="relative isolate min-h-[210px] overflow-hidden rounded-2xl bg-[#1C1B18] border border-[#E2DBD0]">
                       <img
                         src={bannerPreviewUrl || resolveHeroSlideImage(bannerImageUrl)}
                         alt=""
+                        referrerPolicy="no-referrer"
                         className="absolute inset-0 w-full h-full object-cover"
                       />
                       {bannerOverlayEnabled && (
@@ -4020,7 +4441,7 @@ export default function AdminPanel({
                           {bannerDescription && (
                             <p className="text-xs text-white/85 leading-relaxed">{bannerDescription}</p>
                           )}
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[11px] font-bold text-[#263c35]">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[11px] font-bold text-[#1C1B18]">
                             {bannerActionLabel || 'مشاهده'}
                           </span>
                         </div>
@@ -4029,20 +4450,20 @@ export default function AdminPanel({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'برچسب بالای بنر (اختیاری)' : 'Badge Label'}
                         </span>
                         <input
                           type="text"
                           value={bannerLabel}
                           onChange={(e) => setBannerLabel(e.target.value)}
-                          placeholder={isFa ? 'مثلاً: پاساژ دکوراسیون dotVisionX' : 'e.g. Featured Collection'}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          placeholder={isFa ? 'مثلاً: گالری هنر dotVisionX' : 'e.g. Featured Collection'}
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
 
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'عنوان اصلی بنر *' : 'Slide Title *'}
                         </span>
                         <input
@@ -4051,26 +4472,26 @@ export default function AdminPanel({
                           value={bannerTitle}
                           onChange={(e) => setBannerTitle(e.target.value)}
                           placeholder={isFa ? 'دنیایی از طرح‌ها، برای فضای زندگی شما' : 'Banner headline'}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
                     </div>
 
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">
+                      <span className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'توضیح زیر عنوان (اختیاری)' : 'Description'}
                       </span>
                       <textarea
                         rows={2}
                         value={bannerDescription}
                         onChange={(e) => setBannerDescription(e.target.value)}
-                        className="w-full rounded-xl border border-[#dce4db] bg-white px-3 py-2 text-xs text-[#25332d] resize-none"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-white px-3 py-2 text-xs text-[#1C1B18] resize-none"
                       />
                     </label>
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'متن دکمه CTA *' : 'Action Button Label'}
                         </span>
                         <input
@@ -4078,12 +4499,12 @@ export default function AdminPanel({
                           required
                           value={bannerActionLabel}
                           onChange={(e) => setBannerActionLabel(e.target.value)}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                         />
                       </label>
 
                       <label className="space-y-1 block">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'نوع مقصد دکمه' : 'Destination Type'}
                         </span>
                         <select
@@ -4094,9 +4515,9 @@ export default function AdminPanel({
                             if (nextType === 'studio') setBannerTargetValue('studio');
                             else if (nextType === 'premade-decor') setBannerTargetValue('premade-decor');
                             else if (nextType === 'category') setBannerTargetValue('categories');
-                            else setBannerTargetValue('/dotgallery/npv');
+                            else setBannerTargetValue('/dotgallery/dotvisionx');
                           }}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs font-bold text-[#25332d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs font-bold text-[#1C1B18]"
                         >
                           <option value="category">{isFa ? 'دسته‌بندی / ویترین آثار' : 'Category / Catalog'}</option>
                           <option value="premade-decor">{isFa ? 'نمایش آثار در دکور آماده' : 'Artwork in a Room'}</option>
@@ -4107,13 +4528,13 @@ export default function AdminPanel({
 
                       {bannerTargetType === 'category' ? (
                         <label className="space-y-1 block">
-                          <span className="text-xs font-bold text-[#4c5e56]">
+                          <span className="text-xs font-bold text-[#6E675F]">
                             {isFa ? 'مقصد دسته‌بندی' : 'Target Category'}
                           </span>
                           <select
                             value={bannerTargetValue}
                             onChange={(e) => setBannerTargetValue(e.target.value)}
-                            className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs font-bold text-[#25332d]"
+                            className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs font-bold text-[#1C1B18]"
                           >
                             <option value="categories">
                               {isFa ? 'بخش کل دسته‌بندی‌ها (#categories)' : 'All Categories Section'}
@@ -4127,7 +4548,7 @@ export default function AdminPanel({
                         </label>
                       ) : (
                         <label className="space-y-1 block">
-                          <span className="text-xs font-bold text-[#4c5e56]">
+                          <span className="text-xs font-bold text-[#6E675F]">
                             {isFa ? 'مقدار مسیر مقصد' : 'Target Value'}
                           </span>
                           <input
@@ -4136,32 +4557,32 @@ export default function AdminPanel({
                             disabled={bannerTargetType === 'studio' || bannerTargetType === 'premade-decor'}
                             value={bannerTargetValue}
                             onChange={(e) => setBannerTargetValue(e.target.value)}
-                            placeholder="/dotgallery/npv/rug"
-                            className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] disabled:opacity-60"
+                            placeholder="/dotgallery/dotvisionx/rug"
+                            className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] disabled:opacity-60"
                           />
                         </label>
                       )}
 
                       <div className="grid grid-cols-2 gap-2 items-end">
                         <label className="space-y-1 block">
-                          <span className="text-xs font-bold text-[#4c5e56]">
+                          <span className="text-xs font-bold text-[#6E675F]">
                             {isFa ? 'ترتیب' : 'Order'}
                           </span>
                           <input
                             type="number"
                             value={bannerSortOrder}
                             onChange={(e) => setBannerSortOrder(Number(e.target.value))}
-                            className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] tabular-nums"
+                            className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] tabular-nums"
                           />
                         </label>
 
-                        <label className="flex items-center gap-2 min-h-10 px-3 rounded-xl border border-[#dce4db] bg-white cursor-pointer">
+                        <label className="flex items-center gap-2 min-h-10 px-3 rounded-xl border border-[#E2DBD0] bg-white cursor-pointer">
                           <input
                             type="checkbox"
                             checked={bannerIsActive}
                             onChange={(e) => setBannerIsActive(e.target.checked)}
                           />
-                          <span className="text-xs font-bold text-[#25332d]">{isFa ? 'فعال' : 'Active'}</span>
+                          <span className="text-xs font-bold text-[#1C1B18]">{isFa ? 'فعال' : 'Active'}</span>
                         </label>
                       </div>
                     </div>
@@ -4169,12 +4590,12 @@ export default function AdminPanel({
                     {/* Gradient & Image Controls */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Per-Banner Gradient Control */}
-                      <div className="rounded-xl border border-[#dce4db] bg-white p-3.5 space-y-3">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-white p-3.5 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-black text-[#25332d]">
+                          <span className="text-xs font-black text-[#1C1B18]">
                             {isFa ? 'تنظیم گرادیانت رنگی روی تصویر این بنر' : 'Per-Banner Gradient Overlay'}
                           </span>
-                          <label className="flex items-center gap-2 text-xs font-bold text-[#304b3d] cursor-pointer">
+                          <label className="flex items-center gap-2 text-xs font-bold text-[#9C7A54] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={bannerOverlayEnabled}
@@ -4186,7 +4607,7 @@ export default function AdminPanel({
 
                         {bannerOverlayEnabled && (
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="flex items-center gap-2 min-h-9 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-2.5">
+                            <div className="flex items-center gap-2 min-h-9 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-2.5">
                               <input
                                 type="color"
                                 value={bannerOverlayColor}
@@ -4198,18 +4619,18 @@ export default function AdminPanel({
                                 dir="ltr"
                                 value={bannerOverlayColor}
                                 onChange={(e) => setBannerOverlayColor(e.target.value)}
-                                className="w-20 bg-transparent text-xs font-mono text-[#25332d] focus:outline-none"
+                                className="w-20 bg-transparent text-xs font-mono text-[#1C1B18] focus:outline-none"
                               />
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {['#14271e', '#1e293b', '#3b241d', '#2b1f3a', '#0f172a'].map((hex) => (
+                              {['#1C1B18', '#1e293b', '#3b241d', '#2b1f3a', '#0f172a'].map((hex) => (
                                 <button
                                   key={hex}
                                   type="button"
                                   onClick={() => setBannerOverlayColor(hex)}
                                   title={hex}
                                   className={`w-6 h-6 rounded-full border cursor-pointer ${
-                                    bannerOverlayColor.toLowerCase() === hex ? 'ring-2 ring-[#304b3d] border-white' : 'border-[#dce4db]'
+                                    bannerOverlayColor.toLowerCase() === hex ? 'ring-2 ring-[#2B2623] border-white' : 'border-[#E2DBD0]'
                                   }`}
                                   style={{ backgroundColor: hex }}
                                 />
@@ -4220,15 +4641,15 @@ export default function AdminPanel({
                       </div>
 
                       {/* Image Upload / Preset Selector */}
-                      <div className="rounded-xl border border-[#dce4db] bg-white p-3.5 space-y-2.5">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-white p-3.5 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-black text-[#25332d]">
+                          <span className="text-xs font-black text-[#1C1B18]">
                             {isFa ? 'تصویر پس‌زمینه بنر (آپلود محلی یا پیش‌فرض)' : 'Banner Image (Local Storage or Preset)'}
                           </span>
                           <button
                             type="button"
                             onClick={() => bannerFileInputRef.current?.click()}
-                            className="min-h-8 px-3 py-1 rounded-lg bg-[#304b3d] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-8 px-3 py-1 rounded-lg bg-[#2B2623] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                           >
                             <Upload className="w-3.5 h-3.5" />
                             <span>{isFa ? 'آپلود تصویر از سیستم' : 'Upload File'}</span>
@@ -4257,8 +4678,8 @@ export default function AdminPanel({
                               }}
                               className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
                                 !bannerSelectedFile && bannerImageUrl === presetKey
-                                  ? 'border-[#304b3d] bg-[#edf5ef] text-[#285e3c]'
-                                  : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56]'
+                                  ? 'border-[#2B2623] bg-[#EFE5D8] text-[#2F684E]'
+                                  : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F]'
                               }`}
                             >
                               {presetKey === 'preset:beige'
@@ -4277,7 +4698,7 @@ export default function AdminPanel({
                         </div>
 
                         {bannerSelectedFile ? (
-                          <div className="text-[11px] font-bold text-[#285e3c]">
+                          <div className="text-[11px] font-bold text-[#2F684E]">
                             {isFa
                               ? `فایل آماده آپلود به Storage: ${bannerSelectedFile.name}`
                               : `Ready to upload: ${bannerSelectedFile.name}`}
@@ -4289,27 +4710,27 @@ export default function AdminPanel({
                             value={bannerImageUrl}
                             onChange={(e) => setBannerImageUrl(e.target.value)}
                             placeholder="https://... or preset:beige"
-                            className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] font-mono text-[#25332d]"
+                            className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] font-mono text-[#1C1B18]"
                           />
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#dce4db]">
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2DBD0]">
                       <button
                         type="button"
                         onClick={() => {
                           setBannerEditorMode('closed');
                           setEditingBannerId(null);
                         }}
-                        className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                        className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
                       >
                         {isFa ? 'انصراف' : 'Cancel'}
                       </button>
                       <button
                         type="submit"
                         disabled={bannerSaving}
-                        className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                         <span>
@@ -4332,13 +4753,14 @@ export default function AdminPanel({
                     heroSlides.map((slide) => (
                       <div
                         key={slide.id}
-                        className="p-3.5 rounded-2xl border border-[#dce4db] bg-[#fbfbf9] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="p-3.5 rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] flex flex-col md:flex-row md:items-center justify-between gap-4"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="relative w-24 h-14 rounded-xl overflow-hidden shrink-0 border border-[#dce4db] bg-[#263c35]">
+                          <div className="relative w-24 h-14 rounded-xl overflow-hidden shrink-0 border border-[#E2DBD0] bg-[#1C1B18]">
                             <img
                               src={resolveHeroSlideImage(slide.imageUrl)}
                               alt=""
+                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />
                             {slide.overlayEnabled !== false && (
@@ -4351,15 +4773,15 @@ export default function AdminPanel({
 
                           <div className="space-y-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
-                              <span className="font-mono font-bold text-[#304b3d]">#{slide.sortOrder}</span>
-                              <span className="font-black text-[#25332d]">{slide.title}</span>
+                              <span className="font-mono font-bold text-[#9C7A54]">#{slide.sortOrder}</span>
+                              <span className="font-black text-[#1C1B18]">{slide.title}</span>
                               {!slide.isActive && (
-                                <span className="text-[11px] font-bold text-amber-700">
+                                <span className="text-[11px] font-bold text-[#A66E24]">
                                   · {isFa ? 'غیرفعال' : 'Inactive'}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#64756d] flex flex-wrap items-center gap-3">
+                            <div className="text-[11px] text-[#6E675F] flex flex-wrap items-center gap-3">
                               <span>
                                 {isFa ? 'دکمه:' : 'CTA:'} <strong>{slide.actionLabel}</strong>
                               </span>
@@ -4396,8 +4818,8 @@ export default function AdminPanel({
                             }}
                             className={`min-h-9 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
                               slide.isActive
-                                ? 'border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c]'
-                                : 'border-[#dce4db] bg-white text-[#64756d]'
+                                ? 'border-[#E2DBD0] bg-[#EFE5D8] text-[#2F684E]'
+                                : 'border-[#E2DBD0] bg-white text-[#6E675F]'
                             }`}
                           >
                             {slide.isActive ? (isFa ? 'فعال' : 'Active') : isFa ? 'غیرفعال' : 'Hidden'}
@@ -4406,7 +4828,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() => openEditBannerForm(slide)}
-                            className="min-h-9 px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#25332d] hover:border-[#304b3d] flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#1C1B18] hover:border-[#9C7A54] flex items-center gap-1.5 cursor-pointer"
                           >
                             <Edit className="w-3.5 h-3.5" />
                             <span>{isFa ? 'ویرایش' : 'Edit'}</span>
@@ -4433,7 +4855,7 @@ export default function AdminPanel({
                                 triggerFeedback(err?.message || 'Error deleting slide', true);
                               }
                             }}
-                            className="min-h-9 p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                            className="min-h-9 p-2 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                             title={isFa ? 'حذف اسلاید' : 'Delete Slide'}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -4442,7 +4864,7 @@ export default function AdminPanel({
                       </div>
                     ))
                   ) : (
-                    <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                    <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                       {isFa ? 'هنوز اسلاید سفارشی ثبت نشده است.' : 'No hero slides configured yet.'}
                     </div>
                   )}
@@ -4454,10 +4876,10 @@ export default function AdminPanel({
           {/* SUB-TAB 2C: ADMIN DIRECT UPLOAD */}
           {catalogSubTab === 'upload' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+              <div className="lg:col-span-7 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-[#304b3d]" />
-                  <h3 className="text-sm font-black text-[#25332d]">
+                  <Upload className="w-5 h-5 text-[#9C7A54]" />
+                  <h3 className="text-sm font-black text-[#1C1B18]">
                     {isFa ? 'ثبت مستقیم اثر با انتشار فوری' : 'Direct Admin Upload & Publish'}
                   </h3>
                 </div>
@@ -4465,7 +4887,7 @@ export default function AdminPanel({
                 <form onSubmit={handleAdminSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? '۱. انتخاب گالری مالک اثر:' : '1. Target Gallery Owner:'}
                       </label>
                       <select
@@ -4474,7 +4896,7 @@ export default function AdminPanel({
                           setAdminSellerId(e.target.value);
                           setAdminCollectionId('');
                         }}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18]"
                       >
                         <option value="system-preset">
                           {isFa ? 'کالکشن رسمی سامانه (dotVisionX Prime)' : 'System Preset (dotVisionX Prime)'}
@@ -4488,14 +4910,14 @@ export default function AdminPanel({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? 'کالکشن گالری (اختیاری):' : 'Gallery Collection (optional):'}
                       </label>
                       <select
                         value={adminCollectionId}
                         onChange={(e) => setAdminCollectionId(e.target.value)}
                         disabled={selectedAdminSellerCollections.length === 0}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d] disabled:opacity-60"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18] disabled:opacity-60"
                       >
                         <option value="">{isFa ? 'بدون کالکشن' : 'No Collection'}</option>
                         {selectedAdminSellerCollections.map((col) => (
@@ -4516,7 +4938,7 @@ export default function AdminPanel({
                       <>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                           <label className="space-y-1 block">
-                            <span className="text-xs font-bold text-[#4c5e56]">
+                            <span className="text-xs font-bold text-[#6E675F]">
                               {adminCatRules.priceInquiryOnly
                                 ? isFa
                                   ? 'قیمت مرجع (اختیاری - دسته استعلامی)'
@@ -4531,35 +4953,35 @@ export default function AdminPanel({
                               step="1"
                               value={adminPrice}
                               onChange={(e) => setAdminPrice(e.target.value)}
-                              className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d] tabular-nums"
+                              className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18] tabular-nums"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'نام فارسی اثر *' : 'Title (FA) *'}</span>
+                            <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'نام فارسی اثر *' : 'Title (FA) *'}</span>
                             <input
                               type="text"
                               value={adminTitleFa}
                               onChange={(e) => setAdminTitleFa(e.target.value)}
                               required
-                              className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'نام انگلیسی اثر *' : 'Title (EN) *'}</span>
+                            <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'نام انگلیسی اثر *' : 'Title (EN) *'}</span>
                             <input
                               type="text"
                               dir="ltr"
                               value={adminTitleEn}
                               onChange={(e) => setAdminTitleEn(e.target.value)}
                               required
-                              className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3">
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa ? `واحد اختصاصی اثر (پیش‌فرض: ${adminCatRules.unitLabelFa})` : 'Unit Override (FA)'}
                             </span>
                             <input
@@ -4567,11 +4989,11 @@ export default function AdminPanel({
                               value={adminUnitLabelFa}
                               onChange={(e) => setAdminUnitLabelFa(e.target.value)}
                               placeholder={adminCatRules.unitLabelFa}
-                              className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa ? `واحد انگلیسی (پیش‌فرض: ${adminCatRules.unitLabelEn})` : 'Unit Override (EN)'}
                             </span>
                             <input
@@ -4580,11 +5002,11 @@ export default function AdminPanel({
                               value={adminUnitLabelEn}
                               onChange={(e) => setAdminUnitLabelEn(e.target.value)}
                               placeholder={adminCatRules.unitLabelEn}
-                              className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                              className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                             />
                           </label>
                           <label className="space-y-1 block">
-                            <span className="text-[11px] font-bold text-[#4c5e56]">
+                            <span className="text-[11px] font-bold text-[#6E675F]">
                               {isFa
                                 ? `سقف تعداد سفارش (پیش‌فرض: ${adminCatRules.maxOrderQty ?? 'نامحدود'})`
                                 : 'Max Order Qty Override'}
@@ -4596,16 +5018,16 @@ export default function AdminPanel({
                               value={adminMaxOrderQty}
                               onChange={(e) => setAdminMaxOrderQty(e.target.value)}
                               placeholder={adminCatRules.maxOrderQty != null ? String(adminCatRules.maxOrderQty) : (isFa ? 'نامحدود' : 'Unlimited')}
-                              className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] tabular-nums"
+                              className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] tabular-nums"
                             />
                           </label>
                         </div>
 
                         {(categories.find((c) => c.slug === adminCategory)?.hasSizeVariants || adminSizeVariants.length > 0) && (
-                          <div className="rounded-xl border border-[#bdd1c3] bg-[#edf5ef]/60 p-3 space-y-2.5">
+                          <div className="rounded-xl border border-[#E2DBD0] bg-[#EFE5D8]/60 p-3 space-y-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-black text-[#25332d] flex items-center gap-1.5">
-                                <Layers className="w-3.5 h-3.5 text-[#304b3d]" />
+                              <span className="text-xs font-black text-[#1C1B18] flex items-center gap-1.5">
+                                <Layers className="w-3.5 h-3.5 text-[#9C7A54]" />
                                 <span>
                                   {isFa
                                     ? 'سایزها و قیمت‌های متنوع اثر (اختیاری)'
@@ -4626,7 +5048,7 @@ export default function AdminPanel({
                                     },
                                   ])
                                 }
-                                className="px-2.5 py-1.5 rounded-lg bg-[#304b3d] hover:bg-[#24392e] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>{isFa ? 'افزودن سایز و قیمت' : 'Add Variant'}</span>
@@ -4636,10 +5058,10 @@ export default function AdminPanel({
                             {adminSizeVariants.map((variant, idx) => (
                               <div
                                 key={variant.id}
-                                className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-[#dce4db] bg-white p-2.5"
+                                className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-[#E2DBD0] bg-white p-2.5"
                               >
                                 <label className="sm:col-span-4 space-y-1 block">
-                                  <span className="text-[10px] font-bold text-[#4c5e56]">
+                                  <span className="text-[10px] font-bold text-[#6E675F]">
                                     {isFa ? 'نام سایز' : 'Size Label'}
                                   </span>
                                   <input
@@ -4651,11 +5073,11 @@ export default function AdminPanel({
                                       )
                                     }
                                     placeholder={isFa ? 'مثلاً ۵۰ × ۷۰ سانتی‌متر' : 'e.g. 50 × 70 cm'}
-                                    className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-xs text-[#25332d]"
+                                    className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-xs text-[#1C1B18]"
                                   />
                                 </label>
                                 <label className="sm:col-span-2 space-y-1 block">
-                                  <span className="text-[10px] font-bold text-[#4c5e56]">{isFa ? 'عرض' : 'W'}</span>
+                                  <span className="text-[10px] font-bold text-[#6E675F]">{isFa ? 'عرض' : 'W'}</span>
                                   <input
                                     type="number"
                                     min="1"
@@ -4665,11 +5087,11 @@ export default function AdminPanel({
                                         prev.map((r, i) => (i === idx ? { ...r, widthCm: Number(e.target.value) || 0 } : r))
                                       )
                                     }
-                                    className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-xs text-[#25332d] tabular-nums"
+                                    className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-xs text-[#1C1B18] tabular-nums"
                                   />
                                 </label>
                                 <label className="sm:col-span-2 space-y-1 block">
-                                  <span className="text-[10px] font-bold text-[#4c5e56]">{isFa ? 'طول' : 'H'}</span>
+                                  <span className="text-[10px] font-bold text-[#6E675F]">{isFa ? 'طول' : 'H'}</span>
                                   <input
                                     type="number"
                                     min="1"
@@ -4679,11 +5101,11 @@ export default function AdminPanel({
                                         prev.map((r, i) => (i === idx ? { ...r, heightCm: Number(e.target.value) || 0 } : r))
                                       )
                                     }
-                                    className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-xs text-[#25332d] tabular-nums"
+                                    className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-xs text-[#1C1B18] tabular-nums"
                                   />
                                 </label>
                                 <label className="sm:col-span-3 space-y-1 block">
-                                  <span className="text-[10px] font-bold text-[#4c5e56]">{isFa ? 'قیمت (تومان)' : 'Price'}</span>
+                                  <span className="text-[10px] font-bold text-[#6E675F]">{isFa ? 'قیمت (تومان)' : 'Price'}</span>
                                   <input
                                     type="number"
                                     min="0"
@@ -4693,14 +5115,14 @@ export default function AdminPanel({
                                         prev.map((r, i) => (i === idx ? { ...r, price: Number(e.target.value) || 0 } : r))
                                       )
                                     }
-                                    className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-xs text-[#25332d] tabular-nums"
+                                    className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-xs text-[#1C1B18] tabular-nums"
                                   />
                                 </label>
                                 <div className="sm:col-span-1 flex justify-end">
                                   <button
                                     type="button"
                                     onClick={() => setAdminSizeVariants((prev) => prev.filter((_, i) => i !== idx))}
-                                    className="p-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                    className="p-2 rounded-lg bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -4715,29 +5137,29 @@ export default function AdminPanel({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'توضیحات فارسی' : 'Description (FA)'}</span>
+                      <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'توضیحات فارسی' : 'Description (FA)'}</span>
                       <textarea
                         value={adminDescFa}
                         onChange={(e) => setAdminDescFa(e.target.value)}
                         rows={2}
-                        className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d] resize-none"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18] resize-none"
                       />
                     </label>
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'توضیحات انگلیسی' : 'Description (EN)'}</span>
+                      <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'توضیحات انگلیسی' : 'Description (EN)'}</span>
                       <textarea
                         dir="ltr"
                         value={adminDescEn}
                         onChange={(e) => setAdminDescEn(e.target.value)}
                         rows={2}
-                        className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d] resize-none"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18] resize-none"
                       />
                     </label>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'دسته‌بندی' : 'Category'}</span>
+                      <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'دسته‌بندی' : 'Category'}</span>
                       <select
                         value={adminCategory}
                         onChange={(e) => {
@@ -4748,7 +5170,7 @@ export default function AdminPanel({
                             setAdminMaterial(nextMats[0].value);
                           }
                         }}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
                       >
                         {categories.map((cat) => (
                           <option key={cat.slug} value={cat.slug}>
@@ -4758,11 +5180,11 @@ export default function AdminPanel({
                       </select>
                     </label>
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">{isFa ? 'متریال' : 'Material'}</span>
+                      <span className="text-xs font-bold text-[#6E675F]">{isFa ? 'متریال' : 'Material'}</span>
                       <select
                         value={adminMaterial}
                         onChange={(e) => setAdminMaterial(e.target.value)}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
                       >
                         {adminMaterials.map((mat) => (
                           <option key={mat.value} value={mat.value}>
@@ -4772,24 +5194,24 @@ export default function AdminPanel({
                       </select>
                     </label>
                     <div className="space-y-1">
-                      <span className="text-xs font-bold text-[#4c5e56] block">{isFa ? 'رنگ شاخص' : 'Color'}</span>
-                      <div className="flex items-center gap-2 min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-2.5">
+                      <span className="text-xs font-bold text-[#6E675F] block">{isFa ? 'رنگ شاخص' : 'Color'}</span>
+                      <div className="flex items-center gap-2 min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-2.5">
                         <input
                           type="color"
                           value={adminColor}
                           onChange={(e) => setAdminColor(e.target.value)}
                           className="w-7 h-6 rounded cursor-pointer bg-transparent border-0"
                         />
-                        <span className="text-[11px] font-mono text-[#4c5e56] uppercase">{adminColor}</span>
+                        <span className="text-[11px] font-mono text-[#6E675F] uppercase">{adminColor}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-[#4c5e56] block">
+                    <span className="text-xs font-bold text-[#6E675F] block">
                       {isFa ? '۲. هشتگ‌های استاندارد:' : '2. Predefined Tags:'}
                     </span>
-                    <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3">
+                    <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3">
                       {predefinedTags.map((tag, idx) => {
                         const tagValue = resolveAdminTagLabel(tag);
                         if (!tagValue) return null;
@@ -4800,7 +5222,7 @@ export default function AdminPanel({
                             type="button"
                             onClick={() => handleToggleAdminTag(tagValue)}
                             className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                              isSelected ? 'bg-[#304b3d] text-white border-[#304b3d]' : 'bg-white text-[#4c5e56] border-[#dce4db]'
+                              isSelected ? 'bg-[#2B2623] text-white border-[#2B2623]' : 'bg-white text-[#6E675F] border-[#E2DBD0]'
                             }`}
                           >
                             #{tagValue}
@@ -4813,7 +5235,7 @@ export default function AdminPanel({
                   <button
                     type="submit"
                     disabled={adminSubmitting}
-                    className="w-full min-h-11 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="w-full min-h-11 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <Upload className="w-4 h-4" />
                     <span>
@@ -4830,20 +5252,20 @@ export default function AdminPanel({
               </div>
 
               <div className="lg:col-span-5 space-y-4">
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-                  <h4 className="text-xs font-black text-[#25332d]">{isFa ? 'تصویر اثر' : 'Artwork Image'}</h4>
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+                  <h4 className="text-xs font-black text-[#1C1B18]">{isFa ? 'تصویر اثر' : 'Artwork Image'}</h4>
                   <div
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={handleAdminDrop}
                     onClick={() => adminFileInputRef.current?.click()}
-                    className="border-2 border-dashed border-[#bdd1c3] hover:border-[#304b3d] rounded-2xl p-6 text-center cursor-pointer bg-[#f7f6f2] relative aspect-[4/3] flex flex-col items-center justify-center overflow-hidden"
+                    className="border-2 border-dashed border-[#E2DBD0] hover:border-[#9C7A54] rounded-2xl p-6 text-center cursor-pointer bg-[#F7F4EE] relative aspect-[4/3] flex flex-col items-center justify-center overflow-hidden"
                   >
                     {adminUploadedImage ? (
-                      <img src={adminUploadedImage} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
+                      <img src={adminUploadedImage} alt="Preview" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" />
                     ) : (
                       <>
-                        <Upload className="w-9 h-9 text-[#526e5c]" />
-                        <p className="text-xs text-[#4c5e56] mt-2">
+                        <Upload className="w-9 h-9 text-[#6E675F]" />
+                        <p className="text-xs text-[#6E675F] mt-2">
                           {isFa ? 'تصویر را بکشید یا برای انتخاب کلیک کنید.' : 'Drag & drop image or click to browse.'}
                         </p>
                       </>
@@ -4858,22 +5280,80 @@ export default function AdminPanel({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-                  <h4 className="text-xs font-black text-[#25332d]">
-                    {isFa ? 'پیش‌نمایش کارت اثر' : 'Card Preview'}
-                  </h4>
-                  <div className="p-3.5 rounded-xl border border-[#dce4db] bg-[#fbfbf9] space-y-2">
-                    <div className="aspect-[4/3] rounded-lg overflow-hidden bg-[#f7f6f2] flex items-center justify-center">
-                      {adminUploadedImage ? (
-                        <img src={adminUploadedImage} alt="Live preview" className="w-full h-full object-cover" />
-                      ) : (
-                        <ImageIcon className="w-8 h-8 text-[#91ad98]" />
+                {adminIsSculpture && (
+                  <div className="rounded-2xl border border-[#9C7A54]/45 bg-[#FAF7F2] p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-black text-[#1C1B18] flex items-center gap-1.5">
+                        <Box className="w-4 h-4 text-[#9C7A54]" />
+                        <span>{isFa ? 'فایل سه‌بعدی مجسمه (.glb) *' : '3D Sculpture Model (.glb) *'}</span>
+                      </h4>
+                      {adminGlbSelectedFile && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#EFE5D8] text-[11px] font-bold text-[#7D5F3E] tabular-nums" dir="ltr">
+                          {formatGlbSizeMb(adminGlbSelectedFile.size)}
+                        </span>
                       )}
                     </div>
-                    <div className="text-xs font-bold text-[#25332d]">
+                    <div
+                      onClick={() => adminGlbFileInputRef.current?.click()}
+                      className="border-2 border-dashed border-[#9C7A54]/40 hover:border-[#2B2623] rounded-2xl p-4 text-center cursor-pointer bg-white space-y-2"
+                    >
+                      {adminGlbPreviewUrl && adminGlbSelectedFile ? (
+                        <div className="space-y-2">
+                          <div className="h-44 w-full rounded-xl overflow-hidden border border-[#E2DBD0] bg-[#1C1B18]">
+                            {React.createElement('model-viewer', {
+                              src: adminGlbPreviewUrl,
+                              alt: adminTitleFa || adminTitleEn || 'Sculpture 3D Model',
+                              'camera-controls': true,
+                              'auto-rotate': true,
+                              'shadow-intensity': '1',
+                              style: { width: '100%', height: '100%' },
+                            })}
+                          </div>
+                          <div className="text-[11px] font-bold text-[#2F684E] tabular-nums">
+                            {adminGlbSelectedFile.name} · {formatGlbSizeMb(adminGlbSelectedFile.size)}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="py-3 space-y-1">
+                          <Box className="w-7 h-7 text-[#9C7A54] mx-auto" />
+                          <p className="text-xs font-bold text-[#1C1B18]">
+                            {isFa ? 'انتخاب فایل .glb مجسمه' : 'Choose .glb 3D file'}
+                          </p>
+                          <p className="text-[10px] text-[#6E675F]">
+                            {isFa ? 'حجم دقیق فایل به مگابایت پس از آپلود ذخیره می‌شود.' : 'Exact MB size will be recorded automatically.'}
+                          </p>
+                        </div>
+                      )}
+                      <input
+                        type="file"
+                        ref={adminGlbFileInputRef}
+                        onChange={(e) => {
+                          void handleAdminGlbSelect(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                        accept={GLB_INPUT_ACCEPT}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+                  <h4 className="text-xs font-black text-[#1C1B18]">
+                    {isFa ? 'پیش‌نمایش کارت اثر' : 'Card Preview'}
+                  </h4>
+                  <div className="p-3.5 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] space-y-2">
+                    <div className="aspect-[4/3] rounded-lg overflow-hidden bg-[#F7F4EE] flex items-center justify-center">
+                      {adminUploadedImage ? (
+                        <img src={adminUploadedImage} alt="Live preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      ) : (
+                        <ImageIcon className="w-8 h-8 text-[#9C7A54]" />
+                      )}
+                    </div>
+                    <div className="text-xs font-bold text-[#1C1B18]">
                       {isFa ? adminTitleFa || 'عنوان فارسی طرح' : adminTitleEn || 'English Title'}
                     </div>
-                    <div className="text-[11px] text-[#64756d] flex items-center gap-1.5">
+                    <div className="text-[11px] text-[#6E675F] flex items-center gap-1.5">
                       <span>
                         {(() => {
                           const def = resolveCategoryDef(adminCategory, categories);
@@ -4883,7 +5363,7 @@ export default function AdminPanel({
                       <span>·</span>
                       <span>{adminMaterial}</span>
                       <span
-                        className="w-3 h-3 rounded-full border border-[#dce4db] inline-block"
+                        className="w-3 h-3 rounded-full border border-[#E2DBD0] inline-block"
                         style={{ backgroundColor: adminColor }}
                       />
                     </div>
@@ -4897,52 +5377,52 @@ export default function AdminPanel({
           {catalogSubTab === 'analytics' && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                <div className="md:col-span-7 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                  <div className="flex items-center gap-2 text-[#304b3d]">
+                <div className="md:col-span-7 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                  <div className="flex items-center gap-2 text-[#9C7A54]">
                     <TrendingUp className="w-5 h-5" />
-                    <h3 className="text-sm font-black text-[#25332d]">
+                    <h3 className="text-sm font-black text-[#1C1B18]">
                       {isFa ? 'شاخص‌های کلیدی تعامل و بازدید' : 'Platform Engagement KPIs'}
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] text-center">
-                      <span className="text-[11px] text-[#64756d] block">{isFa ? 'کل تعاملات' : 'Interactions'}</span>
-                      <div className="text-xl font-black text-[#25332d] mt-1 tabular-nums">{totalInteractions}</div>
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] text-center">
+                      <span className="text-[11px] text-[#6E675F] block">{isFa ? 'کل تعاملات' : 'Interactions'}</span>
+                      <div className="text-xl font-black text-[#1C1B18] mt-1 tabular-nums">{totalInteractions}</div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] text-center">
-                      <span className="text-[11px] text-[#64756d] block">{isFa ? 'تعداد آثار' : 'Artworks'}</span>
-                      <div className="text-xl font-black text-[#304b3d] mt-1 tabular-nums">{products.length}</div>
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] text-center">
+                      <span className="text-[11px] text-[#6E675F] block">{isFa ? 'تعداد آثار' : 'Artworks'}</span>
+                      <div className="text-xl font-black text-[#9C7A54] mt-1 tabular-nums">{products.length}</div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] text-center">
-                      <span className="text-[11px] text-[#64756d] block">{isFa ? 'گالری‌های فعال' : 'Active Galleries'}</span>
-                      <div className="text-xl font-black text-[#304b3d] mt-1 tabular-nums">{sellersList.length}</div>
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] text-center">
+                      <span className="text-[11px] text-[#6E675F] block">{isFa ? 'گالری‌های فعال' : 'Active Galleries'}</span>
+                      <div className="text-xl font-black text-[#9C7A54] mt-1 tabular-nums">{sellersList.length}</div>
                     </div>
                   </div>
 
                   <div className="space-y-2 pt-2">
-                    <span className="text-xs font-bold text-[#4c5e56] block">
+                    <span className="text-xs font-bold text-[#6E675F] block">
                       {isFa ? 'هشتگ‌های پربازدید کاربران:' : 'Top User Hashtags:'}
                     </span>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {sortedTags.map(([tag, count]) => {
                         const pct = Math.min(100, (count / (totalInteractions || 1)) * 100);
                         return (
-                          <div key={tag} className="space-y-1 rounded-xl border border-[#eceee9] bg-[#fbfbf9] p-2.5">
+                          <div key={tag} className="space-y-1 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-[#25332d]">#{tag}</span>
-                              <span className="text-[#64756d] tabular-nums">
+                              <span className="font-bold text-[#1C1B18]">#{tag}</span>
+                              <span className="text-[#6E675F] tabular-nums">
                                 {count} {isFa ? 'تعامل' : 'hits'}
                               </span>
                             </div>
-                            <div className="w-full bg-[#e6ebe4] h-1.5 rounded-full overflow-hidden">
-                              <div className="h-full bg-[#304b3d]" style={{ width: `${Math.max(8, pct)}%` }} />
+                            <div className="w-full bg-[#E2DBD0] h-1.5 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#2B2623]" style={{ width: `${Math.max(8, pct)}%` }} />
                             </div>
                           </div>
                         );
                       })}
                       {sortedTags.length === 0 && (
-                        <div className="text-xs text-[#64756d] text-center py-6">
+                        <div className="text-xs text-[#6E675F] text-center py-6">
                           {isFa ? 'هنوز تعاملی ثبت نشده است.' : 'No hashtag interactions logged yet.'}
                         </div>
                       )}
@@ -4951,28 +5431,28 @@ export default function AdminPanel({
                 </div>
 
                 {/* Accurate PostgreSQL & Local Storage Status */}
-                <div className="md:col-span-5 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                  <div className="flex items-center gap-2 text-[#304b3d]">
+                <div className="md:col-span-5 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                  <div className="flex items-center gap-2 text-[#9C7A54]">
                     <Database className="w-5 h-5" />
-                    <h3 className="text-sm font-black text-[#25332d]">
+                    <h3 className="text-sm font-black text-[#1C1B18]">
                       {isFa ? 'زیرساخت PostgreSQL و فضای فایل محلی' : 'PostgreSQL & Local Media Infrastructure'}
                     </h3>
                   </div>
 
-                  <p className="text-xs text-[#64756d] leading-relaxed">
+                  <p className="text-xs text-[#6E675F] leading-relaxed">
                     {isFa
                       ? 'احراز هویت، نشست‌ها، کاتالوگ، سفارش‌ها و کدهای OTP روی PostgreSQL و تصاویر باینری روی دیسک سرور (مسیر /media) نگهداری می‌شوند.'
                       : 'Auth, sessions, catalog, orders, and OTP challenges run on PostgreSQL with binary media stored in /media (APP_DATA_DIR/uploads).'}
                   </p>
 
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-3 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <span className="text-[11px] text-[#64756d] block">{isFa ? 'مسیر ذخیره رسانه:' : 'Media Route:'}</span>
-                      <span className="font-bold text-[#25332d] font-mono">/media/uploads</span>
+                    <div className="p-3 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <span className="text-[11px] text-[#6E675F] block">{isFa ? 'مسیر ذخیره رسانه:' : 'Media Route:'}</span>
+                      <span className="font-bold text-[#1C1B18] font-mono">/media/uploads</span>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <span className="text-[11px] text-[#64756d] block">{isFa ? 'تصاویر روی دیسک سرور:' : 'Local Media Items:'}</span>
-                      <span className="font-bold text-[#304b3d] tabular-nums">
+                    <div className="p-3 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <span className="text-[11px] text-[#6E675F] block">{isFa ? 'تصاویر روی دیسک سرور:' : 'Local Media Items:'}</span>
+                      <span className="font-bold text-[#9C7A54] tabular-nums">
                         {products.filter((p) => p.imageUrl && p.imageUrl.startsWith('/media/')).length}{' '}
                         {isFa ? 'تصویر' : 'items'}
                       </span>
@@ -4983,15 +5463,15 @@ export default function AdminPanel({
                     {['LOCAL_AUTH_MODE', 'VITE_LOCAL_AUTH', 'KAFPOOSH_DB_HOST', 'APP_DATA_DIR'].map((key) => (
                       <div
                         key={key}
-                        className="flex items-center justify-between p-2 bg-[#f7f6f2] border border-[#dce4db] rounded-xl"
+                        className="flex items-center justify-between p-2 bg-[#F7F4EE] border border-[#E2DBD0] rounded-xl"
                       >
-                        <span className="text-[#25332d]">{key}</span>
+                        <span className="text-[#1C1B18]">{key}</span>
                         <button
                           type="button"
                           onClick={() => handleCopy(key)}
-                          className="p-1 rounded hover:bg-white text-[#4c5e56] cursor-pointer"
+                          className="p-1 rounded hover:bg-white text-[#6E675F] cursor-pointer"
                         >
-                          {copiedId === key ? <Check className="w-3.5 h-3.5 text-[#285e3c]" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedId === key ? <Check className="w-3.5 h-3.5 text-[#2F684E]" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     ))}
@@ -5000,10 +5480,10 @@ export default function AdminPanel({
               </div>
 
               {/* Granular Product Stats */}
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-[#304b3d]" />
+                  <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-[#9C7A54]" />
                     <span>{isFa ? 'آمار بازدید و شبیه‌سازی به تفکیک اثر' : 'Per-Artwork Interaction Metrics'}</span>
                   </h3>
                   <input
@@ -5011,7 +5491,7 @@ export default function AdminPanel({
                     placeholder={isFa ? 'جستجوی اثر...' : 'Search artwork...'}
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
-                    className="min-h-9 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d] w-full sm:w-64"
+                    className="min-h-9 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18] w-full sm:w-64"
                   />
                 </div>
 
@@ -5021,42 +5501,42 @@ export default function AdminPanel({
                     return (
                       <div
                         key={prod.id}
-                        className="p-3 rounded-xl border border-[#dce4db] bg-[#fbfbf9] flex flex-col md:flex-row md:items-center justify-between gap-3"
+                        className="p-3 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] flex flex-col md:flex-row md:items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-[#f7f6f2] border border-[#dce4db] flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-[#F7F4EE] border border-[#E2DBD0] flex items-center justify-center">
                             {prod.imageUrl ? (
-                              <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                              <img src={prod.imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                             ) : (
-                              <ImageIcon className="w-4 h-4 text-[#84958c]" />
+                              <ImageIcon className="w-4 h-4 text-[#8A8177]" />
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#25332d] truncate">
+                            <div className="text-xs font-bold text-[#1C1B18] truncate">
                               {isFa ? prod.titleFa : prod.titleEn}
                             </div>
-                            <span className="text-[11px] text-[#64756d]">
+                            <span className="text-[11px] text-[#6E675F]">
                               {artworkCategoryLabel(prod)} · {artworkMaterialLabel(prod)}
                             </span>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-4 gap-2 text-center shrink-0 tabular-nums">
-                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dce4db]">
-                            <span className="text-[10px] text-[#64756d] block">{isFa ? 'کل' : 'Total'}</span>
-                            <span className="text-xs font-black text-[#25332d]">{stats.total}</span>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DBD0]">
+                            <span className="text-[10px] text-[#6E675F] block">{isFa ? 'کل' : 'Total'}</span>
+                            <span className="text-xs font-black text-[#1C1B18]">{stats.total}</span>
                           </div>
-                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dce4db]">
-                            <span className="text-[10px] text-[#64756d] block">{isFa ? 'کلیک' : 'Clicks'}</span>
-                            <span className="text-xs font-black text-[#304b3d]">{stats.click}</span>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DBD0]">
+                            <span className="text-[10px] text-[#6E675F] block">{isFa ? 'کلیک' : 'Clicks'}</span>
+                            <span className="text-xs font-black text-[#9C7A54]">{stats.click}</span>
                           </div>
-                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dce4db]">
-                            <span className="text-[10px] text-[#64756d] block">{isFa ? 'شبیه‌سازی' : '3D'}</span>
-                            <span className="text-xs font-black text-[#304b3d]">{stats.simulate}</span>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DBD0]">
+                            <span className="text-[10px] text-[#6E675F] block">{isFa ? 'شبیه‌سازی' : '3D'}</span>
+                            <span className="text-xs font-black text-[#9C7A54]">{stats.simulate}</span>
                           </div>
-                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#dce4db]">
-                            <span className="text-[10px] text-[#64756d] block">{isFa ? 'علاقه' : 'Favs'}</span>
-                            <span className="text-xs font-black text-[#304b3d]">{stats.favorite}</span>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DBD0]">
+                            <span className="text-[10px] text-[#6E675F] block">{isFa ? 'علاقه' : 'Favs'}</span>
+                            <span className="text-xs font-black text-[#9C7A54]">{stats.favorite}</span>
                           </div>
                         </div>
                       </div>
@@ -5070,10 +5550,10 @@ export default function AdminPanel({
           {/* SUB-TAB 2E: POSTGRESQL & MEDIA STORAGE MAINTENANCE + BACKUP TOOLS */}
           {catalogSubTab === 'maintenance' && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-5">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-5">
                 <div className="flex items-center gap-2">
-                  <HardDrive className="w-5 h-5 text-[#304b3d]" />
-                  <h3 className="text-sm font-black text-[#25332d]">
+                  <HardDrive className="w-5 h-5 text-[#9C7A54]" />
+                  <h3 className="text-sm font-black text-[#1C1B18]">
                     {isFa
                       ? 'سلامت پایگاه‌داده PostgreSQL و حافظه رسانه سرور'
                       : 'PostgreSQL & Local Media Storage Health'}
@@ -5081,34 +5561,34 @@ export default function AdminPanel({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
-                  <div className="p-4 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                    <span className="text-xs text-[#64756d] block">{isFa ? 'کل آثار:' : 'Total Artworks:'}</span>
-                    <span className="text-xl font-black text-[#25332d]">{products.length}</span>
+                  <div className="p-4 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                    <span className="text-xs text-[#6E675F] block">{isFa ? 'کل آثار:' : 'Total Artworks:'}</span>
+                    <span className="text-xl font-black text-[#1C1B18]">{products.length}</span>
                   </div>
-                  <div className="p-4 rounded-xl bg-[#edf5ef] border border-[#bdd1c3]">
-                    <span className="text-xs text-[#285e3c] block">{isFa ? 'تصاویر ذخیره شده در /media:' : 'Local /media Hosted:'}</span>
-                    <span className="text-xl font-black text-[#285e3c]">
+                  <div className="p-4 rounded-xl bg-[#EFE5D8] border border-[#E2DBD0]">
+                    <span className="text-xs text-[#2F684E] block">{isFa ? 'تصاویر ذخیره شده در /media:' : 'Local /media Hosted:'}</span>
+                    <span className="text-xl font-black text-[#2F684E]">
                       {products.filter((p) => p.imageUrl && p.imageUrl.startsWith('/media/')).length}
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                    <span className="text-xs text-[#64756d] block">{isFa ? 'دسته‌ها / کالکشن‌ها:' : 'Categories / Collections:'}</span>
-                    <span className="text-xl font-black text-[#25332d]">
+                  <div className="p-4 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                    <span className="text-xs text-[#6E675F] block">{isFa ? 'دسته‌ها / کالکشن‌ها:' : 'Categories / Collections:'}</span>
+                    <span className="text-xl font-black text-[#1C1B18]">
                       {categories.length} / {storeCollections.length}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#f7f6f2] border border-[#dce4db] space-y-1.5">
-                  <div className="text-xs font-black text-[#25332d] flex items-center gap-2">
-                    <Database className="w-4 h-4 text-[#304b3d]" />
+                <div className="p-4 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-1.5">
+                  <div className="text-xs font-black text-[#1C1B18] flex items-center gap-2">
+                    <Database className="w-4 h-4 text-[#9C7A54]" />
                     <span>
                       {isFa
                         ? 'ذخیره‌سازی استاندارد باینری روی دیسک سرور (بدون Base64)'
                         : 'Direct Local Binary Media Pipeline (No Base64)'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64756d] leading-relaxed">
+                  <p className="text-xs text-[#6E675F] leading-relaxed">
                     {isFa
                       ? 'تمامی تصاویر آپلودشده با احراز هویت سرور، فشرده‌سازی شده و به‌صورت فایل باینری در مسیر محلی APP_DATA_DIR/uploads (آدرس /media/) ذخیره می‌شوند.'
                       : 'All uploaded media files are compressed into binary files and saved directly in APP_DATA_DIR/uploads under /media/ without Base64 bloat.'}
@@ -5116,10 +5596,10 @@ export default function AdminPanel({
                 </div>
 
                 {/* Live Security & PostgreSQL Readiness Diagnostic */}
-                <div className="p-4 rounded-xl bg-white border border-[#dce4db] space-y-3">
+                <div className="p-4 rounded-xl bg-white border border-[#E2DBD0] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-black text-[#25332d]">
-                      <Shield className="w-4 h-4 text-[#304b3d]" />
+                    <div className="flex items-center gap-2 text-xs font-black text-[#1C1B18]">
+                      <Shield className="w-4 h-4 text-[#9C7A54]" />
                       <span>
                         {isFa
                           ? 'چک‌لیست زنده امنیت و آمادگی سرور Docker / PostgreSQL'
@@ -5130,7 +5610,7 @@ export default function AdminPanel({
                       type="button"
                       onClick={handleCheckSecurityReadiness}
                       disabled={readinessLoading}
-                      className="px-3 py-1.5 rounded-lg bg-[#eef2ed] hover:bg-[#dce4db] text-[#25332d] text-[11px] font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#E2DBD0] hover:bg-[#E2DBD0] text-[#1C1B18] text-[11px] font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${readinessLoading ? 'animate-spin' : ''}`} />
                       <span>{isFa ? 'بررسی وضعیت فعلی' : 'Run Readiness Check'}</span>
@@ -5191,8 +5671,8 @@ export default function AdminPanel({
                           key={idx}
                           className={`px-3 py-2 rounded-lg border flex items-center justify-between gap-2 ${
                             item.ok
-                              ? 'bg-[#edf5ef] border-[#bdd1c3] text-[#285e3c]'
-                              : 'bg-amber-50 border-amber-200 text-amber-900'
+                              ? 'bg-[#EFE5D8] border-[#E2DBD0] text-[#2F684E]'
+                              : 'bg-[#FAF1E2] border-[#A66E24]/30 text-[#7A4E16]'
                           }`}
                         >
                           <span className="font-bold">{item.label}</span>
@@ -5209,18 +5689,18 @@ export default function AdminPanel({
               {/* PostgreSQL ZIP Snapshot Export & CLI Binary Backup/Restore Guide */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Card 1: Download Full PostgreSQL + Media ZIP Snapshot */}
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 flex flex-col justify-between gap-5">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 flex flex-col justify-between gap-5">
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-[#edf5ef] text-[#285e3c] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#EFE5D8] text-[#2F684E] flex items-center justify-center shrink-0">
                           <FileArchive className="w-5 h-5" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-black text-[#25332d]">
+                          <h3 className="text-sm font-black text-[#1C1B18]">
                             {isFa ? 'اسنپ‌شات کامل سرور (ZIP)' : 'PostgreSQL & Media ZIP Snapshot'}
                           </h3>
-                          <p className="text-[11px] text-[#64756d] mt-0.5">
+                          <p className="text-[11px] text-[#6E675F] mt-0.5">
                             {isFa
                               ? 'استخراج همزمان جداول PostgreSQL + فایل‌های باینری مسیر /media'
                               : 'Export PostgreSQL tables + /media uploads in one archive'}
@@ -5229,11 +5709,11 @@ export default function AdminPanel({
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] text-xs text-[#4b5b53] leading-relaxed space-y-1.5">
-                      <p className="font-bold text-[#25332d]">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] text-xs text-[#6E675F] leading-relaxed space-y-1.5">
+                      <p className="font-bold text-[#1C1B18]">
                         {isFa ? 'محتویات فایل npv-postgres-snapshot-YYYY-MM-DD.zip:' : 'Included in ZIP snapshot:'}
                       </p>
-                      <ul className="space-y-1 list-disc list-inside text-[11px] text-[#64756d]">
+                      <ul className="space-y-1 list-disc list-inside text-[11px] text-[#6E675F]">
                         <li>
                           {isFa
                             ? 'خروجی JSON کامل جداول PostgreSQL (کاربران، دسته‌ها، کالکشن‌ها، آثار، بنرها، سفارش‌ها، نظرات، مقالات)'
@@ -5252,8 +5732,8 @@ export default function AdminPanel({
                       </ul>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-[#f9faf8] border border-[#e3e9e2] text-[11px] text-[#64756d] leading-relaxed flex items-start gap-2">
-                      <Shield className="w-4 h-4 text-[#304b3d] shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] text-[11px] text-[#6E675F] leading-relaxed flex items-start gap-2">
+                      <Shield className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                       <span>
                         {isFa
                           ? 'این عملیات روی سرور منحصراً با کوکی امن نشست مدیرکل (HttpOnly Cookie) اجرا می‌شود و هیچ‌گونه کلید محرمانه‌ای در مرورگر نگهداری نمی‌شود.'
@@ -5266,7 +5746,7 @@ export default function AdminPanel({
                     type="button"
                     onClick={handleDownloadFullBackup}
                     disabled={backupExporting}
-                    className="w-full py-3 px-4 rounded-xl bg-[#304b3d] hover:bg-[#24392e] disabled:opacity-60 text-white text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-[#2B2623] hover:bg-[#171412] disabled:opacity-60 text-white text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     {backupExporting ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
@@ -5286,17 +5766,17 @@ export default function AdminPanel({
                 </div>
 
                 {/* Card 2: PostgreSQL Full Binary pg_dump & Restore CLI Guide */}
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 flex flex-col justify-between gap-4">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-[#edf5ef] text-[#285e3c] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#EFE5D8] text-[#2F684E] flex items-center justify-center shrink-0">
                         <Database className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-black text-[#25332d]">
+                        <h3 className="text-sm font-black text-[#1C1B18]">
                           {isFa ? 'بکاپ باینری و بازیابی کامل (pg_dump)' : 'PostgreSQL pg_dump & Restore CLI'}
                         </h3>
-                        <p className="text-[11px] text-[#64756d] mt-0.5">
+                        <p className="text-[11px] text-[#6E675F] mt-0.5">
                           {isFa
                             ? 'انتقال بدون نقص به سرور نهایی و هاست با حفظ هش رمزها و جداول خصوصی'
                             : 'Full lossless database + Docker volume migration between PC and host'}
@@ -5304,7 +5784,7 @@ export default function AdminPanel({
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#64756d] leading-relaxed">
+                    <p className="text-xs text-[#6E675F] leading-relaxed">
                       {isFa
                         ? 'برای انتقال کامل از سیستم شخصی (Docker موقت) به هاست نهایی با حفظ جدول app_private.credentials و volume فایل‌ها، از دستورات زیر در پوشه پروژه استفاده کنید:'
                         : 'Use these project scripts to create full binary PostgreSQL backups (including app_private.credentials) and verify restore integrity before moving to host:'}
@@ -5331,18 +5811,18 @@ export default function AdminPanel({
                       ].map((item) => (
                         <div
                           key={item.cmd}
-                          className="p-2.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] space-y-1"
+                          className="p-2.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-1"
                         >
-                          <div className="font-bold text-[#25332d]">{item.title}</div>
-                          <div className="flex items-center justify-between gap-2 bg-white border border-[#e3e9e2] rounded-lg px-2.5 py-1.5 font-mono text-[10px] text-[#304b3d]">
+                          <div className="font-bold text-[#1C1B18]">{item.title}</div>
+                          <div className="flex items-center justify-between gap-2 bg-white border border-[#E2DBD0] rounded-lg px-2.5 py-1.5 font-mono text-[10px] text-[#9C7A54]">
                             <span className="truncate dir-ltr">{item.cmd}</span>
                             <button
                               type="button"
                               onClick={() => handleCopy(item.cmd)}
-                              className="p-1 rounded hover:bg-[#eef2ed] text-[#4c5e56] shrink-0 cursor-pointer"
+                              className="p-1 rounded hover:bg-[#E2DBD0] text-[#6E675F] shrink-0 cursor-pointer"
                             >
                               {copiedId === item.cmd ? (
-                                <Check className="w-3.5 h-3.5 text-[#285e3c]" />
+                                <Check className="w-3.5 h-3.5 text-[#2F684E]" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -5359,14 +5839,14 @@ export default function AdminPanel({
 
           {/* SUB-TAB 2F: SERVER AUDIT LOGS */}
           {catalogSubTab === 'logs' && (
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-[#304b3d]" />
+                  <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-[#9C7A54]" />
                     <span>{isFa ? 'گزارش جامع رویدادها و لاگ‌های سرور' : 'Server-Side Audit Logs'}</span>
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#6E675F] mt-0.5 tabular-nums">
                     {isFa
                       ? `ثبت وقایع حساس احراز هویت، کاتالوگ، چت، سفارش، استوریج و عملیات مدیریتی (${logsTotal.toLocaleString('fa-IR')} مورد)`
                       : `Persistent server audit trail for auth, catalog, chat, orders, storage & admin (${logsTotal})`}
@@ -5378,7 +5858,7 @@ export default function AdminPanel({
                     type="button"
                     onClick={loadServerLogsData}
                     disabled={logsLoading}
-                    className="min-h-9 px-3.5 py-1.5 rounded-xl border border-[#dce4db] bg-[#f7f6f2] text-xs font-bold text-[#304b3d] hover:border-[#304b3d] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="min-h-9 px-3.5 py-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] text-xs font-bold text-[#9C7A54] hover:border-[#9C7A54] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${logsLoading ? 'animate-spin' : ''}`} />
                     <span>{isFa ? 'بروزرسانی' : 'Refresh'}</span>
@@ -5406,7 +5886,7 @@ export default function AdminPanel({
                         triggerFeedback(err.message || 'Failed to clear logs', true);
                       }
                     }}
-                    className="min-h-9 px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-bold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-9 px-3.5 py-1.5 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] text-xs font-bold text-[#9E3333] hover:bg-[#9E3333]/15 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{isFa ? 'پاکسازی تاریخچه' : 'Clear Logs'}</span>
@@ -5417,7 +5897,7 @@ export default function AdminPanel({
               {/* Filters */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div className="sm:col-span-2 relative">
-                  <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={logSearchQuery}
@@ -5426,14 +5906,14 @@ export default function AdminPanel({
                       if (e.key === 'Enter') loadServerLogsData();
                     }}
                     placeholder={isFa ? 'جستجو در پیام، اکشن یا کاربر (Enter)...' : 'Search logs...'}
-                    className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 text-xs text-[#25332d]"
+                    className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 text-xs text-[#1C1B18]"
                   />
                 </div>
 
                 <select
                   value={logCategoryFilter}
                   onChange={(e) => setLogCategoryFilter(e.target.value)}
-                  className="min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                  className="min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
                 >
                   <option value="all">{isFa ? 'همه بخش‌ها' : 'All Categories'}</option>
                   <option value="auth">{isFa ? 'احراز هویت (auth)' : 'Auth'}</option>
@@ -5449,7 +5929,7 @@ export default function AdminPanel({
                 <select
                   value={logLevelFilter}
                   onChange={(e) => setLogLevelFilter(e.target.value)}
-                  className="min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                  className="min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
                 >
                   <option value="all">{isFa ? 'همه سطوح' : 'All Levels'}</option>
                   <option value="info">{isFa ? 'عادی (Info)' : 'Info'}</option>
@@ -5461,11 +5941,11 @@ export default function AdminPanel({
               {/* Logs List */}
               <div className="space-y-2 max-h-[56vh] overflow-y-auto">
                 {logsLoading ? (
-                  <div className="py-10 text-center text-xs text-[#64756d]">
+                  <div className="py-10 text-center text-xs text-[#6E675F]">
                     {isFa ? 'در حال دریافت لاگ‌های سرور...' : 'Loading server logs...'}
                   </div>
                 ) : serverLogs.length === 0 ? (
-                  <div className="py-12 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                  <div className="py-12 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                     {isFa ? 'رویدادی مطابق فیلتر انتخابی ثبت نشده است.' : 'No logs found for this filter.'}
                   </div>
                 ) : (
@@ -5477,34 +5957,34 @@ export default function AdminPanel({
                         key={entry.id}
                         className={`p-3.5 rounded-xl border space-y-1.5 ${
                           isError
-                            ? 'border-rose-200 bg-rose-50/50'
+                            ? 'border-[#9E3333]/30 bg-[#FAEAEA]/60'
                             : isWarn
-                            ? 'border-amber-200 bg-amber-50/40'
-                            : 'border-[#dce4db] bg-[#fbfbf9]'
+                            ? 'border-[#A66E24]/30 bg-[#FAF1E2]/60'
+                            : 'border-[#E2DBD0] bg-[#FAF8F4]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`font-mono font-bold uppercase ${
-                                isError ? 'text-rose-700' : isWarn ? 'text-amber-700' : 'text-[#304b3d]'
+                                isError ? 'text-[#9E3333]' : isWarn ? 'text-[#A66E24]' : 'text-[#9C7A54]'
                               }`}
                             >
                               [{entry.level}]
                             </span>
-                            <span className="font-mono font-bold text-[#25332d]">{entry.category}</span>
-                            <span className="font-mono text-[#64756d]">{entry.action}</span>
+                            <span className="font-mono font-bold text-[#1C1B18]">{entry.category}</span>
+                            <span className="font-mono text-[#6E675F]">{entry.action}</span>
                           </div>
-                          <span className="font-mono text-[#64756d] tabular-nums" dir="ltr">
+                          <span className="font-mono text-[#6E675F] tabular-nums" dir="ltr">
                             {new Date(entry.createdAt).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                             {entry.durationMs != null ? ` · ${entry.durationMs}ms` : ''}
                           </span>
                         </div>
 
-                        <p className="text-xs font-bold text-[#25332d] leading-relaxed">{entry.message}</p>
+                        <p className="text-xs font-bold text-[#1C1B18] leading-relaxed">{entry.message}</p>
 
                         {(entry.actorName || entry.actorId || entry.targetId) && (
-                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64756d]">
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#6E675F]">
                             {(entry.actorName || entry.actorId) && (
                               <span>
                                 {isFa ? 'عامل:' : 'Actor:'} {entry.actorName || entry.actorId}
@@ -5722,14 +6202,14 @@ export default function AdminPanel({
             return (
               <div className="space-y-5">
                 {/* Executive Summary Header & Export Controls */}
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                     <div>
-                      <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5 text-[#304b3d]" />
+                      <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 text-[#9C7A54]" />
                         <span>{isFa ? 'مرکز نظارت جامع، تخفیف‌ها و گزارش‌دهی کل سیستم' : 'Platform Oversight & Executive Reporting'}</span>
                       </h3>
-                      <p className="text-xs text-[#64756d] mt-0.5">
+                      <p className="text-xs text-[#6E675F] mt-0.5">
                         {isFa
                           ? 'پایش لحظه‌ای وضعیت گالری‌ها، سهمیه آثار، دسته‌بندی‌ها، تخفیف‌های زمان‌دار و خروجی گزارش رسمی.'
                           : 'Live monitoring of partner galleries, quotas, category health, active discounts, and exportable reports.'}
@@ -5740,7 +6220,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={() => setCatalogSubTab('seo')}
-                        className="min-h-9 px-3.5 py-1.5 rounded-xl bg-[#edf5ef] border border-[#bdd1c3] text-xs font-bold text-[#285e3c] hover:bg-[#dceade] flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-9 px-3.5 py-1.5 rounded-xl bg-[#EFE5D8] border border-[#E2DBD0] text-xs font-bold text-[#2F684E] hover:bg-[#EFE5D8] flex items-center gap-1.5 cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>
@@ -5751,7 +6231,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={exportCsvReport}
-                        className="min-h-9 px-3.5 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-9 px-3.5 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" />
                         <span>{isFa ? 'خروجی اکسل (CSV)' : 'Export CSV'}</span>
@@ -5760,7 +6240,7 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={exportJsonReport}
-                        className="min-h-9 px-3.5 py-1.5 rounded-xl border border-[#dce4db] bg-[#f7f6f2] hover:bg-[#edf2eb] text-xs font-bold text-[#25332d] flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-9 px-3.5 py-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] hover:bg-[#EFEAE0] text-xs font-bold text-[#1C1B18] flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>JSON</span>
@@ -5770,52 +6250,52 @@ export default function AdminPanel({
 
                   {/* Top Oversight KPI Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'گالری‌های فعال' : 'Active Galleries'}</div>
-                      <div className="text-xl font-black text-[#304b3d] mt-1 tabular-nums">{activeSellers.length}</div>
-                      <div className="text-[10px] text-[#64756d] mt-0.5 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'گالری‌های فعال' : 'Active Galleries'}</div>
+                      <div className="text-xl font-black text-[#9C7A54] mt-1 tabular-nums">{activeSellers.length}</div>
+                      <div className="text-[10px] text-[#6E675F] mt-0.5 tabular-nums">
                         {suspendedOrExpiredSellers.length} {isFa ? 'مسدود/منقضی' : 'inactive'} · {expiringSoonSellers.length} {isFa ? 'در آستانه انقضا' : 'expiring'}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'آثاری تاییدشده' : 'Approved Items'}</div>
-                      <div className="text-xl font-black text-[#285e3c] mt-1 tabular-nums">{approvedCount}</div>
-                      <div className="text-[10px] text-amber-700 font-bold mt-0.5 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'آثار تاییدشده' : 'Approved Items'}</div>
+                      <div className="text-xl font-black text-[#2F684E] mt-1 tabular-nums">{approvedCount}</div>
+                      <div className="text-[10px] text-[#A66E24] font-bold mt-0.5 tabular-nums">
                         {pendingCount} {isFa ? 'در صف تایید' : 'pending'}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'آثاری ناموجود' : 'Out of Stock'}</div>
-                      <div className="text-xl font-black text-rose-700 mt-1 tabular-nums">{outOfStockProducts.length}</div>
-                      <div className="text-[10px] text-[#64756d] mt-0.5 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'آثار ناموجود' : 'Out of Stock'}</div>
+                      <div className="text-xl font-black text-[#9E3333] mt-1 tabular-nums">{outOfStockProducts.length}</div>
+                      <div className="text-[10px] text-[#6E675F] mt-0.5 tabular-nums">
                         {expiredRenewableProducts.length} {isFa ? 'مهلت ۳۰ روزه منقضی' : 'expired'}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'تخفیف‌های فعال' : 'Active Discounts'}</div>
-                      <div className="text-xl font-black text-rose-600 mt-1 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'تخفیف‌های فعال' : 'Active Discounts'}</div>
+                      <div className="text-xl font-black text-[#9E3333] mt-1 tabular-nums">
                         {discountedPublicProducts.length}
                       </div>
-                      <div className="text-[10px] text-[#64756d] mt-0.5 tabular-nums">
+                      <div className="text-[10px] text-[#6E675F] mt-0.5 tabular-nums">
                         {activeColDiscounts.length} {isFa ? 'کالکشن' : 'col'} · {activeProdDiscounts.length} {isFa ? 'اثر' : 'prod'}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'مشتریان عضو' : 'Registered Buyers'}</div>
-                      <div className="text-xl font-black text-[#25332d] mt-1 tabular-nums">{customersList.length}</div>
-                      <div className="text-[10px] text-[#64756d] mt-0.5 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'مجموعه‌داران عضو' : 'Registered Collectors'}</div>
+                      <div className="text-xl font-black text-[#1C1B18] mt-1 tabular-nums">{customersList.length}</div>
+                      <div className="text-[10px] text-[#6E675F] mt-0.5 tabular-nums">
                         {customersList.filter((c) => c.isSuspended).length} {isFa ? 'مسدود' : 'banned'}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db]">
-                      <div className="text-[11px] text-[#64756d]">{isFa ? 'کل تعاملات و AR' : 'Total Engagement'}</div>
-                      <div className="text-xl font-black text-[#304b3d] mt-1 tabular-nums">{totalInteractions}</div>
-                      <div className="text-[10px] text-[#64756d] mt-0.5 tabular-nums">
+                    <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0]">
+                      <div className="text-[11px] text-[#6E675F]">{isFa ? 'کل تعاملات و AR' : 'Total Engagement'}</div>
+                      <div className="text-xl font-black text-[#9C7A54] mt-1 tabular-nums">{totalInteractions}</div>
+                      <div className="text-[10px] text-[#6E675F] mt-0.5 tabular-nums">
                         {interactions.filter((i) => i.action === 'simulate').length} AR
                       </div>
                     </div>
@@ -5823,10 +6303,10 @@ export default function AdminPanel({
                 </div>
 
                 {/* Per-Store Oversight Table */}
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <Store className="w-4 h-4 text-[#304b3d]" />
+                    <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <Store className="w-4 h-4 text-[#9C7A54]" />
                       <span>{isFa ? 'گزارش نظارتی عملکرد و سهمیه گالری‌ها' : 'Gallery Performance & Compliance Ledger'}</span>
                     </h4>
                     <input
@@ -5834,14 +6314,14 @@ export default function AdminPanel({
                       value={oversightStoreQuery}
                       onChange={(e) => setOversightStoreQuery(e.target.value)}
                       placeholder={isFa ? 'فیلتر نام گالری یا ایمیل...' : 'Filter gallery...'}
-                      className="min-h-9 w-full sm:w-64 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                      className="min-h-9 w-full sm:w-64 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                     />
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-start border-collapse">
                       <thead>
-                        <tr className="border-b border-[#dce4db] text-[#64756d] bg-[#f7f6f2]">
+                        <tr className="border-b border-[#E2DBD0] text-[#6E675F] bg-[#F7F4EE]">
                           <th className="py-2.5 px-3 font-bold text-start">{isFa ? 'نام گالری' : 'Gallery'}</th>
                           <th className="py-2.5 px-3 font-bold text-start">{isFa ? 'وضعیت' : 'Status'}</th>
                           <th className="py-2.5 px-3 font-bold text-center">{isFa ? 'سهمیه اثر' : 'Quota'}</th>
@@ -5852,45 +6332,45 @@ export default function AdminPanel({
                           <th className="py-2.5 px-3 font-bold text-end">{isFa ? 'مدیریت' : 'Action'}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#eceee9] tabular-nums">
+                      <tbody className="divide-y divide-[#E2DBD0] tabular-nums">
                         {storeReportRows.map((row) => {
                           const sExpired = row.seller.membershipExpiresAt != null && row.seller.membershipExpiresAt < Date.now();
                           return (
-                            <tr key={row.seller.uid} className="hover:bg-[#fbfbf9]">
+                            <tr key={row.seller.uid} className="hover:bg-[#FAF8F4]">
                               <td className="py-2.5 px-3">
-                                <div className="font-black text-[#25332d]">{row.seller.displayName || row.seller.email}</div>
-                                <div className="text-[10px] text-[#64756d] font-mono" dir="ltr">
+                                <div className="font-black text-[#1C1B18]">{row.seller.displayName || row.seller.email}</div>
+                                <div className="text-[10px] text-[#6E675F] font-mono" dir="ltr">
                                   {row.seller.displayNameEn || row.seller.email}
                                 </div>
                               </td>
                               <td className="py-2.5 px-3">
                                 {row.seller.isSuspended || sExpired ? (
-                                  <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-bold text-[11px]">
+                                  <span className="px-2 py-0.5 rounded-md bg-[#FAEAEA] text-[#9E3333] font-bold text-[11px]">
                                     {row.seller.isSuspended ? (isFa ? 'مسدود' : 'Suspended') : isFa ? 'منقضی' : 'Expired'}
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold text-[11px]">
+                                  <span className="px-2 py-0.5 rounded-md bg-[#E8F2EC] text-[#2F684E] font-bold text-[11px]">
                                     {isFa ? 'فعال' : 'Active'}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#25332d]">
+                              <td className="py-2.5 px-3 text-center font-bold text-[#1C1B18]">
                                 {row.totalProducts} / {row.seller.uploadLimit ?? 10}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-amber-700">
+                              <td className="py-2.5 px-3 text-center font-bold text-[#A66E24]">
                                 {row.pendingProducts}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-rose-700">
+                              <td className="py-2.5 px-3 text-center font-bold text-[#9E3333]">
                                 {row.outOfStockProducts}
                               </td>
                               <td className="py-2.5 px-3 text-center">
-                                <span className="font-bold text-[#304b3d]">{row.collectionsCount}</span>
-                                <span className="mx-1 text-[#84958c]">/</span>
-                                <span className="font-bold text-rose-600">{row.discountedItemsCount}</span>
+                                <span className="font-bold text-[#9C7A54]">{row.collectionsCount}</span>
+                                <span className="mx-1 text-[#8A8177]">/</span>
+                                <span className="font-bold text-[#9E3333]">{row.discountedItemsCount}</span>
                               </td>
-                              <td className="py-2.5 px-3 text-center text-[#4c5e56]">
-                                <strong className="text-[#25332d]">{row.clicks}</strong> /{' '}
-                                <strong className="text-[#304b3d]">{row.sims}</strong> /{' '}
+                              <td className="py-2.5 px-3 text-center text-[#6E675F]">
+                                <strong className="text-[#1C1B18]">{row.clicks}</strong> /{' '}
+                                <strong className="text-[#9C7A54]">{row.sims}</strong> /{' '}
                                 <strong>{row.favs}</strong>
                               </td>
                               <td className="py-2.5 px-3 text-end">
@@ -5901,7 +6381,7 @@ export default function AdminPanel({
                                     setOpsSubTab('sellers');
                                     setExpandedSellerUid(row.seller.uid);
                                   }}
-                                  className="px-2.5 py-1 rounded-lg border border-[#dce4db] bg-white text-[11px] font-bold text-[#304b3d] hover:border-[#304b3d] cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg border border-[#E2DBD0] bg-white text-[11px] font-bold text-[#9C7A54] hover:border-[#9C7A54] cursor-pointer"
                                 >
                                   {isFa ? 'بررسی گالری' : 'Inspect'}
                                 </button>
@@ -5916,35 +6396,35 @@ export default function AdminPanel({
 
                 {/* Category Health & Active Discounts Split Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-                    <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <FolderKanban className="w-4 h-4 text-[#304b3d]" />
+                  <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+                    <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <FolderKanban className="w-4 h-4 text-[#9C7A54]" />
                       <span>{isFa ? 'گزارش سلامت و آدرس‌دهی دسته‌بندی‌ها' : 'Category URL & Catalog Health'}</span>
                     </h4>
                     <div className="space-y-2">
                       {categoryReportRows.map((row) => (
                         <div
                           key={row.cat.id}
-                          className="p-3 rounded-xl border border-[#eceee9] bg-[#fbfbf9] flex items-center justify-between gap-3 text-xs tabular-nums"
+                          className="p-3 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] flex items-center justify-between gap-3 text-xs tabular-nums"
                         >
                           <div className="min-w-0">
-                            <div className="font-black text-[#25332d]">
+                            <div className="font-black text-[#1C1B18]">
                               {isFa ? row.cat.nameFa : row.cat.nameEn}
                               {!row.cat.isActive && (
-                                <span className="ms-2 text-[10px] text-amber-700 font-bold">
+                                <span className="ms-2 text-[10px] text-[#A66E24] font-bold">
                                   ({isFa ? 'غیرفعال' : 'Inactive'})
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] font-mono text-[#64756d] truncate" dir="ltr">
-                              /dotgallery/npv/{row.cat.slug} · engine:{row.cat.baseType}
+                            <div className="text-[11px] font-mono text-[#6E675F] truncate" dir="ltr">
+                              /dotgallery/dotvisionx/{row.cat.slug} · engine:{row.cat.baseType}
                             </div>
                           </div>
                           <div className="text-end shrink-0 space-y-0.5">
-                            <div className="font-bold text-[#304b3d]">
+                            <div className="font-bold text-[#9C7A54]">
                               {row.prodCount} {isFa ? 'اثر' : 'items'} ({row.catDiscounts} {isFa ? 'تخفیف‌دار' : 'disc'})
                             </div>
-                            <div className="text-[10px] text-[#64756d]">
+                            <div className="text-[10px] text-[#6E675F]">
                               {row.catHits} {isFa ? 'تعامل' : 'hits'}
                             </div>
                           </div>
@@ -5953,9 +6433,9 @@ export default function AdminPanel({
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-                    <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <Percent className="w-4 h-4 text-rose-600" />
+                  <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+                    <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <Percent className="w-4 h-4 text-[#9E3333]" />
                       <span>
                         {isFa
                           ? `دفتر نظارت تخفیف‌های زمان‌دار (${activeColDiscounts.length + scheduledColDiscounts.length + activeProdDiscounts.length})`
@@ -5965,7 +6445,7 @@ export default function AdminPanel({
 
                     <div className="space-y-2 max-h-80 overflow-y-auto">
                       {activeColDiscounts.length + scheduledColDiscounts.length + activeProdDiscounts.length === 0 ? (
-                        <div className="py-10 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-xl">
+                        <div className="py-10 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-xl">
                           {isFa
                             ? 'در حال حاضر هیچ تخفیف فعال یا زمان‌بندی‌شده‌ای ثبت نشده است.'
                             : 'No active or scheduled discounts right now.'}
@@ -5978,13 +6458,13 @@ export default function AdminPanel({
                             return (
                               <div
                                 key={`col-${col.id}`}
-                                className="p-3 rounded-xl border border-[#eceee9] bg-[#fbfbf9] flex items-center justify-between gap-2 text-xs tabular-nums"
+                                className="p-3 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] flex items-center justify-between gap-2 text-xs tabular-nums"
                               >
                                 <div className="min-w-0">
-                                  <div className="font-bold text-[#25332d] truncate">
+                                  <div className="font-bold text-[#1C1B18] truncate">
                                     [{isFa ? 'کالکشن' : 'Collection'}] {col.nameFa}
                                   </div>
-                                  <div className="text-[10px] text-[#64756d]">
+                                  <div className="text-[10px] text-[#6E675F]">
                                     {owner?.displayName || col.sellerId}
                                     {col.discountEndsAt &&
                                       ` · ${isFa ? 'پایان' : 'Ends'}: ${new Date(col.discountEndsAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}`}
@@ -5992,7 +6472,7 @@ export default function AdminPanel({
                                 </div>
                                 <span
                                   className={`px-2 py-0.5 rounded-md font-black text-[11px] shrink-0 ${
-                                    state === 'active' ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-800'
+                                    state === 'active' ? 'bg-[#9E3333] text-white' : 'bg-[#FAF1E2] text-[#A66E24]'
                                   }`}
                                 >
                                   {col.discountPercent}% · {state === 'active' ? (isFa ? 'فعال' : 'Active') : isFa ? 'زمان‌بندی' : 'Scheduled'}
@@ -6004,19 +6484,19 @@ export default function AdminPanel({
                           {activeProdDiscounts.map((prod) => (
                             <div
                               key={`prod-${prod.id}`}
-                              className="p-3 rounded-xl border border-[#eceee9] bg-[#fbfbf9] flex items-center justify-between gap-2 text-xs tabular-nums"
+                              className="p-3 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] flex items-center justify-between gap-2 text-xs tabular-nums"
                             >
                               <div className="min-w-0">
-                                <div className="font-bold text-[#25332d] truncate">
+                                <div className="font-bold text-[#1C1B18] truncate">
                                   [{isFa ? 'اثر' : 'Artwork'}] {isFa ? prod.titleFa : prod.titleEn}
                                 </div>
-                                <div className="text-[10px] text-[#64756d]">
+                                <div className="text-[10px] text-[#6E675F]">
                                   {prod.sellerName}
                                   {prod.discountEndsAt &&
                                     ` · ${isFa ? 'پایان' : 'Ends'}: ${new Date(prod.discountEndsAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}`}
                                 </div>
                               </div>
-                              <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white font-black text-[11px] shrink-0">
+                              <span className="px-2 py-0.5 rounded-md bg-[#9E3333] text-white font-black text-[11px] shrink-0">
                                 {prod.discountPercent}%
                               </span>
                             </div>
@@ -6092,11 +6572,11 @@ export default function AdminPanel({
         >
           <form
             onSubmit={handleAdminConfirmRestock}
-            className="w-full max-w-md rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4 shadow-xl"
           >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
               <div>
-                <h3 className="text-sm font-black text-[#25332d]">
+                <h3 className="text-sm font-black text-[#1C1B18]">
                   {isInquiryRestock
                     ? isFa
                       ? 'بازگرداندن به موجودی (دسته استعلام قیمت)'
@@ -6105,7 +6585,7 @@ export default function AdminPanel({
                     ? 'بازگرداندن به موجودی + ثبت قیمت جدید (الزامی)'
                     : 'Restock & Confirm New Price'}
                 </h3>
-                <p className="text-xs text-[#64756d] mt-1">
+                <p className="text-xs text-[#6E675F] mt-1">
                   {isInquiryRestock
                     ? isFa
                       ? `دسته‌بندی اثر «${adminRestockTarget.titleFa}» روی استعلام قیمت است؛ ثبت قیمت جدید اختیاری است.`
@@ -6121,14 +6601,14 @@ export default function AdminPanel({
                   setAdminRestockTarget(null);
                   setAdminRestockPrice('');
                 }}
-                className="p-1.5 rounded-lg text-[#64756d] hover:bg-[#f7f6f2] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-[#25332d]">
+              <span className="text-xs font-bold text-[#1C1B18]">
                 {isInquiryRestock
                   ? isFa
                     ? 'آخرین قیمت / قیمت مرجع (تومان - اختیاری)'
@@ -6145,7 +6625,7 @@ export default function AdminPanel({
                 autoFocus
                 value={adminRestockPrice}
                 onChange={(e) => setAdminRestockPrice(e.target.value)}
-                className="w-full min-h-11 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 text-sm font-bold text-[#25332d] tabular-nums focus:outline-none focus:border-[#304b3d]"
+                className="w-full min-h-11 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 text-sm font-bold text-[#1C1B18] tabular-nums focus:outline-none focus:border-[#2B2623]"
               />
             </label>
 
@@ -6156,14 +6636,14 @@ export default function AdminPanel({
                   setAdminRestockTarget(null);
                   setAdminRestockPrice('');
                 }}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
               >
                 {isFa ? 'انصراف' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={adminRestockSubmitting}
-                className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>
@@ -6190,16 +6670,16 @@ export default function AdminPanel({
         >
           <form
             onSubmit={handleConfirmBanCustomer}
-            className="w-full max-w-md rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4 shadow-xl"
           >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#eceee9]">
-              <div className="flex items-center gap-2 text-rose-700">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
+              <div className="flex items-center gap-2 text-[#9E3333]">
                 <Ban className="w-5 h-5" />
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d]">
-                    {isFa ? 'مسدودسازی حساب مشتری' : 'Ban Customer Account'}
+                  <h3 className="text-sm font-black text-[#1C1B18]">
+                    {isFa ? 'مسدودسازی حساب مجموعه‌دار' : 'Ban Collector Account'}
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {banTargetCustomer.displayName || banTargetCustomer.email}
                   </p>
                 </div>
@@ -6210,20 +6690,20 @@ export default function AdminPanel({
                   setBanTargetCustomer(null);
                   setBanReasonDraft('');
                 }}
-                className="p-1.5 rounded-lg text-[#64756d] hover:bg-[#f7f6f2] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 leading-relaxed">
+            <div className="p-3 rounded-xl bg-[#FAEAEA] border border-[#9E3333]/30 text-xs text-[#9E3333] leading-relaxed">
               {isFa
                 ? 'پس از مسدودسازی، این کاربر امکان ورود، ارسال پیام چت، ثبت نظر یا ثبت سفارش جدید نخواهد داشت.'
                 : 'Once banned, this user will be blocked from signing in, sending chat messages, posting reviews, or placing orders.'}
             </div>
 
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-[#25332d]">
+              <span className="text-xs font-bold text-[#1C1B18]">
                 {isFa ? 'دلیل مسدودیت (اختیاری — برای نمایش به کاربر)' : 'Ban Reason (Optional)'}
               </span>
               <textarea
@@ -6231,7 +6711,7 @@ export default function AdminPanel({
                 value={banReasonDraft}
                 onChange={(e) => setBanReasonDraft(e.target.value)}
                 placeholder={isFa ? 'مثال: ارسال نظرات اسپم یا تخلف در ثبت سفارش...' : 'Reason shown to user...'}
-                className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d] resize-none"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 text-xs text-[#1C1B18] focus:outline-none focus:border-[#2B2623] resize-none"
               />
             </label>
 
@@ -6242,14 +6722,14 @@ export default function AdminPanel({
                   setBanTargetCustomer(null);
                   setBanReasonDraft('');
                 }}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
               >
                 {isFa ? 'انصراف' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={banSaving}
-                className="min-h-10 px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-xl bg-[#9E3333] hover:bg-[#7E2626] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Ban className="w-4 h-4" />
                 <span>
@@ -6275,16 +6755,16 @@ export default function AdminPanel({
         >
           <form
             onSubmit={(e) => handleSendDirectMessageToCustomer(e, false)}
-            className="w-full max-w-md rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4 shadow-xl"
           >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#eceee9]">
-              <div className="flex items-center gap-2 text-[#304b3d]">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
+              <div className="flex items-center gap-2 text-[#9C7A54]">
                 <Send className={`w-5 h-5 ${isFa ? '-scale-x-100' : ''}`} />
                 <div>
-                  <h3 className="text-sm font-black text-[#25332d]">
-                    {isFa ? 'ارسال پیام مستقیم به مشتری' : 'Direct Message to Customer'}
+                  <h3 className="text-sm font-black text-[#1C1B18]">
+                    {isFa ? 'ارسال پیام مستقیم به مجموعه‌دار' : 'Direct Message to Collector'}
                   </h3>
-                  <p className="text-xs text-[#64756d] mt-0.5">
+                  <p className="text-xs text-[#6E675F] mt-0.5">
                     {directMsgCustomer.displayName || directMsgCustomer.email}
                   </p>
                 </div>
@@ -6295,14 +6775,14 @@ export default function AdminPanel({
                   setDirectMsgCustomer(null);
                   setDirectMsgDraft('');
                 }}
-                className="p-1.5 rounded-lg text-[#64756d] hover:bg-[#f7f6f2] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-[#25332d]">
+              <span className="text-xs font-bold text-[#1C1B18]">
                 {isFa ? 'متن پیام پشتیبانی *' : 'Support Message *'}
               </span>
               <textarea
@@ -6313,10 +6793,10 @@ export default function AdminPanel({
                 onChange={(e) => setDirectMsgDraft(e.target.value)}
                 placeholder={
                   isFa
-                    ? 'پیام خود را بنویسید؛ در ویجت گفتگوی مشتری نمایش داده خواهد شد...'
-                    : 'Write your message to this customer...'
+                    ? 'پیام خود را بنویسید؛ در ویجت گفتگوی مجموعه‌دار نمایش داده خواهد شد...'
+                    : 'Write your message to this collector...'
                 }
-                className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d] resize-none"
+                className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 text-xs text-[#1C1B18] focus:outline-none focus:border-[#2B2623] resize-none"
               />
             </label>
 
@@ -6327,7 +6807,7 @@ export default function AdminPanel({
                   setDirectMsgCustomer(null);
                   setDirectMsgDraft('');
                 }}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
               >
                 {isFa ? 'انصراف' : 'Cancel'}
               </button>
@@ -6335,7 +6815,7 @@ export default function AdminPanel({
                 type="button"
                 disabled={!directMsgDraft.trim() || sendingDirectMsg}
                 onClick={(e) => handleSendDirectMessageToCustomer(e, true)}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#304b3d] bg-[#edf2eb] text-[#304b3d] hover:bg-[#dceade] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="min-h-10 px-4 py-2 rounded-xl border border-[#2B2623] bg-[#EFEAE0] text-[#9C7A54] hover:bg-[#EFE5D8] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{isFa ? 'ارسال و مشاهده ترد' : 'Send & Open Thread'}</span>
@@ -6343,7 +6823,7 @@ export default function AdminPanel({
               <button
                 type="submit"
                 disabled={!directMsgDraft.trim() || sendingDirectMsg}
-                className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>

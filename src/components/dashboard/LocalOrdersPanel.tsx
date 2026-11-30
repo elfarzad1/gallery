@@ -141,17 +141,17 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
     filterMode === 'returns' ? orders.filter((o) => Boolean(o.return_request_status)) : orders;
 
   return (
-    <section className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+    <section className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-black text-[#25332d]">{isFa ? 'سفارش‌های ثبت‌شده' : 'Submitted orders'}</h3>
+        <h3 className="text-sm font-black text-[#1C1B18]">{isFa ? 'سفارش‌های ثبت‌شده' : 'Submitted orders'}</h3>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilterMode('all')}
             className={`min-h-8 rounded-xl border px-3 py-1 text-xs font-bold cursor-pointer tabular-nums ${
               filterMode === 'all'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F]'
             }`}
           >
             {isFa ? `همه (${orders.length.toLocaleString('fa-IR')})` : `All (${orders.length})`}
@@ -161,10 +161,10 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
             onClick={() => setFilterMode('returns')}
             className={`min-h-8 rounded-xl border px-3 py-1 text-xs font-bold cursor-pointer tabular-nums ${
               filterMode === 'returns'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
                 : pendingReturnsCount > 0
-                ? 'border-amber-200 bg-amber-50 text-amber-800'
-                : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56]'
+                ? 'border-[#A66E24]/35 bg-[#FAF1E2] text-[#A66E24]'
+                : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F]'
             }`}
           >
             {isFa
@@ -174,27 +174,27 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
         </div>
       </div>
 
-      {loading && <p className="text-xs text-[#64756d]">{isFa ? 'در حال بارگذاری...' : 'Loading...'}</p>}
+      {loading && <p className="text-xs text-[#6E675F]">{isFa ? 'در حال بارگذاری...' : 'Loading...'}</p>}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-[#9E3333]">
           {error}
         </p>
       )}
       {!loading && !error && displayedOrders.length === 0 && (
-        <p className="text-xs text-[#64756d]">{isFa ? 'سفارشی ثبت نشده است.' : 'No orders yet.'}</p>
+        <p className="text-xs text-[#6E675F]">{isFa ? 'سفارشی ثبت نشده است.' : 'No orders yet.'}</p>
       )}
 
       {displayedOrders.map((order) => {
         const couponDiscount = Number(order.coupon_discount_amount || 0);
         const subtotal = Number(order.subtotal_amount || order.total_amount || 0);
         return (
-          <article key={order.id} className="rounded-xl border border-[#dce4db] p-4 text-xs sm:text-sm space-y-2.5">
+          <article key={order.id} className="rounded-xl border border-[#E2DBD0] p-4 text-xs sm:text-sm space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold">
                 {isFa ? 'شماره فاکتور:' : 'Invoice:'} <span dir="ltr">{order.invoice_number}</span>
               </div>
               {order.coupon_code && couponDiscount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] px-2 py-0.5 text-[11px] font-bold text-[#2F684E] tabular-nums">
                   <TicketPercent className="w-3.5 h-3.5" />
                   <span>
                     {order.coupon_code} (−{couponDiscount.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'T'})
@@ -205,8 +205,8 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
             <div>
               {order.customer_name} — <span dir="ltr">{order.customer_phone}</span>
             </div>
-            <div className="text-xs text-[#4c5e56]">{order.shipping_address}</div>
-            <div className="text-xs text-[#73847b] tabular-nums">
+            <div className="text-xs text-[#6E675F]">{order.shipping_address}</div>
+            <div className="text-xs text-[#8A8177] tabular-nums">
               {new Date(Number(order.created_at)).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
             </div>
             <div className="text-xs">
@@ -217,7 +217,7 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                   value={order.status}
                   disabled={Boolean(updatingId)}
                   onChange={(event) => void updateStatus(order.id, event.target.value)}
-                  className="rounded-lg border border-[#dce4db] p-1 text-xs"
+                  className="rounded-lg border border-[#E2DBD0] p-1 text-xs"
                 >
                   {Object.entries(labels).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -229,7 +229,7 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                 labels[order.status] || order.status
               )}
             </div>
-            <ul className="space-y-1 text-xs text-[#25332d]">
+            <ul className="space-y-1 text-xs text-[#1C1B18]">
               {order.items.map((item) => (
                 <li key={item.id}>
                   {item.product_title}
@@ -240,7 +240,7 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
             </ul>
             <div className="font-bold text-xs sm:text-sm tabular-nums space-y-0.5">
               {couponDiscount > 0 && canManage && (
-                <div className="text-[11px] font-normal text-[#64756d]">
+                <div className="text-[11px] font-normal text-[#6E675F]">
                   {isFa ? 'جمع قبل از کد تخفیف:' : 'Subtotal:'} {subtotal.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
                   {isFa ? 'تومان' : 'T'}
                 </div>
@@ -251,7 +251,7 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
               </div>
             </div>
             {order.notes && (
-              <div className="text-xs text-[#64756d]" dir="auto">
+              <div className="text-xs text-[#6E675F]" dir="auto">
                 {order.notes}
               </div>
             )}
@@ -261,10 +261,10 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
               <div
                 className={`rounded-xl border p-3 text-xs space-y-2 ${
                   order.return_request_status === 'approved'
-                    ? 'border-emerald-200 bg-emerald-50/70'
+                    ? 'border-[#2F684E]/30 bg-[#E8F2EC]/80'
                     : order.return_request_status === 'rejected'
-                    ? 'border-rose-200 bg-rose-50/70'
-                    : 'border-amber-200 bg-amber-50/70'
+                    ? 'border-[#9E3333]/30 bg-[#FAEAEA]/80'
+                    : 'border-[#A66E24]/30 bg-[#FAF1E2]/80'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-black">
@@ -273,20 +273,20 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                     <span>
                       {order.return_request_type === 'cancel'
                         ? isFa
-                          ? 'درخواست لغو خریدار'
-                          : 'Buyer Cancellation Request'
+                          ? 'درخواست لغو مجموعه‌دار'
+                          : 'Collector Cancellation Request'
                         : isFa
-                        ? 'درخواست مرجوعی خریدار'
-                        : 'Buyer Return Request'}
+                        ? 'درخواست مرجوعی مجموعه‌دار'
+                        : 'Collector Return Request'}
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1">
                     {order.return_request_status === 'approved' ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2F684E]" />
                     ) : order.return_request_status === 'rejected' ? (
-                      <XCircle className="w-3.5 h-3.5 text-rose-700" />
+                      <XCircle className="w-3.5 h-3.5 text-[#9E3333]" />
                     ) : (
-                      <Clock className="w-3.5 h-3.5 text-amber-700" />
+                      <Clock className="w-3.5 h-3.5 text-[#A66E24]" />
                     )}
                     <span>
                       {order.return_request_status === 'pending'
@@ -305,14 +305,14 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                 </div>
 
                 {order.return_reason && (
-                  <p className="text-[#25332d]">
-                    <strong>{isFa ? 'دلیل خریدار: ' : 'Reason: '}</strong>
+                  <p className="text-[#1C1B18]">
+                    <strong>{isFa ? 'دلیل مجموعه‌دار: ' : 'Reason: '}</strong>
                     {order.return_reason}
                   </p>
                 )}
 
                 {order.return_admin_note && (
-                  <p className="text-[#4c5e56]">
+                  <p className="text-[#6E675F]">
                     <strong>{isFa ? 'پاسخ ادمین: ' : 'Admin note: '}</strong>
                     {order.return_admin_note}
                   </p>
@@ -324,14 +324,14 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                       type="text"
                       value={adminNotes[order.id] || ''}
                       onChange={(e) => setAdminNotes((prev) => ({ ...prev, [order.id]: e.target.value }))}
-                      placeholder={isFa ? 'توضیح ادمین برای خریدار (اختیاری)...' : 'Note for buyer (optional)...'}
-                      className="flex-1 min-w-[180px] rounded-lg border border-[#dce4db] bg-white px-2.5 py-1.5 text-xs outline-none"
+                      placeholder={isFa ? 'توضیح ادمین برای مجموعه‌دار (اختیاری)...' : 'Note for collector (optional)...'}
+                      className="flex-1 min-w-[180px] rounded-lg border border-[#E2DBD0] bg-white px-2.5 py-1.5 text-xs outline-none"
                     />
                     <button
                       type="button"
                       disabled={updatingId === order.id}
                       onClick={() => void handleReturnDecision(order.id, 'approved')}
-                      className="min-h-8 rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                      className="min-h-8 rounded-lg bg-[#2F684E] px-3 py-1 text-xs font-bold text-white hover:bg-[#234F3B] disabled:opacity-50 cursor-pointer"
                     >
                       {isFa ? 'تایید درخواست' : 'Approve'}
                     </button>
@@ -339,7 +339,7 @@ export function LocalOrdersPanel({ isFa, canManage = false }: { isFa: boolean; c
                       type="button"
                       disabled={updatingId === order.id}
                       onClick={() => void handleReturnDecision(order.id, 'rejected')}
-                      className="min-h-8 rounded-lg bg-rose-700 px-3 py-1 text-xs font-bold text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+                      className="min-h-8 rounded-lg bg-[#9E3333] px-3 py-1 text-xs font-bold text-white hover:bg-[#7E2626] disabled:opacity-50 cursor-pointer"
                     >
                       {isFa ? 'رد درخواست' : 'Reject'}
                     </button>

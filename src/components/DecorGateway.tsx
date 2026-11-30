@@ -71,6 +71,7 @@ function PreviewImage({
       alt=""
       loading="lazy"
       decoding="async"
+      referrerPolicy="no-referrer"
       onError={() => {
         logImageError(sources[index], fallback, label, index + 1, sources.length);
         setIndex((current) => current + 1);
@@ -78,7 +79,7 @@ function PreviewImage({
       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
     />
   ) : (
-    <FallbackIcon size={34} strokeWidth={1} className="text-[#9bb0a0]" aria-hidden="true" />
+    <FallbackIcon size={34} strokeWidth={1} className="text-[#8A8177]" aria-hidden="true" />
   );
 }
 
@@ -323,39 +324,39 @@ export default function DecorGateway({
   }, [bestPreviewProducts, isMobileViewport]);
 
   return (
-    <main dir="rtl" className="lang-fa min-h-screen bg-[#f7f6f2] text-[#25332d]">
-      <header className={`sticky top-0 z-20 border-b border-[#e6e9e2] bg-[#f7f6f2]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
+    <main dir="rtl" className="lang-fa min-h-screen bg-[#F7F4EE] text-[#1C1B18]">
+      <header className={`sticky top-0 z-20 border-b border-[#E2DBD0] bg-[#F7F4EE]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
           <a
             href="/"
             className="flex shrink-0 items-center gap-2.5 text-sm font-black"
-            aria-label="بازگشت به صفحه اصلی dotVisionX"
+            aria-label="بازگشت به صفحه نخست گالری dotVisionX"
           >
             <img
               src={dotVisionXLogo}
-              alt="لوگوی dotVisionX"
+              alt="لوگوی گالری هنر dotVisionX"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 rounded-full object-cover border border-[#dce4db] shrink-0"
+              className="h-10 w-10 rounded-full object-cover border border-[#E2DBD0] shrink-0"
             />
             <span className="hidden sm:inline">
               dotVisionX
             </span>
           </a>
-          <nav aria-label="بخش‌های پاساژ" className="hidden items-center gap-5 text-xs font-bold text-[#617068] md:flex">
+          <nav aria-label="بخش‌های گالری" className="hidden items-center gap-5 text-xs font-bold text-[#6E675F] md:flex">
             {showCategoriesSection && (
-              <a href="#categories" className="hover:text-[#263c35]">
-                دسته‌ها
+              <a href="#categories" className="hover:text-[#1C1B18]">
+                کالکشن‌ها و بخش‌ها
               </a>
             )}
             {showBrandsSection && (
-              <a href="#brands" className="hover:text-[#263c35]">
-                فروشگاه‌ها
+              <a href="#brands" className="hover:text-[#1C1B18]">
+                هنرمندان و نگارخانه‌ها
               </a>
             )}
-            <a href="#best-products" className="hover:text-[#263c35]">
-              برترین‌ها
+            <a href="#best-products" className="hover:text-[#1C1B18]">
+              آثار برگزیده
             </a>
-            <a href="/contact" onClick={(e) => handleLinkClick('/contact', e)} className="hover:text-[#263c35]">
+            <a href="/contact" onClick={(e) => handleLinkClick('/contact', e)} className="hover:text-[#1C1B18]">
               تماس
             </a>
           </nav>
@@ -367,23 +368,23 @@ export default function DecorGateway({
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-6 sm:px-8 sm:pt-9 lg:px-12">
         <DecorHero onSelectCategory={onSelectCategory} onOpenStudio={onOpenStudio} />
 
-        {/* 1. CATEGORIES SECTION (Mobile 2x2 showing 4 items at once + Large Scrollbar + View All button; Desktop 4-up) */}
+        {/* 1. CATEGORIES / WINGS SECTION */}
         {showCategoriesSection && (
           <section id="categories" className="scroll-mt-24 pt-14 sm:pt-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-[#a18b67]">انتخاب از میان دسته‌ها</span>
-                <h2 className="mt-3 text-2xl font-black sm:text-3xl">دنبال چه محصولی هستید؟</h2>
-                <p className="mt-3 text-sm leading-7 text-[#78877e]">
-                  از بین محصولات فروشگاه‌های همکار، دسته دلخواهتان را انتخاب کنید.
+                <span className="text-xs font-bold text-[#9C7A54]">انتخاب از میان تالارهای گالری</span>
+                <h2 className="mt-3 text-2xl font-black sm:text-3xl text-[#1C1B18]">کدام گونه هنری را می‌پسندید؟</h2>
+                <p className="mt-3 text-sm leading-7 text-[#6E675F]">
+                  از میان آثار گردآوری‌شده هنرمندان و نگارخانه‌ها، بخش دلخواهتان را برگزینید.
                 </p>
               </div>
-              <Layers3 className="hidden text-[#9aae9e] sm:block" size={28} aria-hidden="true" />
+              <Layers3 className="hidden text-[#9C7A54] sm:block" size={28} aria-hidden="true" />
             </div>
 
             {loading && nonEmptyCategories.length === 0 ? (
-              <p className="mt-7 rounded-2xl bg-white p-6 text-sm text-[#78877e]" role="status">
-                در حال دریافت دسته‌بندی‌ها...
+              <p className="mt-7 rounded-2xl border border-[#E2DBD0] bg-white p-6 text-sm text-[#6E675F]" role="status">
+                در حال دریافت بخش‌های گالری...
               </p>
             ) : (
               <CategoryCarousel
@@ -399,19 +400,19 @@ export default function DecorGateway({
                       type="button"
                       key={cat.slug}
                       onClick={() => onSelectCategory(cat.slug)}
-                      className="group flex flex-col w-full snap-start overflow-hidden rounded-[20px] border border-[#e6e9e2] bg-white text-right transition sm:w-[calc(33.333%-11px)] sm:shrink-0 lg:w-[calc(25%-12px)] hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a7651] cursor-pointer"
+                      className="group flex flex-col w-full snap-start overflow-hidden rounded-[20px] border border-[#E2DBD0] bg-white text-right transition sm:w-[calc(33.333%-11px)] sm:shrink-0 lg:w-[calc(25%-12px)] hover:-translate-y-1 hover:border-[#9C7A54] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9C7A54] cursor-pointer"
                     >
-                      <span className="relative block h-28 w-full shrink-0 overflow-hidden bg-[#e9eee7] sm:h-48">
+                      <span className="relative block h-28 w-full shrink-0 overflow-hidden bg-[#EFEAE0] sm:h-48">
                         <span className="flex h-full w-full items-center justify-center">
                           <PreviewImage sources={sources} fallback="category" label={cat.nameFa || cat.nameEn || cat.slug} />
                         </span>
-                        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 p-1.5 sm:p-2 text-[#40574b]">
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 p-1.5 sm:p-2 text-[#2B2623]">
                           <ArrowUpLeft size={14} aria-hidden="true" />
                         </span>
                       </span>
                       <span className="block w-full shrink-0 p-3 sm:p-5 bg-white">
-                        <span className="block text-xs font-black sm:text-base leading-snug text-[#1e2a24]">{cat.nameFa || cat.nameEn || cat.slug}</span>
-                        <span className="mt-1 sm:mt-2 block text-[11px] sm:text-xs leading-5 sm:leading-6 text-[#8a978f] line-clamp-2">
+                        <span className="block text-xs font-black sm:text-base leading-snug text-[#1C1B18]">{cat.nameFa || cat.nameEn || cat.slug}</span>
+                        <span className="mt-1 sm:mt-2 block text-[11px] sm:text-xs leading-5 sm:leading-6 text-[#6E675F] line-clamp-2">
                           {desc}
                         </span>
                       </span>
@@ -423,22 +424,22 @@ export default function DecorGateway({
           </section>
         )}
 
-        {/* 2. STORES SECTION (Mobile 4 items 2x2, Desktop 8 items 2x4 + centered View All Stores button) */}
+        {/* 2. ARTISTS & ATELIERS SECTION */}
         {showBrandsSection && (
           <section id="brands" className="scroll-mt-24 pt-16 sm:pt-20">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <span className="text-xs font-bold text-[#a18b67]">گردشی در پاساژ</span>
-                <h2 className="mt-3 text-2xl font-black sm:text-3xl">از فروشگاه‌ها دیدن کنید</h2>
-                <p className="mt-3 text-sm leading-7 text-[#78877e]">
-                  غرفه‌ها و محصولات برندهای همکار را از نزدیک بشناسید.
+                <span className="text-xs font-bold text-[#9C7A54]">گردشی در نگارخانه‌ها</span>
+                <h2 className="mt-3 text-2xl font-black sm:text-3xl text-[#1C1B18]">از آتلیه هنرمندان دیدن کنید</h2>
+                <p className="mt-3 text-sm leading-7 text-[#6E675F]">
+                  نگارخانه‌ها، آتلیه‌ها و آثار شاخص هر هنرمند را از نزدیک بشناسید.
                 </p>
               </div>
               <label className="relative block w-full sm:w-64">
-                <span className="sr-only">جست‌وجوی فروشگاه</span>
+                <span className="sr-only">جست‌وجوی هنرمند یا نگارخانه</span>
                 <Search
                   size={17}
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8b9a91]"
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8A8177]"
                   aria-hidden="true"
                 />
                 <input
@@ -447,22 +448,22 @@ export default function DecorGateway({
                     setSearch(event.target.value);
                     setBrandPage(0);
                   }}
-                  placeholder="جست‌وجوی فروشگاه"
-                  className="w-full rounded-full border border-[#dfe5dd] bg-white py-3 pl-4 pr-11 text-sm outline-none focus:border-[#708f7c]"
+                  placeholder="جست‌وجوی هنرمند یا آتلیه"
+                  className="w-full rounded-full border border-[#E2DBD0] bg-white py-3 pl-4 pr-11 text-sm text-[#1C1B18] placeholder:text-[#8A8177] outline-none focus:border-[#2B2623]"
                 />
               </label>
             </div>
 
             {loading ? (
-              <p className="mt-7 rounded-2xl bg-white p-6 text-sm text-[#78877e]" role="status">
-                در حال دریافت فروشگاه‌ها...
+              <p className="mt-7 rounded-2xl border border-[#E2DBD0] bg-white p-6 text-sm text-[#6E675F]" role="status">
+                در حال دریافت فهرست هنرمندان...
               </p>
             ) : brands.length === 0 ? (
               <p
-                className="mt-7 rounded-2xl border border-dashed border-[#d9e1d8] bg-white p-6 text-sm leading-7 text-[#78877e]"
+                className="mt-7 rounded-2xl border border-dashed border-[#D6CEC1] bg-white p-6 text-sm leading-7 text-[#6E675F]"
                 role="status"
               >
-                فروشگاهی با این نام پیدا نشد.
+                هنرمند یا نگارخانه‌ای با این نام پیدا نشد.
               </p>
             ) : (
               <div
@@ -511,19 +512,20 @@ export default function DecorGateway({
                             type="button"
                             key={brand.uid}
                             onClick={() => onSelectBrand(brand.displayName)}
-                            className="group overflow-hidden rounded-[22px] border border-[#e6e9e2] bg-white text-right transition hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+                            className="group overflow-hidden rounded-[22px] border border-[#E2DBD0] bg-white text-right transition hover:-translate-y-1 hover:border-[#9C7A54] hover:shadow-lg cursor-pointer"
                           >
-                            <span className="relative flex h-32 items-center justify-center overflow-hidden bg-[#e9eee7] sm:h-44">
+                            <span className="relative flex h-32 items-center justify-center overflow-hidden bg-[#EFEAE0] sm:h-44">
                               <PreviewImage sources={sources} fallback="store" label={brand.displayName} />
                             </span>
                             <span className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
-                              <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f2f5ef]">
+                              <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FAF8F4] border border-[#E2DBD0]">
                                 {brand.companyLogo ? (
                                   <img
                                     src={brand.companyLogo}
                                     alt=""
                                     loading="lazy"
                                     decoding="async"
+                                    referrerPolicy="no-referrer"
                                     onError={(event) => {
                                       logImageError(brand.companyLogo || '', 'logo', brand.displayName);
                                       event.currentTarget.style.visibility = 'hidden';
@@ -531,18 +533,18 @@ export default function DecorGateway({
                                     className="h-full w-full object-contain p-1"
                                   />
                                 ) : (
-                                  <Store size={18} className="text-[#829989]" aria-hidden="true" />
+                                  <Store size={18} className="text-[#9C7A54]" aria-hidden="true" />
                                 )}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-xs sm:text-sm font-black">
+                                <span className="block truncate text-xs sm:text-sm font-black text-[#1C1B18]">
                                   {brand.displayName}
                                 </span>
-                                <span className="mt-0.5 sm:mt-1 block truncate text-[11px] sm:text-xs text-[#91a096]">
-                                  {brand.companySlogan || 'مشاهده غرفه'}
+                                <span className="mt-0.5 sm:mt-1 block truncate text-[11px] sm:text-xs text-[#6E675F]">
+                                  {brand.companySlogan || 'مشاهده آتلیه و آثار'}
                                 </span>
                               </span>
-                              <ArrowLeft size={15} className="shrink-0 text-[#9aada0]" aria-hidden="true" />
+                              <ArrowLeft size={15} className="shrink-0 text-[#8A8177]" aria-hidden="true" />
                             </span>
                           </button>
                         );
@@ -553,7 +555,7 @@ export default function DecorGateway({
                 <div className="mt-5 space-y-3">
                   {brandPages > 1 && (
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs text-[#78877e] tabular-nums" aria-live="polite">
+                      <span className="text-xs text-[#6E675F] tabular-nums" aria-live="polite">
                         صفحه {(currentBrandPage + 1).toLocaleString('fa-IR')} از{' '}
                         {brandPages.toLocaleString('fa-IR')}
                       </span>
@@ -561,8 +563,8 @@ export default function DecorGateway({
                         <button
                           type="button"
                           onClick={() => setBrandsPaused((value) => !value)}
-                          aria-label={brandsPaused ? 'پخش خودکار فروشگاه‌ها' : 'توقف چرخش فروشگاه‌ها'}
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                          aria-label={brandsPaused ? 'پخش خودکار هنرمندان' : 'توقف چرخش هنرمندان'}
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6CEC1] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
                         >
                           {brandsPaused ? <Play size={15} /> : <Pause size={15} />}
                         </button>
@@ -572,8 +574,8 @@ export default function DecorGateway({
                             setBrandsPaused(true);
                             setBrandPage((currentBrandPage - 1 + brandPages) % brandPages);
                           }}
-                          aria-label="صفحه قبلی فروشگاه‌ها"
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                          aria-label="صفحه قبلی هنرمندان"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6CEC1] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
                         >
                           <ChevronRight size={18} />
                         </button>
@@ -583,8 +585,8 @@ export default function DecorGateway({
                             setBrandsPaused(true);
                             setBrandPage((currentBrandPage + 1) % brandPages);
                           }}
-                          aria-label="صفحه بعدی فروشگاه‌ها"
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d7ded7] bg-white text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                          aria-label="صفحه بعدی هنرمندان"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6CEC1] bg-white text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
                         >
                           <ChevronLeft size={18} />
                         </button>
@@ -596,11 +598,11 @@ export default function DecorGateway({
                     <button
                       type="button"
                       onClick={() => setShowAllStoresModal(true)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#304b3d] bg-white px-6 py-2 text-xs font-black text-[#304b3d] shadow-xs hover:bg-[#304b3d] hover:text-white transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B2623] bg-white px-6 py-2 text-xs font-black text-[#2B2623] shadow-xs hover:bg-[#2B2623] hover:text-[#F7F4EE] transition cursor-pointer"
                     >
                       <Store size={15} />
                       <span>
-                        مشاهده همه فروشگاه‌ها ({allActiveBrands.length.toLocaleString('fa-IR')})
+                        مشاهده همه هنرمندان و نگارخانه‌ها ({allActiveBrands.length.toLocaleString('fa-IR')})
                       </span>
                     </button>
                   </div>
@@ -610,14 +612,14 @@ export default function DecorGateway({
           </section>
         )}
 
-        {/* 3. FEATURED / TOP PRODUCTS GRID (Desktop 2 rows of 4 just like Stores; Mobile 2x2) */}
+        {/* 3. FEATURED / TOP ARTWORKS GRID */}
         <section id="best-products" className="scroll-mt-24 pt-16 sm:pt-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-[#a18b67]">از غرفه‌های همکار</span>
-              <h2 className="mt-3 text-2xl font-black sm:text-3xl">محصولات با بالاترین امتیاز</h2>
-              <p className="mt-2 text-sm leading-7 text-[#78877e]">
-                منتخب محبوب‌ترین طرح‌ها برای مشاهده مشخصات و پرو در فضای واقعی.
+              <span className="text-xs font-bold text-[#9C7A54]">از آتلیه هنرمندان</span>
+              <h2 className="mt-3 text-2xl font-black sm:text-3xl text-[#1C1B18]">آثار برگزیده گالری</h2>
+              <p className="mt-2 text-sm leading-7 text-[#6E675F]">
+                منتخب آثار شاخص برای بررسی شناسنامه و پیش‌نمایش در فضای واقعی.
               </p>
             </div>
           </div>
@@ -635,33 +637,33 @@ export default function DecorGateway({
                       type="button"
                       key={product.id}
                       onClick={() => onOpenProduct(product)}
-                      className="group relative overflow-hidden rounded-[22px] border border-[#e6e9e2] bg-white text-right transition hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+                      className="group relative overflow-hidden rounded-[22px] border border-[#E2DBD0] bg-white text-right transition hover:-translate-y-1 hover:border-[#9C7A54] hover:shadow-lg cursor-pointer"
                     >
                       {!rules.priceInquiryOnly && disc.hasDiscount && (
-                        <span className="absolute start-2.5 top-2.5 z-10 rounded-lg bg-rose-600 px-2 py-0.5 text-[10px] font-black text-white shadow-sm tabular-nums">
-                          {disc.discountPercent.toLocaleString('fa-IR')}٪ تخفیف
+                        <span className="absolute start-2.5 top-2.5 z-10 rounded-lg bg-[#9E3333] px-2 py-0.5 text-[10px] font-black text-white shadow-sm tabular-nums">
+                          {disc.discountPercent.toLocaleString('fa-IR')}٪ امتیاز ویژه
                         </span>
                       )}
-                      <span className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#e9eee7]">
+                      <span className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#EFEAE0]">
                         <PreviewImage sources={[product.imageUrl]} fallback="category" label={product.titleFa} />
                       </span>
                       <span className="block p-3.5 sm:p-4">
-                        <span className="block truncate text-[11px] font-medium text-[#78877e]">
-                          {product.sellerName || 'غرفه همکار dotVisionX'}
+                        <span className="block truncate text-[11px] font-medium text-[#6E675F]">
+                          {product.sellerName || 'آتلیه همکار dotVisionX'}
                         </span>
-                        <span className="mt-1 block truncate text-xs sm:text-sm font-black text-[#1e2a24]">
+                        <span className="mt-1 block truncate text-xs sm:text-sm font-black text-[#1C1B18]">
                           {product.titleFa}
                         </span>
                         {rules.priceInquiryOnly || !hasPrice ? (
-                          <span className="mt-2 inline-block rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-                            استعلام قیمت
+                          <span className="mt-2 inline-block rounded-lg border border-[#D6CEC1] bg-[#FAF1E2] px-2 py-0.5 text-[11px] font-bold text-[#A66E24]">
+                            استعلام ارزش اثر
                           </span>
                         ) : disc.hasDiscount && disc.finalPrice != null ? (
-                          <span className="mt-2 block text-xs font-black text-rose-700 tabular-nums">
+                          <span className="mt-2 block text-xs font-black text-[#9E3333] tabular-nums">
                             {disc.finalPrice.toLocaleString('fa-IR')} تومان
                           </span>
                         ) : (
-                          <span className="mt-2 block text-xs font-bold text-[#304b3d] tabular-nums">
+                          <span className="mt-2 block text-xs font-bold text-[#2B2623] tabular-nums">
                             {Number(product.price).toLocaleString('fa-IR')} تومان
                           </span>
                         )}
@@ -675,60 +677,60 @@ export default function DecorGateway({
                 <button
                   type="button"
                   onClick={onOpenBestProducts}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#304b3d] bg-white px-6 py-2 text-xs font-black text-[#304b3d] shadow-xs hover:bg-[#304b3d] hover:text-white transition cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B2623] bg-white px-6 py-2 text-xs font-black text-[#2B2623] shadow-xs hover:bg-[#2B2623] hover:text-[#F7F4EE] transition cursor-pointer"
                 >
-                  <span>مشاهده همه محصولات برتر</span>
+                  <span>مشاهده همه آثار برگزیده</span>
                   <ArrowLeft size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
           ) : (
-            <p className="mt-5 text-sm text-[#78877e]">
-              {loading ? 'در حال دریافت محصولات…' : 'در حال حاضر تصویری برای نمایش وجود ندارد.'}
+            <p className="mt-5 text-sm text-[#6E675F]">
+              {loading ? 'در حال دریافت آثار…' : 'در حال حاضر اثری برای نمایش وجود ندارد.'}
             </p>
           )}
         </section>
       </div>
 
-      {/* Modal: View All Categories (Sorted alphabetically in Persian + smart search across categories/products/hashtags + clean card layout) */}
+      {/* Modal: View All Categories / Wings */}
       {showAllCategoriesModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
           onClick={() => setShowAllCategoriesModal(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="همه دسته‌بندی‌ها"
+          aria-label="همه بخش‌های گالری"
         >
           <div
-            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-[#dce4db] bg-[#f7f6f2] shadow-2xl"
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-[#E2DBD0] bg-[#F7F4EE] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e7df] bg-white px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DBD0] bg-white px-5 py-4">
               <div>
-                <h3 className="text-base font-black text-[#1e2a24]">تمام دسته‌بندی‌های پاساژ</h3>
-                <p className="mt-0.5 text-xs text-[#78877e] tabular-nums">
+                <h3 className="text-base font-black text-[#1C1B18]">تمام بخش‌ها و تالارهای گالری</h3>
+                <p className="mt-0.5 text-xs text-[#6E675F] tabular-nums">
                   {modalFilteredCategories.length.toLocaleString('fa-IR')} از{' '}
-                  {sortedAlphabeticalCategories.length.toLocaleString('fa-IR')} دسته‌بندی (مرتب‌سازی الفبایی)
+                  {sortedAlphabeticalCategories.length.toLocaleString('fa-IR')} بخش (مرتب‌سازی الفبایی)
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
                   <Search
                     size={15}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8b9a91]"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8177]"
                   />
                   <input
                     value={allCategoriesSearch}
                     onChange={(e) => setAllCategoriesSearch(e.target.value)}
-                    placeholder="جستجوی دسته، محصول یا هشتگ..."
-                    className="h-10 w-44 sm:w-60 rounded-full border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 text-xs outline-none focus:border-[#304b3d]"
+                    placeholder="جستجوی بخش، اثر یا هشتگ..."
+                    className="h-10 w-44 sm:w-60 rounded-full border border-[#E2DBD0] bg-[#FAF8F4] pr-9 pl-3 text-xs outline-none focus:border-[#2B2623]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAllCategoriesModal(false)}
                   aria-label="بستن"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce4db] bg-[#f7f6f2] text-[#304b3d] hover:bg-[#edf2ea] cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DBD0] bg-[#FAF8F4] text-[#2B2623] hover:bg-[#EFEAE0] cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -736,8 +738,8 @@ export default function DecorGateway({
             </div>
 
             {modalFilteredCategories.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#78877e]">
-                دسته‌بندی یا محصولی مطابق عبارت جستجو پیدا نشد.
+              <div className="p-10 text-center text-xs text-[#6E675F]">
+                بخشی یا اثری مطابق عبارت جستجو پیدا نشد.
               </div>
             ) : (
               <div className="grid grid-cols-2 auto-rows-max gap-3 overflow-y-auto flex-1 min-h-0 content-start p-4 sm:p-5 sm:grid-cols-3">
@@ -754,17 +756,17 @@ export default function DecorGateway({
                         setShowAllCategoriesModal(false);
                         onSelectCategory(cat.slug);
                       }}
-                      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#e3e9e1] bg-white text-right transition hover:border-[#304b3d] hover:shadow-md cursor-pointer"
+                      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white text-right transition hover:border-[#9C7A54] hover:shadow-md cursor-pointer"
                     >
-                      <span className="block h-24 sm:h-28 w-full shrink-0 overflow-hidden bg-[#e9eee7]">
+                      <span className="block h-24 sm:h-28 w-full shrink-0 overflow-hidden bg-[#EFEAE0]">
                         <span className="flex h-full w-full items-center justify-center">
                           <PreviewImage sources={sources} fallback="category" label={title} />
                         </span>
                       </span>
                       <span className="block w-full shrink-0 px-3 py-2.5 sm:px-3.5 sm:py-3 bg-white">
-                        <span className="block text-xs sm:text-sm font-black leading-snug text-[#1e2a24]">{title}</span>
+                        <span className="block text-xs sm:text-sm font-black leading-snug text-[#1C1B18]">{title}</span>
                         {desc && (
-                          <span className="mt-1 block text-[11px] leading-4 text-[#78877e] line-clamp-2">{desc}</span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#6E675F] line-clamp-2">{desc}</span>
                         )}
                       </span>
                     </button>
@@ -776,53 +778,53 @@ export default function DecorGateway({
         </div>
       )}
 
-      {/* Modal: View All Stores (Category filter bar + smart search + registered store logo showcase + sortOrder) */}
+      {/* Modal: View All Artists & Ateliers */}
       {showAllStoresModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
           onClick={() => setShowAllStoresModal(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="همه فروشگاه‌ها"
+          aria-label="همه هنرمندان و نگارخانه‌ها"
         >
           <div
-            className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#dce4db] bg-[#f7f6f2] shadow-2xl"
+            className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#E2DBD0] bg-[#F7F4EE] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-[#e2e7df] bg-white px-5 py-4 space-y-3">
+            <div className="border-b border-[#E2DBD0] bg-white px-5 py-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-black text-[#1e2a24]">تمام فروشگاه‌ها و برندهای همکار</h3>
-                  <p className="mt-0.5 text-xs text-[#78877e] tabular-nums">
+                  <h3 className="text-base font-black text-[#1C1B18]">تمام هنرمندان و نگارخانه‌های همکار</h3>
+                  <p className="mt-0.5 text-xs text-[#6E675F] tabular-nums">
                     {modalFilteredBrands.length.toLocaleString('fa-IR')} از{' '}
-                    {allActiveBrands.length.toLocaleString('fa-IR')} غرفه فعال
+                    {allActiveBrands.length.toLocaleString('fa-IR')} آتلیه فعال
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="relative">
                     <Search
                       size={15}
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8b9a91]"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8177]"
                     />
                     <input
                       value={allStoresSearch}
                       onChange={(e) => setAllStoresSearch(e.target.value)}
-                      placeholder="جستجوی فروشگاه، کالا، دسته یا هشتگ..."
-                      className="h-10 w-48 sm:w-64 rounded-full border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 text-xs outline-none focus:border-[#304b3d]"
+                      placeholder="جستجوی هنرمند، اثر، بخش یا هشتگ..."
+                      className="h-10 w-48 sm:w-64 rounded-full border border-[#E2DBD0] bg-[#FAF8F4] pr-9 pl-3 text-xs outline-none focus:border-[#2B2623]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowAllStoresModal(false)}
                     aria-label="بستن"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce4db] bg-[#f7f6f2] text-[#304b3d] hover:bg-[#edf2ea] cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DBD0] bg-[#FAF8F4] text-[#2B2623] hover:bg-[#EFEAE0] cursor-pointer"
                   >
                     <X size={18} />
                   </button>
                 </div>
               </div>
 
-              {/* Category Filter Strip inside View All Stores */}
+              {/* Category Filter Strip inside View All Artists */}
               {sortedAlphabeticalCategories.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                   <button
@@ -830,11 +832,11 @@ export default function DecorGateway({
                     onClick={() => setSelectedModalStoreCat(null)}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                       !selectedModalStoreCat
-                        ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                        : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:border-[#304b3d]'
+                        ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE]'
+                        : 'border-[#E2DBD0] bg-[#FAF8F4] text-[#6E675F] hover:border-[#9C7A54]'
                     }`}
                   >
-                    همه دسته‌ها
+                    همه بخش‌ها
                   </button>
                   {sortedAlphabeticalCategories.map((cat) => {
                     const active = selectedModalStoreCat === cat.slug;
@@ -845,8 +847,8 @@ export default function DecorGateway({
                         onClick={() => setSelectedModalStoreCat(active ? null : cat.slug)}
                         className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                           active
-                            ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                            : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:border-[#304b3d]'
+                            ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE]'
+                            : 'border-[#E2DBD0] bg-[#FAF8F4] text-[#6E675F] hover:border-[#9C7A54]'
                         }`}
                       >
                         {cat.nameFa}
@@ -858,8 +860,8 @@ export default function DecorGateway({
             </div>
 
             {modalFilteredBrands.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#78877e]">
-                فروشگاهی با این دسته‌بندی یا عبارت جستجو یافت نشد.
+              <div className="p-10 text-center text-xs text-[#6E675F]">
+                هنرمند یا نگارخانه‌ای با این مشخصات یافت نشد.
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 overflow-y-auto p-5 sm:grid-cols-3 lg:grid-cols-4">
@@ -872,29 +874,30 @@ export default function DecorGateway({
                         setShowAllStoresModal(false);
                         onSelectBrand(brand.displayName);
                       }}
-                      className="group overflow-hidden rounded-2xl border border-[#e3e9e1] bg-white text-center transition hover:border-[#304b3d] hover:shadow-md cursor-pointer flex flex-col"
+                      className="group overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white text-center transition hover:border-[#9C7A54] hover:shadow-md cursor-pointer flex flex-col"
                     >
-                      <span className="flex h-28 w-full items-center justify-center overflow-hidden border-b border-[#edf1eb] bg-white p-3">
+                      <span className="flex h-28 w-full items-center justify-center overflow-hidden border-b border-[#E2DBD0] bg-[#FAF8F4] p-3">
                         {brand.companyLogo ? (
                           <img
                             src={brand.companyLogo}
                             alt={brand.displayName}
                             loading="lazy"
                             decoding="async"
+                            referrerPolicy="no-referrer"
                             className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f2f5ef] text-[#6f8577]">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFEAE0] text-[#9C7A54]">
                             <Store size={26} strokeWidth={1.5} />
                           </div>
                         )}
                       </span>
                       <span className="block p-3 text-right w-full">
-                        <span className="block truncate text-xs font-black text-[#1e2a24]">
+                        <span className="block truncate text-xs font-black text-[#1C1B18]">
                           {brand.displayName}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10px] text-[#78877e]">
-                          {brand.companySlogan || 'مشاهده غرفه و محصولات'}
+                        <span className="mt-0.5 block truncate text-[10px] text-[#6E675F]">
+                          {brand.companySlogan || 'مشاهده آتلیه و آثار'}
                         </span>
                       </span>
                     </button>
@@ -906,21 +909,24 @@ export default function DecorGateway({
         </div>
       )}
 
-      <footer className="border-t border-[#e6e9e2] px-5 py-7 pb-28 text-xs leading-7 text-[#6b7b72]">
+      <footer className="border-t border-[#E2DBD0] px-5 py-7 pb-28 text-xs leading-7 text-[#6E675F]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row sm:px-8 lg:px-12">
           <p className="text-center sm:text-right">
-            <Building2 size={15} className="ml-2 inline" aria-hidden="true" />
-            dotVisionX بستری برای آشنایی با محصولات و برندهای همکار است.
+            <Building2 size={15} className="ml-2 inline text-[#9C7A54]" aria-hidden="true" />
+            گالری هنر dotVisionX بستری برای کشف آثار اصیل و آشنایی با هنرمندان است.
           </p>
-          <nav aria-label="صفحات اطلاعاتی" className="flex flex-wrap items-center justify-center gap-5 font-bold text-[#304b3d]">
-            <a href="/about" onClick={(e) => handleLinkClick('/about', e)} className="hover:underline">
-              درباره ما
+          <nav aria-label="صفحات اطلاعاتی" className="flex flex-wrap items-center justify-center gap-5 font-bold text-[#2B2623]">
+            <a href="/dotgallery/artists" onClick={(e) => handleLinkClick('/dotgallery/artists', e)} className="hover:text-[#9C7A54]">
+              هنرمندان گالری
             </a>
-            <a href="/contact" onClick={(e) => handleLinkClick('/contact', e)} className="hover:underline">
+            <a href="/about" onClick={(e) => handleLinkClick('/about', e)} className="hover:text-[#9C7A54]">
+              درباره گالری
+            </a>
+            <a href="/contact" onClick={(e) => handleLinkClick('/contact', e)} className="hover:text-[#9C7A54]">
               تماس با ما
             </a>
-            <a href="/blog" onClick={(e) => handleLinkClick('/blog', e)} className="hover:underline">
-              مجله و مقالات
+            <a href="/blog" onClick={(e) => handleLinkClick('/blog', e)} className="hover:text-[#9C7A54]">
+              مجله و یادداشت‌ها
             </a>
           </nav>
         </div>

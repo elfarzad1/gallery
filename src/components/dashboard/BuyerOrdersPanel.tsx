@@ -154,12 +154,12 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
 
   if (!user) {
     return (
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-8 text-center space-y-3 text-[#25332d]">
-        <Package className="w-10 h-10 mx-auto text-[#708f7c]" />
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-8 text-center space-y-3 text-[#1C1B18]">
+        <Package className="w-10 h-10 mx-auto text-[#9C7A54]" />
         <h3 className="text-sm font-black">
           {isFa ? 'برای پیگیری سفارش‌ها وارد حساب کاربری شوید' : 'Sign in to track your orders'}
         </h3>
-        <p className="text-xs text-[#64756d]">
+        <p className="text-xs text-[#6E675F]">
           {isFa
             ? 'وضعیت ارسال، جزئیات فاکتور و درخواست مرجوعی یا لغو سفارش در حساب شما ثبت می‌شود.'
             : 'View delivery progress, invoices, and return/cancellation requests.'}
@@ -167,7 +167,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
         <button
           type="button"
           onClick={() => openAuthModal?.()}
-          className="min-h-10 rounded-xl bg-[#304b3d] px-5 py-2 text-xs font-bold text-white hover:bg-[#24392e] transition cursor-pointer"
+          className="min-h-10 rounded-xl bg-[#2B2623] px-5 py-2 text-xs font-bold text-white hover:bg-[#171412] transition cursor-pointer"
         >
           {isFa ? 'ورود به حساب کاربری' : 'Sign In'}
         </button>
@@ -183,21 +183,21 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
   });
 
   const statusMeta: Record<string, { fa: string; en: string; cls: string }> = {
-    submitted: { fa: 'ثبت‌شده', en: 'Submitted', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
-    processing: { fa: 'در حال بررسی و آماده‌سازی', en: 'Processing', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
-    completed: { fa: 'تکمیل و تحویل شده', en: 'Completed', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-    cancelled: { fa: 'لغوشده', en: 'Cancelled', cls: 'bg-rose-100 text-rose-800 border-rose-200' },
+    submitted: { fa: 'ثبت‌شده', en: 'Submitted', cls: 'bg-[#EFE5D8] text-[#7D5F3E] border-[#9C7A54]/35' },
+    processing: { fa: 'در حال بررسی و آماده‌سازی', en: 'Processing', cls: 'bg-[#FAF1E2] text-[#A66E24] border-[#A66E24]/35' },
+    completed: { fa: 'تکمیل و تحویل شده', en: 'Completed', cls: 'bg-[#E8F2EC] text-[#2F684E] border-[#2F684E]/35' },
+    cancelled: { fa: 'لغوشده', en: 'Cancelled', cls: 'bg-[#FAEAEA] text-[#9E3333] border-[#9E3333]/35' },
   };
 
   return (
-    <div className="space-y-4 text-[#25332d]" dir={isFa ? 'rtl' : 'ltr'}>
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4 text-[#1C1B18]" dir={isFa ? 'rtl' : 'ltr'}>
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm sm:text-base font-black flex items-center gap-2">
-            <Truck className="w-5 h-5 text-[#304b3d]" />
-            <span>{isFa ? 'پیگیری سفارش‌ها، فاکتورها و درخواست مرجوعی/لغو' : 'Order Tracking & Return Requests'}</span>
+            <Truck className="w-5 h-5 text-[#9C7A54]" />
+            <span>{isFa ? 'پیگیری درخواست‌ها، شناسنامه سفارش و مرجوعی/لغو' : 'Artwork Order Tracking & Return Requests'}</span>
           </h3>
-          <p className="text-xs text-[#64756d] mt-0.5">
+          <p className="text-xs text-[#6E675F] mt-0.5">
             {isFa
               ? 'وضعیت لحظه‌ای سفارش‌های ثبت‌شده، کدهای تخفیف اعمال‌شده و ثبت درخواست لغو یا مرجوعی'
               : 'Live status of your orders, applied coupons, and cancel/return requests'}
@@ -206,7 +206,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
         <button
           type="button"
           onClick={() => void loadOrders()}
-          className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-1.5 text-xs font-bold text-[#304b3d] hover:bg-[#edf2eb] transition cursor-pointer"
+          className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-1.5 text-xs font-bold text-[#9C7A54] hover:bg-[#EFEAE0] transition cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{isFa ? 'بروزرسانی' : 'Refresh'}</span>
@@ -244,14 +244,14 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
             onClick={() => setFilterTab(tab.id)}
             className={`min-h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer tabular-nums ${
               filterTab === tab.id
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-white text-[#4c5e56] hover:border-[#304b3d]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-white text-[#6E675F] hover:border-[#2B2623]'
             }`}
           >
             <span>{isFa ? tab.fa : tab.en}</span>
             <span
               className={`rounded-md px-1.5 py-0.5 text-[10px] font-black ${
-                filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#edf2eb] text-[#304b3d]'
+                filterTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#EFEAE0] text-[#9C7A54]'
               }`}
             >
               {tab.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
@@ -261,13 +261,13 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#dce4db] bg-white p-10 text-center text-xs text-[#64756d]">
+        <div className="rounded-2xl border border-[#E2DBD0] bg-white p-10 text-center text-xs text-[#6E675F]">
           {isFa ? 'در حال دریافت اطلاعات سفارش‌ها...' : 'Loading orders...'}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white p-10 text-center space-y-2">
-          <Package className="w-8 h-8 mx-auto text-[#91ad98]" />
-          <p className="text-xs font-bold text-[#64756d]">
+        <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white p-10 text-center space-y-2">
+          <Package className="w-8 h-8 mx-auto text-[#9C7A54]" />
+          <p className="text-xs font-bold text-[#6E675F]">
             {isFa ? 'هنوز سفارشی در این بخش ثبت نشده است.' : 'No orders found in this category.'}
           </p>
         </div>
@@ -277,7 +277,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
             const meta = statusMeta[order.status] || {
               fa: order.status,
               en: order.status,
-              cls: 'bg-slate-100 text-slate-700 border-slate-200',
+              cls: 'bg-[#EFEAE0] text-[#6E675F] border-[#E2DBD0]',
             };
             const isExpanded = expandedOrderId === order.id;
             const totalPayable = Number(order.total_amount || 0);
@@ -295,12 +295,12 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
             return (
               <article
                 key={order.id}
-                className="rounded-2xl border border-[#dce4db] bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs"
+                className="rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eceee9] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2DBD0] pb-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs sm:text-sm font-black text-[#1e2a24]" dir="ltr">
+                      <span className="font-mono text-xs sm:text-sm font-black text-[#1C1B18]" dir="ltr">
                         {order.invoice_number}
                       </span>
                       <span className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${meta.cls}`}>
@@ -314,22 +314,22 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                         <span>{isFa ? meta.fa : meta.en}</span>
                       </span>
                       {order.coupon_code && couponDiscount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] px-2 py-0.5 text-[10px] font-bold text-[#2F684E]">
                           <TicketPercent className="w-3 h-3" />
                           <span>{order.coupon_code}</span>
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#64756d] tabular-nums">
+                    <p className="text-[11px] text-[#6E675F] tabular-nums">
                       {new Date(Number(order.created_at)).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </p>
                   </div>
 
                   <div className="text-end space-y-0.5 tabular-nums">
-                    <span className="block text-[11px] text-[#64756d]">
+                    <span className="block text-[11px] text-[#6E675F]">
                       {isFa ? 'مبلغ نهایی پرداخت:' : 'Total Paid:'}
                     </span>
-                    <span className="text-sm font-black text-[#304b3d]">
+                    <span className="text-sm font-black text-[#9C7A54]">
                       {totalPayable.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'T'}
                     </span>
                   </div>
@@ -346,8 +346,8 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                       const active = stepIndex >= s.step;
                       return (
                         <div key={s.step} className="space-y-1">
-                          <div className={`h-1.5 rounded-full ${active ? 'bg-[#304b3d]' : 'bg-[#e6ece5]'}`} />
-                          <span className={`block text-[10px] font-bold ${active ? 'text-[#25332d]' : 'text-[#8c9c91]'}`}>
+                          <div className={`h-1.5 rounded-full ${active ? 'bg-[#2B2623]' : 'bg-[#E2DBD0]'}`} />
+                          <span className={`block text-[10px] font-bold ${active ? 'text-[#1C1B18]' : 'text-[#8A8177]'}`}>
                             {isFa ? s.fa : s.en}
                           </span>
                         </div>
@@ -360,7 +360,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                 {items.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#4c5e56] tabular-nums">
+                      <span className="text-xs font-bold text-[#6E675F] tabular-nums">
                         {isFa
                           ? `${items.length.toLocaleString('fa-IR')} ردیف اثر در این فاکتور`
                           : `${items.length} item line(s)`}
@@ -368,7 +368,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                       <button
                         type="button"
                         onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#304b3d] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#9C7A54] hover:underline cursor-pointer"
                       >
                         <span>{isExpanded ? (isFa ? 'بستن جزئیات' : 'Hide Details') : isFa ? 'مشاهده جزئیات فاکتور' : 'View Invoice Details'}</span>
                         {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -376,34 +376,35 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                     </div>
 
                     {isExpanded && (
-                      <div className="rounded-xl border border-[#e6ece5] bg-[#f8faf7] p-3.5 space-y-3 text-xs">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-3.5 space-y-3 text-xs">
                         <div className="space-y-2">
                           {items.map((item) => (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between gap-3 rounded-lg bg-white p-2.5 border border-[#e8eee6]"
+                              className="flex items-center justify-between gap-3 rounded-lg bg-white p-2.5 border border-[#E2DBD0]"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
                                 {item.product_image_url && (
                                   <img
                                     src={item.product_image_url}
                                     alt={item.product_title}
-                                    className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#dce4db]"
+                                    referrerPolicy="no-referrer"
+                                    className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#E2DBD0]"
                                   />
                                 )}
                                 <div className="min-w-0">
-                                  <span className="block font-bold text-[#25332d] truncate">
+                                  <span className="block font-bold text-[#1C1B18] truncate">
                                     {item.product_title}
                                     {item.variant_label ? ` (${item.variant_label})` : ''}
                                   </span>
-                                  <span className="text-[11px] text-[#64756d] tabular-nums">
+                                  <span className="text-[11px] text-[#6E675F] tabular-nums">
                                     {Number(item.quantity).toLocaleString(isFa ? 'fa-IR' : 'en-US')} ×{' '}
                                     {Number(item.unit_price).toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
                                     {isFa ? 'تومان' : 'T'}
                                   </span>
                                 </div>
                               </div>
-                              <span className="font-black text-[#304b3d] shrink-0 tabular-nums">
+                              <span className="font-black text-[#9C7A54] shrink-0 tabular-nums">
                                 {(Number(item.unit_price) * Number(item.quantity)).toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
                                 {isFa ? 'تومان' : 'T'}
                               </span>
@@ -412,14 +413,14 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                         </div>
 
                         {couponDiscount > 0 && (
-                          <div className="border-t border-[#e6ece5] pt-2 space-y-1 tabular-nums">
-                            <div className="flex justify-between text-[#64756d]">
+                          <div className="border-t border-[#E2DBD0] pt-2 space-y-1 tabular-nums">
+                            <div className="flex justify-between text-[#6E675F]">
                               <span>{isFa ? 'جمع اقلام:' : 'Subtotal:'}</span>
                               <span>
                                 {subtotal.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'T'}
                               </span>
                             </div>
-                            <div className="flex justify-between font-bold text-emerald-700">
+                            <div className="flex justify-between font-bold text-[#2F684E]">
                               <span>
                                 {isFa ? `کد تخفیف (${order.coupon_code || ''}):` : `Coupon (${order.coupon_code || ''}):`}
                               </span>
@@ -430,14 +431,14 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                           </div>
                         )}
 
-                        <div className="border-t border-[#e6ece5] pt-2 space-y-1 text-[11px] text-[#4c5e56]">
+                        <div className="border-t border-[#E2DBD0] pt-2 space-y-1 text-[11px] text-[#6E675F]">
                           <div className="flex items-start gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#304b3d] shrink-0 mt-0.5" />
+                            <MapPin className="w-3.5 h-3.5 text-[#9C7A54] shrink-0 mt-0.5" />
                             <span>
                               {order.customer_name} ({order.customer_phone}) — {order.shipping_address}
                             </span>
                           </div>
-                          {order.notes && <div className="text-[#64756d]">{order.notes}</div>}
+                          {order.notes && <div className="text-[#6E675F]">{order.notes}</div>}
                         </div>
                       </div>
                     )}
@@ -449,10 +450,10 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                   <div
                     className={`rounded-xl border p-3 text-xs space-y-1 ${
                       order.return_request_status === 'approved'
-                        ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
+                        ? 'border-[#2F684E]/30 bg-[#E8F2EC]/80 text-[#2F684E]'
                         : order.return_request_status === 'rejected'
-                        ? 'border-rose-200 bg-rose-50/70 text-rose-900'
-                        : 'border-amber-200 bg-amber-50/70 text-amber-900'
+                        ? 'border-[#9E3333]/30 bg-[#FAEAEA]/80 text-[#9E3333]'
+                        : 'border-[#A66E24]/30 bg-[#FAF1E2]/80 text-[#A66E24]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 font-black">
@@ -504,9 +505,9 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                 {(canCancel || canReturn) && (
                   <div className="pt-1">
                     {requestingOrderId === order.id ? (
-                      <div className="rounded-xl border border-[#dce4db] bg-[#f8faf7] p-3.5 space-y-2.5">
+                      <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-[#25332d]">
+                          <span className="text-xs font-black text-[#1C1B18]">
                             {requestType === 'cancel'
                               ? isFa
                                 ? 'ثبت درخواست لغو سفارش'
@@ -521,7 +522,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                               setRequestingOrderId(null);
                               setRequestReason('');
                             }}
-                            className="text-[11px] font-bold text-[#64756d] hover:text-[#25332d] cursor-pointer"
+                            className="text-[11px] font-bold text-[#6E675F] hover:text-[#1C1B18] cursor-pointer"
                           >
                             {isFa ? 'بستن' : 'Close'}
                           </button>
@@ -539,14 +540,14 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                               ? 'علت مرجوعی (مثلاً مغایرت سایز، ایراد ظاهری و...) را توضیح دهید...'
                               : 'Please describe the reason for returning...'
                           }
-                          className="w-full rounded-xl border border-[#dce4db] bg-white p-2.5 text-xs outline-none focus:border-[#304b3d]"
+                          className="w-full rounded-xl border border-[#E2DBD0] bg-white p-2.5 text-xs outline-none focus:border-[#2B2623]"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             disabled={submittingRequest}
                             onClick={() => void handleSubmitReturnRequest(order.id)}
-                            className="min-h-9 rounded-xl bg-[#304b3d] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+                            className="min-h-9 rounded-xl bg-[#2B2623] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
                           >
                             {submittingRequest
                               ? isFa
@@ -568,7 +569,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                               setRequestType('cancel');
                               setRequestReason('');
                             }}
-                            className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                            className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] px-3 py-1.5 text-xs font-bold text-[#9E3333] hover:bg-[#9E3333]/15 transition cursor-pointer"
                           >
                             <Ban className="w-3.5 h-3.5" />
                             <span>{isFa ? 'درخواست لغو سفارش' : 'Request Cancellation'}</span>
@@ -582,7 +583,7 @@ export default function BuyerOrdersPanel({ language }: BuyerOrdersPanelProps) {
                               setRequestType('return');
                               setRequestReason('');
                             }}
-                            className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+                            className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-[#A66E24]/30 bg-[#FAF1E2] px-3 py-1.5 text-xs font-bold text-[#A66E24] hover:bg-[#A66E24]/15 transition cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>{isFa ? 'درخواست مرجوعی اثر' : 'Request Return'}</span>

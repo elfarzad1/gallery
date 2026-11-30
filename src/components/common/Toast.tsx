@@ -184,32 +184,32 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
 
   const themeStyles = {
     success: {
-      border: 'border-[#bdd1c3]',
-      bg: 'bg-white/95',
-      iconBg: 'bg-[#ebf3ed] text-[#285e3c] border border-[#cde0d3]',
-      progressBar: 'bg-[#304b3d]',
-      badgeText: 'text-[#285e3c]',
+      border: 'border-[#2F684E]/30',
+      bg: 'bg-[#FFFFFF]/95',
+      iconBg: 'bg-[#E8F2EC] text-[#2F684E] border border-[#2F684E]/25',
+      progressBar: 'bg-[#2F684E]',
+      badgeText: 'text-[#2F684E]',
     },
     error: {
-      border: 'border-rose-200',
-      bg: 'bg-white/95',
-      iconBg: 'bg-rose-50 text-rose-700 border border-rose-200',
-      progressBar: 'bg-rose-600',
-      badgeText: 'text-rose-700',
+      border: 'border-[#9E3333]/30',
+      bg: 'bg-[#FFFFFF]/95',
+      iconBg: 'bg-[#FAEAEA] text-[#9E3333] border border-[#9E3333]/25',
+      progressBar: 'bg-[#9E3333]',
+      badgeText: 'text-[#9E3333]',
     },
     warning: {
-      border: 'border-amber-200',
-      bg: 'bg-white/95',
-      iconBg: 'bg-amber-50 text-amber-700 border border-amber-200',
-      progressBar: 'bg-amber-600',
-      badgeText: 'text-amber-700',
+      border: 'border-[#A66E24]/30',
+      bg: 'bg-[#FFFFFF]/95',
+      iconBg: 'bg-[#FAF1E2] text-[#A66E24] border border-[#A66E24]/25',
+      progressBar: 'bg-[#A66E24]',
+      badgeText: 'text-[#A66E24]',
     },
     info: {
-      border: 'border-[#dce4db]',
-      bg: 'bg-white/95',
-      iconBg: 'bg-[#f1f5f2] text-[#304b3d] border border-[#dce4db]',
-      progressBar: 'bg-[#4f6d5c]',
-      badgeText: 'text-[#304b3d]',
+      border: 'border-[#E2DBD0]',
+      bg: 'bg-[#FFFFFF]/95',
+      iconBg: 'bg-[#EFE5D8] text-[#9C7A54] border border-[#D6CEC1]',
+      progressBar: 'bg-[#9C7A54]',
+      badgeText: 'text-[#9C7A54]',
     },
   }[toast.type];
 
@@ -219,7 +219,7 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
-      className={`pointer-events-auto w-full rounded-2xl border backdrop-blur-xl p-3.5 overflow-hidden relative shadow-xl shadow-[#1c2b23]/10 ${themeStyles.bg} ${themeStyles.border}`}
+      className={`pointer-events-auto w-full rounded-2xl border backdrop-blur-xl p-3.5 overflow-hidden relative shadow-xl shadow-[#1C1B18]/10 ${themeStyles.bg} ${themeStyles.border}`}
     >
       {/* Top Countdown Progress Bar */}
       <motion.div
@@ -239,13 +239,13 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
 
         <div className="flex-1 min-w-0 space-y-1 pt-0.5">
           <div className="flex items-start justify-between gap-2">
-            <h4 className="text-xs font-extrabold text-[#1e2a24] leading-snug">
+            <h4 className="text-xs font-extrabold text-[#1C1B18] leading-snug">
               {toast.title}
             </h4>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="p-1 rounded-lg text-[#78877e] hover:text-[#1e2a24] hover:bg-[#f2f5f0] transition shrink-0 cursor-pointer"
+              className="p-1 rounded-lg text-[#8A8177] hover:text-[#1C1B18] hover:bg-[#EFEAE0] transition shrink-0 cursor-pointer"
               title={isFa ? 'بستن پیام' : 'Dismiss'}
             >
               <X className="w-3.5 h-3.5" />
@@ -253,7 +253,7 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
           </div>
 
           {toast.message && (
-            <p className="text-[11px] text-[#55675c] leading-relaxed">
+            <p className="text-[11px] text-[#6E675F] leading-relaxed">
               {toast.message}
             </p>
           )}
@@ -266,7 +266,7 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
                   toast.onAction?.();
                   onDismiss(toast.id);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#304b3d] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#253b30] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2B2623] px-3 py-1 text-[11px] font-bold text-[#F7F4EE] hover:bg-[#171412] transition cursor-pointer"
               >
                 {toast.actionLabel}
               </button>
@@ -289,7 +289,7 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
               </span>
 
               {toast.dbStatus.durationMs !== undefined && (
-                <span className="inline-flex items-center gap-1 font-mono text-[#78877e] tabular-nums">
+                <span className="inline-flex items-center gap-1 font-mono text-[#8A8177] tabular-nums">
                   <Clock className="w-2.5 h-2.5" />
                   <span>{toast.dbStatus.durationMs}ms</span>
                 </span>
@@ -299,7 +299,7 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
                 <button
                   type="button"
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="inline-flex items-center gap-1 font-bold text-[#304b3d] hover:underline transition cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold text-[#9C7A54] hover:text-[#7D5F3E] hover:underline transition cursor-pointer"
                 >
                   <Terminal className="w-2.5 h-2.5" />
                   <span>
@@ -316,27 +316,27 @@ function ToastCard({ toast, onDismiss, isFa }: ToastCardProps) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-2 p-2.5 rounded-xl bg-[#f7f8f6] border border-[#dce4db] text-[10px] font-mono space-y-1 text-[#33443a] max-h-36 overflow-y-auto"
+              className="mt-2 p-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DBD0] text-[10px] font-mono space-y-1 text-[#1C1B18] max-h-36 overflow-y-auto"
               dir="ltr"
             >
-              <div className="flex items-center justify-between text-[#78877e] pb-1 border-b border-[#e5ebe3] text-[9px]">
-                <span className="text-[#304b3d] font-bold">TRANSACTION PAYLOAD</span>
+              <div className="flex items-center justify-between text-[#8A8177] pb-1 border-b border-[#E2DBD0] text-[9px]">
+                <span className="text-[#9C7A54] font-bold">TRANSACTION PAYLOAD</span>
                 <span>{toast.logEntry?.isoTimestamp || new Date().toISOString()}</span>
               </div>
               {toast.dbStatus?.dbTarget && (
                 <div>
-                  <span className="text-[#78877e]">target:</span> {toast.dbStatus.dbTarget}
+                  <span className="text-[#8A8177]">target:</span> {toast.dbStatus.dbTarget}
                 </div>
               )}
               {toast.dbStatus?.details &&
                 Object.entries(toast.dbStatus.details).map(([key, val]) => (
                   <div key={key} className="truncate">
-                    <span className="text-[#78877e]">{key}:</span>{' '}
+                    <span className="text-[#8A8177]">{key}:</span>{' '}
                     <span>{typeof val === 'object' ? JSON.stringify(val) : String(val)}</span>
                   </div>
                 ))}
               {toast.logEntry?.errorMessage && (
-                <div className="text-rose-700 font-bold">
+                <div className="text-[#9E3333] font-bold">
                   <span>error:</span> {toast.logEntry.errorMessage}
                 </div>
               )}
@@ -385,40 +385,40 @@ export function GlobalToastHost({ isFa = true }: { isFa?: boolean }) {
           className="fixed inset-0 z-[170] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
           dir={confirmFa ? 'rtl' : 'ltr'}
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#dce4db] bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#E2DBD0] bg-[#FFFFFF] p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   activeConfirm.isDanger
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                    : 'bg-[#ebf3ed] text-[#304b3d] border border-[#cde0d3]'
+                    ? 'bg-[#FAEAEA] text-[#9E3333] border border-[#9E3333]/25'
+                    : 'bg-[#EFE5D8] text-[#9C7A54] border border-[#D6CEC1]'
                 }`}
               >
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-black text-[#1e2a24]">{activeConfirm.title}</h3>
-                <p className="mt-1.5 text-xs text-[#55675c] leading-relaxed whitespace-pre-line">
+                <h3 className="text-sm font-black text-[#1C1B18]">{activeConfirm.title}</h3>
+                <p className="mt-1.5 text-xs text-[#6E675F] leading-relaxed whitespace-pre-line">
                   {activeConfirm.message}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#edf2ea]">
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2DBD0]">
               <button
                 type="button"
                 onClick={() => resolveAppConfirm(activeConfirm.id, false)}
-                className="rounded-xl border border-[#dce4db] bg-[#fafbfa] px-4 py-2 text-xs font-bold text-[#55675c] hover:bg-[#edf2ea] transition cursor-pointer"
+                className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#6E675F] hover:bg-[#EFEAE0] hover:text-[#1C1B18] transition cursor-pointer"
               >
                 {activeConfirm.cancelLabel || (confirmFa ? 'انصراف' : 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => resolveAppConfirm(activeConfirm.id, true)}
-                className={`rounded-xl px-5 py-2 text-xs font-bold text-white transition shadow-sm cursor-pointer ${
+                className={`rounded-xl px-5 py-2 text-xs font-bold text-[#F7F4EE] transition shadow-sm cursor-pointer ${
                   activeConfirm.isDanger
-                    ? 'bg-rose-600 hover:bg-rose-700'
-                    : 'bg-[#304b3d] hover:bg-[#253b30]'
+                    ? 'bg-[#9E3333] hover:bg-[#7D2626]'
+                    : 'bg-[#2B2623] hover:bg-[#171412]'
                 }`}
               >
                 {activeConfirm.confirmLabel || (confirmFa ? 'تایید' : 'Confirm')}

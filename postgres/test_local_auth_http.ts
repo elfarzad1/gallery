@@ -9,7 +9,7 @@ config({ path: '.env.postgres', quiet: true });
 process.env.LOCAL_AUTH_MODE = 'true';
 process.env.TRUST_PROXY_IP = 'loopback';
 process.env.NODE_ENV = 'production';
-process.env.VERCEL = '1';
+process.env.DISABLE_SERVER_LISTEN = '1';
 const temporaryData = fs.mkdtempSync(path.join(os.tmpdir(), 'kafpoosh-auth-test-'));
 process.env.APP_DATA_DIR = temporaryData;
 const { default: app } = await import('../server');

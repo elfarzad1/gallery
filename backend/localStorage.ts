@@ -8,19 +8,20 @@ import { localSessionToken } from './localAuthRoutes';
 import { resolveLocalSession } from './localAuth';
 
 const MAX_ABS_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_GLB_FILE_BYTES = 50 * 1024 * 1024;
 const CHAT_ATTACHMENT_MAX_BYTES = 1024 * 1024; // Strict 1 MB limit for chat images
 const MIN_CHUNK_BYTES = 16 * 1024;
 const MAX_CHUNK_BYTES = 256 * 1024;
-const MAX_TOTAL_CHUNKS = 256;
+const MAX_TOTAL_CHUNKS = 512;
 const MAX_OPEN_SESSIONS_PER_USER = 12;
 const CHUNK_SESSION_TTL_MS = 30 * 60 * 1000;
 
 const SAFE_UID_RE = /^[a-zA-Z0-9_-]{1,100}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SAFE_MEDIA_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i;
+const SAFE_MEDIA_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|glb)$/i;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 
-type UploadCategory = 'catalog' | 'chat-attachment';
+type UploadCategory = 'catalog' | 'chat-attachment' | 'sculpture-glb';
 
 interface ChunkUploadMeta {
   uploadId: string;
@@ -41,6 +42,15 @@ function imageType(buffer: Buffer): string | null {
   return null;
 }
 
+function isValidGlbBinary(buffer: Buffer): boolean {
+  if (buffer.length < 20) return false;
+  // glTF 2.0 binary magic: 0x46546C67 ('glTF' LE) and version 2
+  if (buffer.readUInt32LE(0) !== 0x46546c67) return false;
+  if (buffer.readUInt32LE(4) !== 2) return false;
+  const declaredLength = buffer.readUInt32LE(8);
+  return declaredLength >= 20 && declaredLength <= buffer.length;
+}
+
 function resolveWithin(baseDir: string, ...segments: string[]): string {
   const resolvedBase = path.resolve(baseDir);
   const target = path.resolve(resolvedBase, ...segments);
@@ -52,6 +62,7 @@ function resolveWithin(baseDir: string, ...segments: string[]): string {
 
 function getActorMaxBytes(actor: any, category: UploadCategory = 'catalog'): number {
   if (category === 'chat-attachment') return CHAT_ATTACHMENT_MAX_BYTES;
+  if (category === 'sculpture-glb') return MAX_GLB_FILE_BYTES;
   if (actor.role === 'admin') return MAX_ABS_FILE_BYTES;
   const configured = Number(actor.max_image_size_mb || 2.5) * 1024 * 1024;
   if (!Number.isFinite(configured) || configured <= 0) return Math.round(2.5 * 1024 * 1024);
@@ -173,10 +184,18 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
   router.post('/init', requireXhrHeader, async (req, res) => {
     const actor = res.locals.actor;
     const { totalSize, chunkSize, totalChunks, totalSha256, category: rawCategory } = req.body || {};
-    const category: UploadCategory = rawCategory === 'chat-attachment' ? 'chat-attachment' : 'catalog';
+    const category: UploadCategory =
+      rawCategory === 'chat-attachment'
+        ? 'chat-attachment'
+        : rawCategory === 'sculpture-glb'
+          ? 'sculpture-glb'
+          : 'catalog';
 
     if (actor.role === 'visitor' && category !== 'chat-attachment') {
       return res.status(403).json({ error: 'Upload not permitted for customer catalog.' });
+    }
+    if (category === 'sculpture-glb' && actor.role === 'seller' && !actor.sculpture_ar_enabled) {
+      return res.status(403).json({ error: 'امکان بارگذاری مدل سه‌بعدی مجسمه (GLB) توسط مدیریت برای شما فعال نشده است.' });
     }
 
     const maxAllowedBytes = getActorMaxBytes(actor, category);
@@ -186,7 +205,9 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
         error:
           category === 'chat-attachment'
             ? 'حجم تصویر در چت نباید بیشتر از ۱ مگابایت باشد.'
-            : 'Image exceeds your account size limit or is invalid.',
+            : category === 'sculpture-glb'
+              ? 'حجم فایل GLB نباید بیشتر از ۵۰ مگابایت باشد.'
+              : 'Image exceeds your account size limit or is invalid.',
       });
     }
     if (!Number.isSafeInteger(totalChunks) || totalChunks <= 0 || totalChunks > MAX_TOTAL_CHUNKS) {
@@ -337,10 +358,19 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
       if (!session) return res.status(404).json({ error: 'Upload session not found or expired.' });
 
       const { sessionDir, meta } = session;
-      const category: UploadCategory = meta.category === 'chat-attachment' ? 'chat-attachment' : 'catalog';
+      const category: UploadCategory =
+        meta.category === 'chat-attachment'
+          ? 'chat-attachment'
+          : meta.category === 'sculpture-glb'
+            ? 'sculpture-glb'
+            : 'catalog';
       if (actor.role === 'visitor' && category !== 'chat-attachment') {
         await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
         return res.status(403).json({ error: 'Upload not permitted.' });
+      }
+      if (category === 'sculpture-glb' && actor.role === 'seller' && !actor.sculpture_ar_enabled) {
+        await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
+        return res.status(403).json({ error: 'امکان بارگذاری مدل سه‌بعدی مجسمه فعال نیست.' });
       }
       const maxAllowedBytes = getActorMaxBytes(actor, category);
       if (meta.totalSize > maxAllowedBytes) {
@@ -349,7 +379,9 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
           error:
             category === 'chat-attachment'
               ? 'حجم تصویر در چت نباید بیشتر از ۱ مگابایت باشد.'
-              : 'Image exceeds your account size limit.',
+              : category === 'sculpture-glb'
+                ? 'حجم فایل GLB نباید بیشتر از ۵۰ مگابایت باشد.'
+                : 'Image exceeds your account size limit.',
         });
       }
 
@@ -394,10 +426,19 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
         }
       }
 
-      const extension = imageType(assembled);
-      if (!extension) {
-        await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
-        return res.status(400).json({ error: 'Only JPEG, PNG and WebP images are supported.' });
+      let extension: string | null = null;
+      if (category === 'sculpture-glb') {
+        if (!isValidGlbBinary(assembled)) {
+          await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
+          return res.status(400).json({ error: 'فایل انتخابی یک مدل سه‌بعدی معتبر با فرمت استاندارد GLB (glTF 2.0) نیست.' });
+        }
+        extension = 'glb';
+      } else {
+        extension = imageType(assembled);
+        if (!extension) {
+          await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
+          return res.status(400).json({ error: 'Only JPEG, PNG and WebP images are supported.' });
+        }
       }
 
       const finalFileName = `${crypto.randomUUID()}.${extension}`;
@@ -407,9 +448,9 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
       await fs.writeFile(finalPath, assembled, { flag: 'wx', mode: 0o600 });
       await fs.rm(sessionDir, { recursive: true, force: true }).catch(() => {});
 
-      return res.status(201).json({ url: `/media/${actor.uid}/${finalFileName}` });
+      return res.status(201).json({ url: `/media/${actor.uid}/${finalFileName}`, sizeBytes: assembled.length });
     } catch {
-      return res.status(503).json({ error: 'Image could not be finalized.' });
+      return res.status(503).json({ error: 'File could not be finalized.' });
     } finally {
       completingUploads.delete(lockKey);
     }
@@ -469,10 +510,10 @@ export function localStorageRouter(pool: Pool, dataDirectory: string) {
     try {
       const url = `/media/${owner}/${file}`;
       const used = await pool.query(
-        "SELECT 1 FROM public.products WHERE image_url = $1 UNION ALL SELECT 1 FROM public.hero_slides WHERE image_url = $1 UNION ALL SELECT 1 FROM public.categories WHERE cover_image = $1 UNION ALL SELECT 1 FROM public.users WHERE company_logo = $1 UNION ALL SELECT 1 FROM public.magazine_articles WHERE cover_image = $1 OR article_data->>'coverImage' = $1 LIMIT 1",
+        "SELECT 1 FROM public.products WHERE image_url = $1 OR glb_file_url = $1 UNION ALL SELECT 1 FROM public.hero_slides WHERE image_url = $1 UNION ALL SELECT 1 FROM public.categories WHERE cover_image = $1 UNION ALL SELECT 1 FROM public.users WHERE company_logo = $1 UNION ALL SELECT 1 FROM public.magazine_articles WHERE cover_image = $1 OR article_data->>'coverImage' = $1 LIMIT 1",
         [url]
       );
-      if (used.rowCount) return res.status(409).json({ error: 'Image is still in use.' });
+      if (used.rowCount) return res.status(409).json({ error: 'Asset is still in use.' });
       const targetPath = resolveWithin(root, owner, file);
       await fs.unlink(targetPath);
       return res.json({ ok: true });

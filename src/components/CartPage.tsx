@@ -210,10 +210,10 @@ export default function CartPage({
       if (prev.length >= 5) {
         showAppToast({
           type: 'warning',
-          title: isFa ? 'سقف انتخاب ۵ مدل پر شده است' : 'Maximum 5 models allowed',
+          title: isFa ? 'سقف انتخاب ۵ اثر پر شده است' : 'Maximum 5 artworks allowed',
           message: isFa
-            ? 'در ابزار انتخاب نهایی حداکثر ۵ مدل هم‌زمان قابل بررسی است. ابتدا یکی را از انتخاب خارج کنید.'
-            : 'Final Selection supports up to 5 models at a time. Deselect one item first.',
+            ? 'در آتلیه مقایسه حداکثر ۵ اثر هنری هم‌زمان قابل بررسی است. ابتدا یکی را از انتخاب خارج کنید.'
+            : 'Comparison Atelier supports up to 5 artworks at a time. Deselect one item first.',
         });
         return prev;
       }
@@ -229,10 +229,10 @@ export default function CartPage({
       if (prev.length >= 5) {
         showAppToast({
           type: 'warning',
-          title: isFa ? 'سقف انتخاب ۵ فرش پر شده است' : 'Maximum 5 rugs allowed',
+          title: isFa ? 'سقف انتخاب ۵ اثر فرش پر شده است' : 'Maximum 5 rugs allowed',
           message: isFa
-            ? 'در دکور آماده می‌توانید حداکثر ۵ فرش را برای تست هم‌زمان انتخاب کنید.'
-            : 'Premade Decor accepts up to 5 rugs at once.',
+            ? 'در نمایش در فضای آماده می‌توانید حداکثر ۵ اثر را برای بررسی هم‌زمان انتخاب کنید.'
+            : 'Room Scene Studio accepts up to 5 rugs at once.',
         });
         return prev;
       }
@@ -250,10 +250,10 @@ export default function CartPage({
     if (activeItems.length === 0) {
       showAppToast({
         type: 'warning',
-        title: isFa ? 'مدلی انتخاب نشده است' : 'No models selected',
+        title: isFa ? 'اثری انتخاب نشده است' : 'No artworks selected',
         message: isFa
-          ? 'لطفاً بین ۱ تا ۵ مدل از این دسته‌بندی را برای ورود به انتخاب نهایی تیک بزنید.'
-          : 'Please choose 1 to 5 models from this category to launch Final Selection.',
+          ? 'لطفاً بین ۱ تا ۵ اثر از این دسته‌بندی را برای ورود به آتلیه مقایسه تیک بزنید.'
+          : 'Please choose 1 to 5 artworks from this category to launch Comparison Atelier.',
       });
       return;
     }
@@ -266,10 +266,10 @@ export default function CartPage({
     if (chosenRugs.length === 0) {
       showAppToast({
         type: 'warning',
-        title: isFa ? 'فرشی انتخاب نشده است' : 'No rugs selected',
+        title: isFa ? 'اثری انتخاب نشده است' : 'No rugs selected',
         message: isFa
-          ? 'لطفاً بین ۱ تا ۵ فرش را برای آزمایش در دکور آماده انتخاب کنید.'
-          : 'Please choose 1 to 5 rugs to test in Premade Decor.',
+          ? 'لطفاً بین ۱ تا ۵ اثر فرش را برای آزمایش در فضای آماده انتخاب کنید.'
+          : 'Please choose 1 to 5 rugs to test in Premade Room Scenes.',
       });
       return;
     }
@@ -584,10 +584,10 @@ export default function CartPage({
     if (hasInquiryOnlyItems) {
       showAppToast({
         type: 'warning',
-        title: isFa ? 'وجود کالای نیازمند استعلام قیمت' : 'Price Inquiry Items in Cart',
+        title: isFa ? 'وجود اثر نیازمند استعلام ارزش' : 'Price Inquiry Artworks in Basket',
         message: isFa
-          ? 'یک یا چند کالا در سبد خرید در حالت استعلام قیمت هستند. ابتدا برای آن‌ها استعلام قیمت بفرستید یا از سبد حذف کنید.'
-          : 'One or more cart items require a price inquiry. Please remove them or send an inquiry before checkout.',
+          ? 'یک یا چند اثر در سبد انتخاب شما در حالت استعلام ارزش هستند. ابتدا از صفحه اثر استعلام بگیرید یا از سبد حذف کنید.'
+          : 'One or more artworks require a valuation inquiry before checkout.',
       });
       return;
     }
@@ -610,7 +610,7 @@ export default function CartPage({
         id: `ord-${nowMs}-${Math.random().toString(36).substring(2, 6)}`,
         invoice_number: generatedOrderId,
         user_id: user?.uid || null,
-        customer_name: recipientName.trim() || user?.displayName || 'کاربر',
+        customer_name: recipientName.trim() || user?.displayName || 'مجموعه‌دار',
         customer_phone: recipientPhone.trim(),
         shipping_address: shippingText,
         notes: `روش پرداخت: ${paymentMethod}${receiptNumber ? ` · کد رهگیری: ${receiptNumber}` : ''}`,
@@ -623,7 +623,7 @@ export default function CartPage({
       };
 
       if (cartProducts.length === 0 || cartProducts.length !== lines.length) {
-        throw new Error(isFa ? 'سبد خرید نامعتبر است؛ کالاها را دوباره بررسی کنید.' : 'Please check the items in your cart.');
+        throw new Error(isFa ? 'سبد انتخاب نامعتبر است؛ آثار را دوباره بررسی کنید.' : 'Please check the artworks in your basket.');
       }
       if (localAuthMode) {
         const payload = {
@@ -653,7 +653,7 @@ export default function CartPage({
         }
         const response = await fetch('/api/local-orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, requestKey: orderRequest.current }) });
         const data = await response.json().catch(() => ({}));
-        if (data.code === 'ORDER_REQUEST_MISMATCH') throw new Error(isFa ? 'درخواست قبلی با اطلاعات دیگری ثبت شده است. برای جلوگیری از سفارش تکراری، وضعیت سفارش را از مدیر فروشگاه پیگیری کنید.' : 'A previous request was placed with different details. Contact the store to check its status.');
+        if (data.code === 'ORDER_REQUEST_MISMATCH') throw new Error(isFa ? 'درخواست قبلی با اطلاعات دیگری ثبت شده است. برای جلوگیری از ثبت تکراری، وضعیت سفارش را از مدیریت گالری پیگیری کنید.' : 'A previous request was placed with different details. Contact the gallery curator to check its status.');
         if (!response.ok || !data.invoice_number || typeof data.total_amount !== 'number') throw new Error(data.error || 'ثبت سفارش ناموفق بود.');
         generatedOrderId = data.invoice_number;
         orderRecord.subtotal_amount = typeof data.subtotal_amount === 'number' ? data.subtotal_amount : totalPrice;
@@ -752,7 +752,7 @@ export default function CartPage({
       logServerEvent({
         category: 'order',
         action: 'ORDER_INVOICE_CREATED',
-        message: `ثبت پیش‌فاکتور ${generatedOrderId} (${totalQuantity} کالا، مبلغ ${orderRecord.total_amount.toLocaleString('fa-IR')} تومان)`,
+        message: `ثبت درخواست و پیش‌فاکتور ${generatedOrderId} (${totalQuantity} اثر، مبلغ ${orderRecord.total_amount.toLocaleString('fa-IR')} تومان)`,
         actorId: user?.uid,
         actorName: recipientName || user?.displayName,
         actorRole: user?.role || 'visitor',
@@ -775,8 +775,8 @@ export default function CartPage({
       clear();
       showAppToast({
         type: 'success',
-        title: isFa ? 'سفارش با موفقیت ثبت شد' : 'Order placed successfully',
-        message: isFa ? `شماره فاکتور: ${generatedOrderId}` : `Invoice #${generatedOrderId}`,
+        title: isFa ? 'درخواست با موفقیت ثبت شد' : 'Acquisition registered successfully',
+        message: isFa ? `شماره شناسنامه و فاکتور: ${generatedOrderId}` : `Invoice #${generatedOrderId}`,
       });
     } catch (err: any) {
       setIsSubmitting(false);
@@ -785,25 +785,25 @@ export default function CartPage({
   };
 
   return (
-    <main dir={isFa ? 'rtl' : 'ltr'} className="min-h-screen bg-[#f7f6f2] text-[#25332d] pb-28">
+    <main dir={isFa ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F7F4EE] text-[#1C1B18] pb-28">
       {/* Top Header */}
-      <header className={`sticky top-0 z-30 border-b border-[#e5ebe3] bg-[#f7f6f2]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
+      <header className={`sticky top-0 z-30 border-b border-[#E2DBD0] bg-[#F7F4EE]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d8e0d6] bg-white text-[#304b3d] shadow-sm transition hover:bg-[#edf2ea] cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6CEC1] bg-white text-[#1C1B18] shadow-sm transition hover:bg-[#EFEAE0] cursor-pointer"
               aria-label={isFa ? 'بازگشت' : 'Back'}
             >
               {isFa ? <ArrowRight size={18} /> : <ArrowLeft size={18} />}
             </button>
             <div>
-              <p className="text-[11px] font-bold text-[#839389]">
-                {isFa ? 'پاساژ دکوراسیون dotVisionX' : 'dotVisionX Decor Marketplace'}
+              <p className="text-[11px] font-bold text-[#9C7A54]">
+                {isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery'}
               </p>
-              <h1 className="text-base font-black sm:text-lg">
-                {isFa ? 'سبد خرید و مقایسه انتخاب نهایی' : 'Shopping Cart & Final Selection'}
+              <h1 className="text-base font-black sm:text-lg text-[#1C1B18]">
+                {isFa ? 'سبد انتخاب آثار و مقایسه نهایی' : 'Artwork Selection & Final Curation'}
               </h1>
             </div>
           </div>
@@ -813,16 +813,16 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={clear}
-                className="flex items-center gap-1.5 rounded-full border border-[#f0d5d5] bg-white px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-full border border-[#E2DBD0] bg-white px-3.5 py-2 text-xs font-bold text-[#9E3333] transition hover:bg-[#FAEAEA] cursor-pointer"
               >
                 <Trash2 size={14} />
                 <span className="hidden sm:inline">{isFa ? 'تخلیه سبد' : 'Clear Basket'}</span>
               </button>
             )}
-            <div className="flex items-center gap-1.5 rounded-full bg-[#e7ede4] px-3.5 py-1.5 text-xs font-black text-[#304b3d] tabular-nums">
-              <ShoppingBag size={14} />
+            <div className="flex items-center gap-1.5 rounded-full bg-[#EFEAE0] px-3.5 py-1.5 text-xs font-black text-[#1C1B18] tabular-nums">
+              <ShoppingBag size={14} className="text-[#9C7A54]" />
               <span>
-                {totalQuantity.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'کالا' : 'items'}
+                {totalQuantity.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'اثر' : 'works'}
               </span>
             </div>
           </div>
@@ -832,54 +832,54 @@ export default function CartPage({
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-8 sm:pt-8">
         {loading && cartProducts.length === 0 ? (
           <div className="flex min-h-[40vh] items-center justify-center">
-            <div className="flex items-center gap-3 text-sm text-[#78877e]">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#304b3d] border-t-transparent" />
-              <span>{isFa ? 'در حال بارگذاری سبد خرید...' : 'Loading cart items...'}</span>
+            <div className="flex items-center gap-3 text-sm text-[#6E675F]">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2B2623] border-t-transparent" />
+              <span>{isFa ? 'در حال بارگذاری سبد انتخاب آثار...' : 'Loading selected artworks...'}</span>
             </div>
           </div>
         ) : cartProducts.length === 0 ? (
           /* Empty State */
-          <div className="mx-auto max-w-xl rounded-[28px] border border-[#e5ebe3] bg-white p-8 text-center sm:p-12 shadow-sm">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#edf2ea] text-[#304b3d]">
+          <div className="mx-auto max-w-xl rounded-[28px] border border-[#E2DBD0] bg-white p-8 text-center sm:p-12 shadow-sm">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#EFEAE0] text-[#9C7A54]">
               <ShoppingBag size={36} />
             </div>
-            <h2 className="mt-6 text-xl font-black sm:text-2xl">
-              {isFa ? 'سبد خرید شما خالیست' : 'Your cart is empty'}
+            <h2 className="mt-6 text-xl font-black sm:text-2xl text-[#1C1B18]">
+              {isFa ? 'سبد انتخاب آثار شما خالی است' : 'Your selection basket is empty'}
             </h2>
-            <p className="mt-3 text-xs sm:text-sm leading-7 text-[#738579]">
+            <p className="mt-3 text-xs sm:text-sm leading-7 text-[#6E675F]">
               {isFa
-                ? 'طرح‌های دلخواه خود از فرش، تابلوفرش، کف‌پوش و دیوارپوش را انتخاب کرده و به سبد اضافه کنید تا دسته‌بندی شوند و بتوانید تا ۵ مدل را در انتخاب نهایی یا دکور آماده آزمایش کنید.'
-                : 'Browse our catalog and add your favorite items to test up to 5 models in Final Selection or Premade Decor.'}
+                ? 'آثار دلخواه خود را از میان تابلوها، دست‌بافته‌ها، مجسمه‌ها و آثار دکوراتیو گالری برگزینید تا دسته‌بندی شوند و بتوانید تا ۵ اثر را در آتلیه مقایسه یا نمایش در فضا بررسی کنید.'
+                : 'Explore our curated collection and add your favorite artworks to compare up to 5 pieces in Atelier or Room Scene Studio.'}
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={onContinueShopping || onBack}
-                className="rounded-full bg-[#304b3d] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow transition hover:bg-[#3d5e4d] cursor-pointer"
+                className="rounded-full bg-[#2B2623] px-6 py-3 text-xs sm:text-sm font-bold text-[#F7F4EE] shadow transition hover:bg-[#171412] cursor-pointer"
               >
-                {isFa ? 'ورود به پاساژ دکوراسیون' : 'Explore Marketplace'}
+                {isFa ? 'ورود به گالری هنر dotVisionX' : 'Explore Art Gallery'}
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Interactive Question Banner: Final Selection & Premade Decor Reuse (max 5 items) */}
-            <section className="rounded-3xl border border-[#cde0d3] bg-white p-5 sm:p-6 shadow-sm space-y-4">
+            {/* Interactive Question Banner: Final Selection & Room Scene Reuse (max 5 artworks) */}
+            <section className="rounded-3xl border border-[#E2DBD0] bg-white p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-black text-[#304b3d]">
-                    <Sparkles size={16} />
+                  <div className="flex items-center gap-2 text-xs font-black text-[#1C1B18]">
+                    <Sparkles size={16} className="text-[#9C7A54]" />
                     <span>
                       {isFa
-                        ? 'آیا می‌خواهید از ویژگی انتخاب نهایی یا دکور آماده روی کالاهای سبد استفاده کنید؟'
-                        : 'Would you like to test your cart items in Final Selection or Premade Decor?'}
+                        ? 'آیا می‌خواهید آثار منتخب سبد را در آتلیه مقایسه یا نمایش در فضا ببینید؟'
+                        : 'Would you like to preview your selected artworks in Comparison Atelier or Room Scene Studio?'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#697c70] leading-6">
+                  <p className="text-xs text-[#6E675F] leading-6">
                     {isFa
-                      ? 'ابزار انتخاب نهایی و دکور آماده هر کدام حداکثر ۵ مدل را هم‌زمان دریافت می‌کنند. یکی از گزینه‌های زیر را انتخاب کرده و تا ۵ طرح موردنظر را تیک بزنید.'
-                      : 'Both Final Selection and Premade Decor support up to 5 models at once. Pick a tool below and select up to 5 items.'}
+                      ? 'ابزار آتلیه مقایسه و نمایش در فضای آماده هر کدام تا ۵ اثر هنری را هم‌زمان دریافت می‌کنند. یکی را انتخاب و تا ۵ اثر را نشان‌دار کنید.'
+                      : 'Both Comparison Atelier and Room Scene Studio support up to 5 artworks at once. Pick a tool below and select up to 5 works.'}
                   </p>
                 </div>
 
@@ -892,12 +892,12 @@ export default function CartPage({
                       }
                       className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition cursor-pointer ${
                         wantsFinalSelection === 'atelier'
-                          ? 'bg-[#304b3d] text-white shadow-sm'
-                          : 'border border-[#cfe0d5] bg-[#f1f6f2] text-[#284235] hover:bg-[#e5efe8]'
+                          ? 'bg-[#2B2623] text-[#F7F4EE] shadow-sm'
+                          : 'border border-[#D6CEC1] bg-[#EFEAE0] text-[#1C1B18] hover:bg-[#EFE5D8]'
                       }`}
                     >
                       <Layers3 size={15} />
-                      <span>{isFa ? 'بله، انتخاب نهایی (تا ۵ مدل)' : 'Use Final Selection (max 5)'}</span>
+                      <span>{isFa ? 'آتلیه مقایسه نهایی (تا ۵ اثر)' : 'Comparison Atelier (max 5)'}</span>
                     </button>
                   )}
 
@@ -909,23 +909,23 @@ export default function CartPage({
                       }
                       className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition cursor-pointer ${
                         wantsFinalSelection === 'decor'
-                          ? 'bg-[#8a6f42] text-white shadow-sm'
-                          : 'border border-[#e3d9c6] bg-[#faf7f0] text-[#6d542d] hover:bg-[#f3ece0]'
+                          ? 'bg-[#9C7A54] text-white shadow-sm'
+                          : 'border border-[#E2DBD0] bg-[#FAF8F4] text-[#7D5F3E] hover:bg-[#EFE5D8]'
                       }`}
                     >
                       <Images size={15} />
-                      <span>{isFa ? 'دکور آماده برای فرش‌ها (تا ۵ فرش)' : 'Premade Decor for Rugs (max 5)'}</span>
+                      <span>{isFa ? 'نمایش در فضای آماده (تا ۵ اثر)' : 'Room Scene Studio (max 5)'}</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Step Picker for Final Selection (up to 5 same-category items) */}
+              {/* Step Picker for Atelier Comparison (up to 5 same-category artworks) */}
               {wantsFinalSelection === 'atelier' && (
-                <div className="rounded-2xl border border-[#dce4db] bg-[#f8faf7] p-4 space-y-3">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-[#617368] ml-1">
+                      <span className="text-[11px] font-bold text-[#6E675F] ml-1">
                         {isFa ? 'دسته‌بندی مورد نظر:' : 'Category:'}
                       </span>
                       {groupedCart.map((group) => (
@@ -935,8 +935,8 @@ export default function CartPage({
                           onClick={() => setSelectedAtelierCategory(group.category)}
                           className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer tabular-nums ${
                             selectedAtelierCategory === group.category
-                              ? 'bg-[#304b3d] text-white'
-                              : 'border border-[#dce4db] bg-white text-[#33443a] hover:bg-[#eef3ee]'
+                              ? 'bg-[#2B2623] text-[#F7F4EE]'
+                              : 'border border-[#E2DBD0] bg-white text-[#1C1B18] hover:bg-[#EFEAE0]'
                           }`}
                         >
                           {group.label} ({group.items.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')})
@@ -945,16 +945,16 @@ export default function CartPage({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-black text-[#304b3d] tabular-nums">
+                      <span className="text-xs font-black text-[#1C1B18] tabular-nums">
                         {selectedAtelierIds.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')} از{' '}
-                        {(5).toLocaleString(isFa ? 'fa-IR' : 'en-US')} مدل انتخاب‌شده
+                        {(5).toLocaleString(isFa ? 'fa-IR' : 'en-US')} اثر انتخاب‌شده
                       </span>
                       <button
                         type="button"
                         onClick={handleLaunchSelectedAtelier}
-                        className="rounded-xl bg-[#304b3d] px-4 py-2 text-xs font-black text-white hover:bg-[#243b2f] transition shadow-sm cursor-pointer"
+                        className="rounded-xl bg-[#2B2623] px-4 py-2 text-xs font-black text-[#F7F4EE] hover:bg-[#171412] transition shadow-sm cursor-pointer"
                       >
-                        {isFa ? 'ورود به انتخاب نهایی' : 'Launch Final Selection'}
+                        {isFa ? 'ورود به آتلیه مقایسه' : 'Launch Comparison Atelier'}
                       </button>
                     </div>
                   </div>
@@ -970,15 +970,15 @@ export default function CartPage({
                             onClick={() => toggleAtelierItem(product.id)}
                             className={`flex items-center gap-3 rounded-xl border p-2.5 text-right transition cursor-pointer ${
                               checked
-                                ? 'border-[#304b3d] bg-white shadow-xs'
-                                : 'border-[#e4eae2] bg-white/70 opacity-75 hover:opacity-100'
+                                ? 'border-[#2B2623] bg-white shadow-xs'
+                                : 'border-[#E2DBD0] bg-white/70 opacity-75 hover:opacity-100'
                             }`}
                           >
                             <span
                               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                                 checked
-                                  ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                                  : 'border-[#c8d4c9] bg-white'
+                                  ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE]'
+                                  : 'border-[#D6CEC1] bg-white'
                               }`}
                             >
                               {checked && <Check size={12} />}
@@ -987,15 +987,16 @@ export default function CartPage({
                               <img
                                 src={product.imageUrl}
                                 alt=""
+                                referrerPolicy="no-referrer"
                                 className="h-10 w-10 shrink-0 rounded-lg object-cover"
                               />
                             )}
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-bold text-[#25332d]">
+                              <p className="truncate text-xs font-bold text-[#1C1B18]">
                                 {isFa ? product.titleFa : product.titleEn || product.titleFa}
                               </p>
-                              <p className="truncate text-[10px] text-[#78877e]">
-                                {product.sellerName || 'dotVisionX Prime'}
+                              <p className="truncate text-[10px] text-[#8A8177]">
+                                {product.sellerName || 'dotVisionX Art'}
                               </p>
                             </div>
                           </button>
@@ -1006,34 +1007,34 @@ export default function CartPage({
                 </div>
               )}
 
-              {/* Step Picker for Premade Decor (up to 5 rugs) */}
+              {/* Step Picker for Room Scene Studio (up to 5 rugs) */}
               {wantsFinalSelection === 'decor' && rugProducts.length > 0 && (
-                <div className="rounded-2xl border border-[#e5dcc9] bg-[#fcfaf5] p-4 space-y-3">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-black text-[#6d542d]">
+                      <p className="text-xs font-black text-[#7D5F3E]">
                         {isFa
-                          ? 'انتخاب تا ۵ فرش برای مشاهده مجدد در دکور آماده'
-                          : 'Pick up to 5 rugs for Premade Decor'}
+                          ? 'انتخاب تا ۵ اثر برای مشاهده در فضای آماده'
+                          : 'Pick up to 5 artworks for Room Scene Studio'}
                       </p>
-                      <p className="text-[11px] text-[#837053] mt-0.5">
+                      <p className="text-[11px] text-[#6E675F] mt-0.5">
                         {isFa
-                          ? 'فرش‌هایی را که می‌خواهید در سالن آماده امتحان کنید تیک بزنید (حداکثر ۵ فرش).'
-                          : 'Check up to 5 rugs from your cart to test in room scenes.'}
+                          ? 'آثاری را که می‌خواهید در تالار و فضای آماده ببینید نشان‌دار کنید (حداکثر ۵ اثر).'
+                          : 'Check up to 5 rugs from your basket to test in room scenes.'}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-black text-[#6d542d] tabular-nums">
+                      <span className="text-xs font-black text-[#7D5F3E] tabular-nums">
                         {selectedDecorIds.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')} از{' '}
-                        {(5).toLocaleString(isFa ? 'fa-IR' : 'en-US')} فرش انتخاب‌شده
+                        {(5).toLocaleString(isFa ? 'fa-IR' : 'en-US')} اثر انتخاب‌شده
                       </span>
                       <button
                         type="button"
                         onClick={handleLaunchSelectedDecor}
-                        className="rounded-xl bg-[#8a6f42] px-4 py-2 text-xs font-black text-white hover:bg-[#735b34] transition shadow-sm cursor-pointer"
+                        className="rounded-xl bg-[#9C7A54] px-4 py-2 text-xs font-black text-white hover:bg-[#7D5F3E] transition shadow-sm cursor-pointer"
                       >
-                        {isFa ? 'ورود به دکور آماده' : 'Open in Premade Decor'}
+                        {isFa ? 'نمایش در فضای آماده' : 'Open in Room Studio'}
                       </button>
                     </div>
                   </div>
@@ -1048,15 +1049,15 @@ export default function CartPage({
                           onClick={() => toggleDecorRug(rug.id)}
                           className={`flex items-center gap-3 rounded-xl border p-2.5 text-right transition cursor-pointer ${
                             checked
-                              ? 'border-[#8a6f42] bg-white shadow-xs'
-                              : 'border-[#ece4d4] bg-white/70 opacity-75 hover:opacity-100'
+                              ? 'border-[#9C7A54] bg-white shadow-xs'
+                              : 'border-[#E2DBD0] bg-white/70 opacity-75 hover:opacity-100'
                           }`}
                         >
                           <span
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                               checked
-                                ? 'border-[#8a6f42] bg-[#8a6f42] text-white'
-                                : 'border-[#d5cab4] bg-white'
+                                ? 'border-[#9C7A54] bg-[#9C7A54] text-white'
+                                : 'border-[#D6CEC1] bg-white'
                             }`}
                           >
                             {checked && <Check size={12} />}
@@ -1065,15 +1066,16 @@ export default function CartPage({
                             <img
                               src={rug.imageUrl}
                               alt=""
+                              referrerPolicy="no-referrer"
                               className="h-10 w-10 shrink-0 rounded-lg object-cover"
                             />
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-bold text-[#25332d]">
+                            <p className="truncate text-xs font-bold text-[#1C1B18]">
                               {isFa ? rug.titleFa : rug.titleEn || rug.titleFa}
                             </p>
-                            <p className="truncate text-[10px] text-[#78877e]">
-                              {rug.sellerName || 'dotVisionX Prime'}
+                            <p className="truncate text-[10px] text-[#8A8177]">
+                              {rug.sellerName || 'dotVisionX Art'}
                             </p>
                           </div>
                         </button>
@@ -1084,18 +1086,18 @@ export default function CartPage({
               )}
             </section>
 
-            {/* Category-Grouped Cart Items + Sidebar */}
+            {/* Category-Grouped Basket Items + Sidebar */}
             <div className="grid gap-8 lg:grid-cols-12">
-              {/* Categorized Products List */}
+              {/* Categorized Artworks List */}
               <div className="space-y-6 lg:col-span-8">
                 {groupedCart.map((group) => (
                   <section key={group.category} className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#e2e9df] pb-2 px-1">
-                      <h2 className="text-sm font-black text-[#25332d] flex items-center gap-2">
+                    <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-2 px-1">
+                      <h2 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
                         <span>{group.label}</span>
-                        <span className="text-xs font-bold text-[#78877e] tabular-nums">
+                        <span className="text-xs font-bold text-[#8A8177] tabular-nums">
                           · {group.items.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
-                          {isFa ? 'طرح' : 'items'}
+                          {isFa ? 'اثر' : 'works'}
                         </span>
                       </h2>
 
@@ -1109,9 +1111,9 @@ export default function CartPage({
                                 onLaunchDecor(group.items.map((i) => i.product));
                               }
                             }}
-                            className="text-[11px] font-bold text-[#8a6f42] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                           >
-                            {isFa ? 'تست در دکور آماده ←' : 'Premade Decor →'}
+                            {isFa ? 'نمایش در فضای آماده ←' : 'Room Scene →'}
                           </button>
                         )}
                         {onLaunchAtelier && (
@@ -1121,9 +1123,9 @@ export default function CartPage({
                               setSelectedAtelierCategory(group.category);
                               setWantsFinalSelection('atelier');
                             }}
-                            className="text-[11px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-[#2B2623] hover:underline cursor-pointer"
                           >
-                            {isFa ? 'انتخاب نهایی این دسته ←' : 'Compare category →'}
+                            {isFa ? 'مقایسه نهایی این دسته ←' : 'Compare category →'}
                           </button>
                         )}
                       </div>
@@ -1154,15 +1156,15 @@ export default function CartPage({
                         const displayHeightCm = matchedVariant?.heightCm ?? line.heightCm ?? product.height;
                         const formattedPrice = itemRules.priceInquiryOnly
                           ? isFa
-                            ? 'نیازمند استعلام قیمت'
+                            ? 'نیازمند استعلام ارزش'
                             : 'Price Inquiry Only'
                           : activeUnitPrice != null && Number.isFinite(activeUnitPrice)
                             ? `${(activeUnitPrice * line.quantity).toLocaleString(
                                 isFa ? 'fa-IR' : 'en-US'
                               )} ${isFa ? 'تومان' : 'tomans'}`
                             : isFa
-                            ? 'استعلام قیمت از فروشگاه'
-                            : 'Price on request';
+                            ? 'استعلام ارزش از نگارخانه'
+                            : 'Valuation on request';
 
                         const formattedOriginalPrice =
                           !itemRules.priceInquiryOnly && disc.hasDiscount && disc.originalPrice != null
@@ -1181,17 +1183,17 @@ export default function CartPage({
                         return (
                           <article
                             key={`${line.productId}::${line.variantId || ''}`}
-                            className="group relative overflow-hidden rounded-2xl border border-[#e4ebe2] bg-white p-4 sm:p-5 shadow-sm transition hover:border-[#b8cdbf]"
+                            className="group relative overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white p-4 sm:p-5 shadow-sm transition hover:border-[#9C7A54]"
                           >
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                               <button
                                 type="button"
                                 onClick={() => onOpenProduct(product)}
-                                className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#eff3ee] text-right cursor-pointer"
-                                title={isFa ? 'مشاهده مشخصات کامل محصول' : 'View details'}
+                                className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#EFEAE0] text-right cursor-pointer"
+                                title={isFa ? 'مشاهده شناسنامه کامل اثر' : 'View artwork details'}
                               >
                                 {!itemRules.priceInquiryOnly && disc.hasDiscount && (
-                                  <span className="absolute start-1 top-1 z-10 rounded-lg bg-rose-600 px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums">
+                                  <span className="absolute start-1 top-1 z-10 rounded-lg bg-[#9E3333] px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs tabular-nums">
                                     {isFa ? `${disc.discountPercent.toLocaleString('fa-IR')}٪` : `-${disc.discountPercent}%`}
                                   </span>
                                 )}
@@ -1199,11 +1201,12 @@ export default function CartPage({
                                   <img
                                     src={product.imageUrl}
                                     alt={isFa ? product.titleFa : product.titleEn || product.titleFa}
+                                    referrerPolicy="no-referrer"
                                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                     loading="lazy"
                                   />
                                 ) : (
-                                  <div className="flex h-full w-full items-center justify-center text-xs text-[#8c9c91]">
+                                  <div className="flex h-full w-full items-center justify-center text-xs text-[#8A8177]">
                                     {isFa ? 'بدون تصویر' : 'No image'}
                                   </div>
                                 )}
@@ -1214,23 +1217,23 @@ export default function CartPage({
                                   <button
                                     type="button"
                                     onClick={() => onOpenProduct(product)}
-                                    className="text-right text-sm sm:text-base font-black hover:text-[#304b3d] transition cursor-pointer"
+                                    className="text-right text-sm sm:text-base font-black text-[#1C1B18] hover:text-[#9C7A54] transition cursor-pointer"
                                   >
                                     {isFa ? product.titleFa : product.titleEn || product.titleFa}
                                   </button>
                                   {variantLabel && (
-                                    <span className="rounded-lg border border-[#cfe0d5] bg-[#eef5ef] px-2 py-0.5 text-[11px] font-bold text-[#2f4b3c]">
+                                    <span className="rounded-lg border border-[#E2DBD0] bg-[#EFE5D8] px-2 py-0.5 text-[11px] font-bold text-[#7D5F3E]">
                                       {variantLabel}
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#738579]">
+                                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#6E675F]">
                                   {product.sellerName && (
                                     <button
                                       type="button"
                                       onClick={() => onOpenStore?.(sellerSlug)}
-                                      className="inline-flex items-center gap-1 font-bold text-[#435c4e] hover:text-[#304b3d] hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 font-bold text-[#9C7A54] hover:text-[#7D5F3E] hover:underline cursor-pointer"
                                     >
                                       <Store size={13} />
                                       <span>{product.sellerName}</span>
@@ -1246,34 +1249,34 @@ export default function CartPage({
                                   {product.material && <span>· {product.material}</span>}
 
                                   {maxQty != null && (
-                                    <span className="rounded-md bg-[#eef3ec] px-2 py-0.5 text-[10px] font-bold text-[#304b3d] tabular-nums">
+                                    <span className="rounded-md bg-[#EFEAE0] px-2 py-0.5 text-[10px] font-bold text-[#1C1B18] tabular-nums">
                                       {isFa
                                         ? maxQty === 1
-                                          ? `تک‌عددی (حداکثر ۱ ${unitLabel})`
-                                          : `سقف سفارش: ${maxQty.toLocaleString('fa-IR')} ${unitLabel}`
+                                          ? `اثر تک‌نسخه (حداکثر ۱ ${unitLabel})`
+                                          : `سقف انتخاب: ${maxQty.toLocaleString('fa-IR')} ${unitLabel}`
                                         : `Max ${maxQty} ${unitLabel}`}
                                     </span>
                                   )}
                                 </div>
 
                                 {itemRules.priceInquiryOnly && (
-                                  <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 leading-5">
+                                  <p className="mt-2 rounded-xl border border-[#E2DBD0] bg-[#FAF1E2] px-3 py-1.5 text-[11px] font-bold text-[#A66E24] leading-5">
                                     {isFa
-                                      ? 'این کالا در دسته‌بندی استعلام قیمت است و امکان تسویه آنلاین مستقیم ندارد؛ از صفحه محصول استعلام قیمت بگیرید یا از سبد حذف کنید.'
-                                      : 'This category requires a price inquiry and cannot be checked out directly.'}
+                                      ? 'این اثر در دسته‌بندی استعلام ارزش است و امکان ثبت نهایی آنلاین مستقیم ندارد؛ از صفحه اثر استعلام بگیرید یا از سبد حذف کنید.'
+                                      : 'This category requires a valuation inquiry and cannot be checked out directly.'}
                                   </p>
                                 )}
 
-                                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f5ee] pt-3">
+                                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEAE0] pt-3">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs text-[#8c9c91]">
-                                      {isFa ? `مقدار (${unitLabel}):` : `Qty (${unitLabel}):`}
+                                    <span className="text-xs text-[#8A8177]">
+                                      {isFa ? `تعداد (${unitLabel}):` : `Qty (${unitLabel}):`}
                                     </span>
-                                    <div className="flex items-center rounded-xl border border-[#dbe3d9] bg-[#f8faf7] p-0.5">
+                                    <div className="flex items-center rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-0.5">
                                       <button
                                         type="button"
                                         onClick={() => setQuantity(line.productId, line.quantity - 1, maxQty, line.variantId)}
-                                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#304b3d] hover:bg-white transition cursor-pointer"
+                                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1C1B18] hover:bg-white transition cursor-pointer"
                                         aria-label={isFa ? 'کاهش تعداد' : 'Decrease quantity'}
                                       >
                                         <Minus size={13} />
@@ -1285,14 +1288,14 @@ export default function CartPage({
                                         type="button"
                                         disabled={atMaxQty}
                                         onClick={() => setQuantity(line.productId, line.quantity + 1, maxQty, line.variantId)}
-                                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#304b3d] hover:bg-white transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1C1B18] hover:bg-white transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                                         aria-label={isFa ? 'افزایش تعداد' : 'Increase quantity'}
                                       >
                                         <Plus size={13} />
                                       </button>
                                     </div>
                                     {unitPrice && line.quantity > 1 && (
-                                      <span className="text-[11px] text-[#91a096] tabular-nums">
+                                      <span className="text-[11px] text-[#8A8177] tabular-nums">
                                         ({unitPrice} {isFa ? `هر ${unitLabel}` : `per ${unitLabel}`})
                                       </span>
                                     )}
@@ -1300,17 +1303,17 @@ export default function CartPage({
 
                                   <div className="flex flex-wrap items-center gap-2 tabular-nums">
                                     {formattedOriginalPrice && (
-                                      <span className="text-xs font-bold text-[#8a998e] line-through">
+                                      <span className="text-xs font-bold text-[#8A8177] line-through">
                                         {formattedOriginalPrice}
                                       </span>
                                     )}
                                     <span
                                       className={`text-sm font-black ${
                                         itemRules.priceInquiryOnly
-                                          ? 'rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs text-amber-800'
+                                          ? 'rounded-lg bg-[#FAF1E2] border border-[#E2DBD0] px-2.5 py-1 text-xs text-[#A66E24]'
                                           : formattedOriginalPrice
-                                          ? 'text-rose-700'
-                                          : 'text-[#22362b]'
+                                          ? 'text-[#9E3333]'
+                                          : 'text-[#1C1B18]'
                                       }`}
                                     >
                                       {formattedPrice}
@@ -1320,31 +1323,31 @@ export default function CartPage({
                               </div>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#f1f5ee] pt-2.5">
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEAE0] pt-2.5">
                               <div className="flex items-center gap-3">
                                 <button
                                   type="button"
                                   onClick={() => onOpenProduct(product)}
-                                  className="flex items-center gap-1 text-xs font-bold text-[#456150] hover:text-[#263c31] transition cursor-pointer"
+                                  className="flex items-center gap-1 text-xs font-bold text-[#9C7A54] hover:text-[#7D5F3E] transition cursor-pointer"
                                 >
-                                  <span>{isFa ? 'مشخصات محصول' : 'Details'}</span>
+                                  <span>{isFa ? 'شناسنامه اثر' : 'Details'}</span>
                                   {isFa ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
                                 </button>
 
                                 <button
                                   type="button"
                                   onClick={() => onLaunch3DSim(product)}
-                                  className="flex items-center gap-1 rounded-lg bg-[#edf3ea] px-2.5 py-1 text-[11px] font-bold text-[#304b3d] hover:bg-[#dfecdc] transition cursor-pointer"
+                                  className="flex items-center gap-1 rounded-lg bg-[#EFEAE0] px-2.5 py-1 text-[11px] font-bold text-[#2B2623] hover:bg-[#E2DBD0] transition cursor-pointer"
                                 >
                                   <Box size={13} />
-                                  <span>{isFa ? 'شبیه‌ساز سه‌بعدی' : '3D Studio'}</span>
+                                  <span>{isFa ? 'نمایش در فضا (3D)' : '3D Studio'}</span>
                                 </button>
                               </div>
 
                               <button
                                 type="button"
                                 onClick={() => remove(line.productId, line.variantId)}
-                                className="flex items-center gap-1 text-xs text-rose-500 hover:text-rose-700 transition cursor-pointer"
+                                className="flex items-center gap-1 text-xs text-[#9E3333] hover:opacity-80 transition cursor-pointer"
                                 aria-label={isFa ? 'حذف از سبد' : 'Remove item'}
                               >
                                 <Trash2 size={13} />
@@ -1361,37 +1364,37 @@ export default function CartPage({
 
               {/* Sidebar Summary */}
               <div className="space-y-4 lg:col-span-4">
-                <div className="rounded-3xl border border-[#e4ebe2] bg-white p-5 sm:p-6 shadow-sm">
-                  <h3 className="text-base font-black text-[#263c31]">
-                    {isFa ? 'خلاصه سبد خرید' : 'Order Summary'}
+                <div className="rounded-3xl border border-[#E2DBD0] bg-white p-5 sm:p-6 shadow-sm">
+                  <h3 className="text-base font-black text-[#1C1B18]">
+                    {isFa ? 'خلاصه سبد انتخاب آثار' : 'Selection Summary'}
                   </h3>
 
-                  <div className="mt-4 space-y-2.5 text-xs text-[#6e8074]">
+                  <div className="mt-4 space-y-2.5 text-xs text-[#6E675F]">
                     {groupedCart.map((g) => (
                       <div key={g.category} className="flex justify-between">
                         <span>{g.label}:</span>
-                        <span className="font-bold text-[#25332d] tabular-nums">
+                        <span className="font-bold text-[#1C1B18] tabular-nums">
                           {g.items.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
-                          {isFa ? 'مدل' : 'models'}
+                          {isFa ? 'اثر' : 'works'}
                         </span>
                       </div>
                     ))}
-                    <div className="flex justify-between border-t border-[#f1f5ee] pt-2">
-                      <span>{isFa ? 'مجموع تعداد اقلام:' : 'Total Item Count:'}</span>
-                      <span className="font-bold text-[#25332d] tabular-nums">
+                    <div className="flex justify-between border-t border-[#EFEAE0] pt-2">
+                      <span>{isFa ? 'مجموع تعداد آثار:' : 'Total Artwork Count:'}</span>
+                      <span className="font-bold text-[#1C1B18] tabular-nums">
                         {totalQuantity.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                       </span>
                     </div>
                     {totalDiscountSavings > 0 && (
                       <>
-                        <div className="flex justify-between text-[#8a998e] tabular-nums">
-                          <span>{isFa ? 'مبلغ قبل از تخفیف:' : 'Original Total:'}</span>
+                        <div className="flex justify-between text-[#8A8177] tabular-nums">
+                          <span>{isFa ? 'ارزش پایه آثار:' : 'Original Valuation:'}</span>
                           <span className="line-through">
                             {totalOriginalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                           </span>
                         </div>
-                        <div className="flex justify-between font-bold text-rose-700 tabular-nums">
-                          <span>{isFa ? 'سود شما از تخفیف‌ها:' : 'Total Discount Savings:'}</span>
+                        <div className="flex justify-between font-bold text-[#9C7A54] tabular-nums">
+                          <span>{isFa ? 'تخفیف نمایشگاهی:' : 'Exhibition Savings:'}</span>
                           <span>
                             −{totalDiscountSavings.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                           </span>
@@ -1399,18 +1402,18 @@ export default function CartPage({
                       </>
                     )}
                     {couponDiscountAmount > 0 && appliedCoupon && (
-                      <div className="flex justify-between font-bold text-emerald-700 tabular-nums">
+                      <div className="flex justify-between font-bold text-[#2F684E] tabular-nums">
                         <span>
                           {isFa
-                            ? `کد تخفیف (${appliedCoupon.coupon.code}):`
-                            : `Coupon (${appliedCoupon.coupon.code}):`}
+                            ? `کد امتیاز (${appliedCoupon.coupon.code}):`
+                            : `Privilege Code (${appliedCoupon.coupon.code}):`}
                         </span>
                         <span>
                           −{couponDiscountAmount.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                         </span>
                       </div>
                     )}
-                    <div className="border-t border-[#edf2ea] pt-2.5 flex justify-between text-sm font-black text-[#22362b]">
+                    <div className="border-t border-[#EFEAE0] pt-2.5 flex justify-between text-sm font-black text-[#1C1B18]">
                       <span>{isFa ? 'مجموع قابل پرداخت:' : 'Total Payable:'}</span>
                       <span className="tabular-nums">
                         {totalPrice > 0
@@ -1419,33 +1422,33 @@ export default function CartPage({
                             }`
                           : isFa
                           ? 'نیازمند استعلام'
-                          : 'Price on request'}
+                          : 'Valuation on request'}
                       </span>
                     </div>
                   </div>
 
                   {/* Discount Coupon Input Box */}
                   {totalPrice > 0 && !hasInquiryOnlyItems && (
-                    <div className="mt-4 border-t border-[#edf2ea] pt-4 space-y-2">
-                      <label className="flex items-center gap-1.5 text-xs font-bold text-[#304b3d]">
-                        <TicketPercent size={15} />
-                        <span>{isFa ? 'کد تخفیف / کوپن دارید؟' : 'Have a discount coupon?'}</span>
+                    <div className="mt-4 border-t border-[#EFEAE0] pt-4 space-y-2">
+                      <label className="flex items-center gap-1.5 text-xs font-bold text-[#2B2623]">
+                        <TicketPercent size={15} className="text-[#9C7A54]" />
+                        <span>{isFa ? 'کد تخفیف مجموعه‌داران دارید؟' : 'Have a collector privilege code?'}</span>
                       </label>
                       {appliedCoupon ? (
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs space-y-1">
+                        <div className="rounded-xl border border-[#2F684E]/30 bg-[#E8F2EC] p-3 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono font-black text-emerald-900" dir="ltr">
+                            <span className="font-mono font-black text-[#2F684E]" dir="ltr">
                               {appliedCoupon.coupon.code}
                             </span>
                             <button
                               type="button"
                               onClick={handleRemoveCoupon}
-                              className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
+                              className="text-[11px] font-bold text-[#9E3333] hover:underline cursor-pointer"
                             >
                               {isFa ? 'حذف کد' : 'Remove'}
                             </button>
                           </div>
-                          <p className="text-[11px] text-emerald-800 tabular-nums">
+                          <p className="text-[11px] text-[#2F684E] tabular-nums">
                             {appliedCoupon.coupon.discountType === 'percent'
                               ? isFa
                                 ? `${appliedCoupon.coupon.discountValue.toLocaleString('fa-IR')}٪ تخفیف${
@@ -1469,21 +1472,21 @@ export default function CartPage({
                                 setCouponInput(e.target.value.toUpperCase());
                                 if (couponError) setCouponError('');
                               }}
-                              placeholder={isFa ? 'کد تخفیف را وارد کنید...' : 'Enter coupon code...'}
+                              placeholder={isFa ? 'کد امتیاز را وارد کنید...' : 'Enter code...'}
                               dir="ltr"
-                              className="flex-1 min-h-10 rounded-xl border border-[#dfe7dc] bg-[#f8faf7] px-3 text-xs font-mono uppercase outline-none focus:border-[#304b3d]"
+                              className="flex-1 min-h-10 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] px-3 text-xs font-mono uppercase text-[#1C1B18] outline-none focus:border-[#9C7A54]"
                             />
                             <button
                               type="button"
                               disabled={couponValidating}
                               onClick={() => void handleApplyCoupon()}
-                              className="min-h-10 rounded-xl bg-[#304b3d] px-4 text-xs font-bold text-white hover:bg-[#253b30] disabled:opacity-50 transition cursor-pointer shrink-0"
+                              className="min-h-10 rounded-xl bg-[#2B2623] px-4 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] disabled:opacity-50 transition cursor-pointer shrink-0"
                             >
                               {couponValidating ? '...' : isFa ? 'اعمال' : 'Apply'}
                             </button>
                           </div>
                           {couponError && (
-                            <p role="alert" className="text-[11px] font-bold text-rose-600">
+                            <p role="alert" className="text-[11px] font-bold text-[#9E3333]">
                               {couponError}
                             </p>
                           )}
@@ -1493,9 +1496,9 @@ export default function CartPage({
                   )}
 
                   {/* Quick Smart Shortcuts */}
-                  <div className="mt-5 border-t border-[#edf2ea] pt-4 space-y-2">
-                    <span className="block text-[11px] font-bold text-[#8a998e]">
-                      {isFa ? 'شروع سریع تست و مقایسه (تا ۵ مدل):' : 'Quick Visualization (up to 5):'}
+                  <div className="mt-5 border-t border-[#EFEAE0] pt-4 space-y-2">
+                    <span className="block text-[11px] font-bold text-[#8A8177]">
+                      {isFa ? 'شروع سریع چیدمان و مقایسه (تا ۵ اثر):' : 'Quick Curatorial Preview (up to 5):'}
                     </span>
 
                     {onLaunchAtelier && (
@@ -1505,13 +1508,13 @@ export default function CartPage({
                           setWantsFinalSelection('atelier');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#d7e4d5] bg-[#f0f6ee] p-3 text-right text-xs font-bold text-[#2a4537] transition hover:bg-[#e4ede1] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E2DBD0] bg-[#EFEAE0] p-3 text-right text-xs font-bold text-[#2B2623] transition hover:bg-[#E2DBD0] cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
-                          <Layers3 size={16} className="text-[#3d5e4d]" />
-                          <span>{isFa ? 'انتخاب تا ۵ مدل برای مقایسه نهایی' : 'Pick up to 5 for Atelier'}</span>
+                          <Layers3 size={16} className="text-[#9C7A54]" />
+                          <span>{isFa ? 'انتخاب تا ۵ اثر برای آتلیه مقایسه' : 'Pick up to 5 for Atelier'}</span>
                         </span>
-                        <span className="text-[10px] font-black text-[#304b3d] tabular-nums">
+                        <span className="text-[10px] font-black text-[#7D5F3E] tabular-nums">
                           {selectedAtelierIds.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}/۵
                         </span>
                       </button>
@@ -1524,13 +1527,13 @@ export default function CartPage({
                           setWantsFinalSelection('decor');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#e5dcc9] bg-[#fcfaf5] p-3 text-right text-xs font-bold text-[#6d542d] transition hover:bg-[#f4eee0] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E2DBD0] bg-[#EFE5D8] p-3 text-right text-xs font-bold text-[#7D5F3E] transition hover:bg-[#E2DBD0] cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
-                          <Images size={16} className="text-[#8a6f42]" />
-                          <span>{isFa ? 'تست مجدد فرش‌ها در دکور آماده' : 'Test Rugs in Premade Decor'}</span>
+                          <Images size={16} className="text-[#9C7A54]" />
+                          <span>{isFa ? 'نمایش آثار در فضای گالری آماده' : 'Preview Works in Gallery Room'}</span>
                         </span>
-                        <span className="text-[10px] font-black text-[#8a6f42] tabular-nums">
+                        <span className="text-[10px] font-black text-[#9C7A54] tabular-nums">
                           {selectedDecorIds.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}/۵
                         </span>
                       </button>
@@ -1539,11 +1542,11 @@ export default function CartPage({
 
                   <div className="mt-5 space-y-2">
                     {hasInquiryOnlyItems && (
-                      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-900 leading-5">
+                      <div className="rounded-xl border border-[#A66E24]/30 bg-[#FAF1E2] p-3 text-xs font-bold text-[#A66E24] leading-5">
                         <p>
                           {isFa
-                            ? `${inquiryBlockedItems.length.toLocaleString('fa-IR')} کالا در سبد شما نیازمند استعلام قیمت است. برای تکمیل خرید آنلاین، ابتدا از صفحه محصول استعلام قیمت بگیرید یا موارد استعلامی را از سبد حذف کنید.`
-                            : `${inquiryBlockedItems.length} item(s) in your cart require a price inquiry before direct checkout.`}
+                            ? `${inquiryBlockedItems.length.toLocaleString('fa-IR')} اثر در سبد شما نیازمند استعلام ارزش است. برای تکمیل سفارش آنلاین، ابتدا از شناسنامه اثر استعلام بگیرید یا موارد استعلامی را حذف کنید.`
+                            : `${inquiryBlockedItems.length} artwork(s) require a valuation inquiry before direct acquisition.`}
                         </p>
                       </div>
                     )}
@@ -1555,17 +1558,17 @@ export default function CartPage({
                         if (hasInquiryOnlyItems) {
                           showAppToast({
                             type: 'warning',
-                            title: isFa ? 'وجود کالای نیازمند استعلام قیمت' : 'Price Inquiry Items in Cart',
+                            title: isFa ? 'وجود آثار نیازمند استعلام ارزش' : 'Valuation Inquiry Required',
                             message: isFa
-                              ? 'برای ادامه ثبت سفارش آنلاین، ابتدا کالاهای دارای استعلام قیمت را از سبد حذف کنید.'
-                              : 'Remove price-inquiry items to proceed with direct checkout.',
+                              ? 'برای ادامه ثبت سفارش آنلاین، ابتدا آثار دارای استعلام ارزش را از سبد حذف کنید.'
+                              : 'Remove inquiry-only artworks to proceed with direct checkout.',
                           });
                           return;
                         }
                         if (user?.isSuspended) {
                           showAppToast({
                             type: 'error',
-                            title: isFa ? 'امکان ثبت سفارش وجود ندارد' : 'Account Suspended',
+                            title: isFa ? 'امکان ثبت درخواست وجود ندارد' : 'Account Suspended',
                             message: user.banReason?.trim()
                               ? isFa
                                 ? `حساب کاربری شما مسدود است. دلیل: ${user.banReason.trim()}`
@@ -1579,26 +1582,26 @@ export default function CartPage({
                         setShowCheckout(true);
                         setCheckoutStep('address');
                       }}
-                      className="flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-[#304b3d] py-3 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-[#253b30] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-[#2B2623] py-3 text-xs sm:text-sm font-bold text-[#F7F4EE] shadow-md transition hover:bg-[#171412] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       <CheckCircle size={17} />
                       <span>
                         {hasInquiryOnlyItems
                           ? isFa
-                            ? 'ابتدا کالاهای استعلامی را حذف کنید'
-                            : 'Remove Inquiry Items to Checkout'
+                            ? 'ابتدا آثار استعلامی را حذف کنید'
+                            : 'Remove Inquiry Artworks to Proceed'
                           : isFa
-                          ? 'تکمیل اطلاعات و ثبت سفارش'
-                          : 'Proceed to Checkout'}
+                          ? 'تکمیل مشخصات و ثبت سفارش اثر'
+                          : 'Proceed to Acquisition Checkout'}
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={onContinueShopping || onBack}
-                      className="w-full rounded-xl border border-[#dce4db] bg-white py-2.5 text-xs font-bold text-[#446250] hover:bg-[#edf2ea] transition cursor-pointer"
+                      className="w-full rounded-xl border border-[#D6CEC1] bg-white py-2.5 text-xs font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
                     >
-                      {isFa ? 'ادامه خرید در پاساژ' : 'Continue Shopping'}
+                      {isFa ? 'ادامه انتخاب در گالری هنر dotVisionX' : 'Continue Browsing Gallery'}
                     </button>
                   </div>
                 </div>
@@ -1615,29 +1618,29 @@ export default function CartPage({
           role="dialog"
           aria-modal="true"
         >
-          <div className="my-8 w-full max-w-xl rounded-[28px] border border-[#dce4db] bg-white p-5 sm:p-7 shadow-2xl text-start">
-            <div className="flex items-center justify-between border-b border-[#edf2ea] pb-4">
+          <div className="my-8 w-full max-w-xl rounded-[28px] border border-[#E2DBD0] bg-white p-5 sm:p-7 shadow-2xl text-start">
+            <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#edf3eb] text-[#304b3d]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EFE5D8] text-[#9C7A54]">
                   <FileText size={20} />
                 </div>
                 <div>
-                  <h2 className="text-base font-black text-[#1e2a24]">
+                  <h2 className="text-base font-black text-[#1C1B18]">
                     {checkoutStep === 'invoice'
                       ? isFa
-                        ? 'فاکتور رسمی الکترونیک'
-                        : 'Official Digital Invoice'
+                        ? 'گواهی ثبت و رسید رسمی گالری'
+                        : 'Official Gallery Acquisition Receipt'
                       : isFa
-                      ? 'تسویه‌حساب و نهایی‌سازی سفارش'
-                      : 'Checkout & Order Finalization'}
+                      ? 'تسویه و نهایی‌سازی سفارش اثر'
+                      : 'Acquisition Finalization'}
                   </h2>
-                  <p className="text-[11px] text-[#78877e]">
+                  <p className="text-[11px] text-[#6E675F]">
                     {checkoutStep === 'address' &&
-                      (isFa ? 'مرحله ۱ از ۲: مشخصات تحویل‌گیرنده و آدرس' : 'Step 1 of 2: Shipping details')}
+                      (isFa ? 'مرحله ۱ از ۲: مشخصات تحویل‌گیرنده و نشانی' : 'Step 1 of 2: Delivery details')}
                     {checkoutStep === 'payment' &&
                       (isFa ? 'مرحله ۲ از ۲: شیوه پرداخت و تسویه' : 'Step 2 of 2: Payment method')}
                     {checkoutStep === 'invoice' &&
-                      (isFa ? 'سفارش با موفقیت ثبت شد' : 'Order successfully placed')}
+                      (isFa ? 'درخواست اثر با موفقیت ثبت شد' : 'Acquisition registered successfully')}
                   </p>
                 </div>
               </div>
@@ -1645,7 +1648,7 @@ export default function CartPage({
               <button
                 type="button"
                 onClick={() => setShowCheckout(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EFEAE0] text-[#6E675F] hover:bg-[#E2DBD0] transition cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1654,11 +1657,11 @@ export default function CartPage({
             {checkoutStep === 'address' && (
               <form onSubmit={handleProceedToPayment} className="mt-5 space-y-4 text-xs">
                 {user && savedAddresses.length > 0 && (
-                  <div className="space-y-2 rounded-2xl border border-[#dce4db] bg-[#f8faf7] p-3">
+                  <div className="space-y-2 rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-black text-[#304b3d] flex items-center gap-1.5">
-                        <MapPin size={14} />
-                        <span>{isFa ? 'انتخاب سریع از دفترچه آدرس‌ها:' : 'Saved Addresses:'}</span>
+                      <span className="font-black text-[#2B2623] flex items-center gap-1.5">
+                        <MapPin size={14} className="text-[#9C7A54]" />
+                        <span>{isFa ? 'انتخاب سریع از دفترچه نشانی‌ها:' : 'Saved Addresses:'}</span>
                       </span>
                       <button
                         type="button"
@@ -1668,9 +1671,9 @@ export default function CartPage({
                           setPostalCode('');
                           setSaveAddressToBook(true);
                         }}
-                        className="text-[11px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                        className="text-[11px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                       >
-                        {isFa ? '+ آدرس جدید' : '+ New Address'}
+                        {isFa ? '+ نشانی جدید' : '+ New Address'}
                       </button>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2 max-h-36 overflow-y-auto">
@@ -1683,19 +1686,19 @@ export default function CartPage({
                             onClick={() => applySavedAddress(sa)}
                             className={`rounded-xl border p-2.5 text-start transition cursor-pointer ${
                               active
-                                ? 'border-[#304b3d] bg-[#edf3eb]'
-                                : 'border-[#dce4db] bg-white hover:border-[#859c8e]'
+                                ? 'border-[#9C7A54] bg-[#EFE5D8]'
+                                : 'border-[#E2DBD0] bg-white hover:border-[#9C7A54]/60'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1 font-black text-[#1e2a24]">
+                            <div className="flex items-center justify-between gap-1 font-black text-[#1C1B18]">
                               <span>{sa.label}</span>
                               {sa.isDefault && (
-                                <span className="text-[10px] text-[#304b3d]">
+                                <span className="text-[10px] text-[#9C7A54]">
                                   {isFa ? 'پیش‌فرض' : 'Default'}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1 line-clamp-1 text-[11px] text-[#55675d]">
+                            <p className="mt-1 line-clamp-1 text-[11px] text-[#6E675F]">
                               {sa.province}، {sa.city} — {sa.address}
                             </p>
                           </button>
@@ -1707,35 +1710,35 @@ export default function CartPage({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'نام و نام خانوادگی تحویل‌گیرنده *' : 'Recipient Name *'}
                     </label>
                     <div className="relative">
-                      <User size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#8b9b90]" />
+                      <User size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#8A8177]" />
                       <input
                         type="text"
                         required
                         value={recipientName}
                         onChange={(e) => setRecipientName(e.target.value)}
                         placeholder={isFa ? 'مثال: علی احمدی' : 'e.g. Ali Ahmadi'}
-                        className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] py-2.5 ps-9 pe-3 outline-none focus:border-[#708f7c] transition"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] py-2.5 ps-9 pe-3 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'شماره تماس همراه *' : 'Phone Number *'}
                     </label>
                     <div className="relative">
-                      <Phone size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#8b9b90]" />
+                      <Phone size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#8A8177]" />
                       <input
                         type="tel"
                         required
                         value={recipientPhone}
                         onChange={(e) => setRecipientPhone(e.target.value)}
                         placeholder={isFa ? '۰۹۱۲۳۴۵۶۷۸۹' : '09123456789'}
-                        className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] py-2.5 ps-9 pe-3 outline-none focus:border-[#708f7c] transition tabular-nums"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] py-2.5 ps-9 pe-3 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition tabular-nums"
                       />
                     </div>
                   </div>
@@ -1743,13 +1746,13 @@ export default function CartPage({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'استان' : 'Province'}
                     </label>
                     <select
                       value={province}
                       onChange={(e) => setProvince(e.target.value)}
-                      className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#708f7c] transition"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition"
                     >
                       <option value="تهران">تهران</option>
                       <option value="اصفهان">اصفهان</option>
@@ -1766,7 +1769,7 @@ export default function CartPage({
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'شهر' : 'City'}
                     </label>
                     <input
@@ -1774,31 +1777,31 @@ export default function CartPage({
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder={isFa ? 'مثال: تهران' : 'City name'}
-                      className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#708f7c] transition"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#304b3d] mb-1">
-                    {isFa ? 'آدرس دقیق پستی، پلاک و واحد *' : 'Full Postal Address *'}
+                  <label className="block font-bold text-[#2B2623] mb-1">
+                    {isFa ? 'نشانی دقیق پستی، پلاک و واحد *' : 'Full Postal Address *'}
                   </label>
                   <div className="relative">
-                    <MapPin size={15} className="absolute start-3 top-3 text-[#8b9b90]" />
+                    <MapPin size={15} className="absolute start-3 top-3 text-[#8A8177]" />
                     <textarea
                       rows={2}
                       required
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder={isFa ? 'خیابان، کوچه، پلاک، واحد...' : 'Street address, building, unit...'}
-                      className="w-full resize-none rounded-xl border border-[#dfe7dc] bg-[#f8faf7] py-2.5 ps-9 pe-3 outline-none focus:border-[#708f7c] transition"
+                      className="w-full resize-none rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] py-2.5 ps-9 pe-3 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition"
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'کد پستی ۱۰ رقمی' : 'Postal Code'}
                     </label>
                     <input
@@ -1806,18 +1809,18 @@ export default function CartPage({
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       placeholder={isFa ? 'اختیاری' : '10-digit code'}
-                      className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#708f7c] transition tabular-nums"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition tabular-nums"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#304b3d] mb-1">
+                    <label className="block font-bold text-[#2B2623] mb-1">
                       {isFa ? 'بازه زمانی تحویل' : 'Delivery Slot'}
                     </label>
                     <select
                       value={deliverySlot}
                       onChange={(e) => setDeliverySlot(e.target.value)}
-                      className="w-full rounded-xl border border-[#dfe7dc] bg-[#f8faf7] p-2.5 outline-none focus:border-[#708f7c] transition"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-2.5 text-[#1C1B18] outline-none focus:border-[#9C7A54] transition"
                     >
                       <option value="morning">{isFa ? 'صبح (۹ تا ۱۳)' : 'Morning'}</option>
                       <option value="afternoon">{isFa ? 'عصر (۱۴ تا ۱۹)' : 'Afternoon'}</option>
@@ -1827,32 +1830,32 @@ export default function CartPage({
                 </div>
 
                 {user && !selectedSavedAddressId && (
-                  <label className="inline-flex items-center gap-2 font-bold text-[#304b3d] cursor-pointer">
+                  <label className="inline-flex items-center gap-2 font-bold text-[#2B2623] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={saveAddressToBook}
                       onChange={(e) => setSaveAddressToBook(e.target.checked)}
-                      className="rounded border-[#dce4db]"
+                      className="rounded border-[#D6CEC1]"
                     />
                     <span>
                       {isFa
-                        ? 'ذخیره این آدرس در دفترچه آدرس‌های حساب من'
+                        ? 'ذخیره این نشانی در دفترچه حساب کاربری'
                         : 'Save this address to my address book'}
                     </span>
                   </label>
                 )}
 
-                <div className="mt-6 flex justify-end gap-2 pt-3 border-t border-[#edf2ea]">
+                <div className="mt-6 flex justify-end gap-2 pt-3 border-t border-[#EFEAE0]">
                   <button
                     type="button"
                     onClick={() => setShowCheckout(false)}
-                    className="rounded-xl border border-[#dce4db] px-4 py-2.5 text-xs font-bold text-[#75877c] hover:bg-[#f3f7f1] transition cursor-pointer"
+                    className="rounded-xl border border-[#D6CEC1] px-4 py-2.5 text-xs font-bold text-[#6E675F] hover:bg-[#EFEAE0] transition cursor-pointer"
                   >
                     {isFa ? 'انصراف' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-1.5 rounded-xl bg-[#304b3d] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#253b30] transition shadow-sm cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl bg-[#2B2623] px-6 py-2.5 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] transition shadow-sm cursor-pointer"
                   >
                     <span>{isFa ? 'ادامه به مرحله پرداخت' : 'Continue to Payment'}</span>
                     {isFa ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
@@ -1863,8 +1866,8 @@ export default function CartPage({
 
             {checkoutStep === 'payment' && (
               <div className="mt-5 space-y-4 text-xs">
-                <p className="text-[#6d7e73] leading-5">
-                  {isFa ? 'لطفاً شیوه پرداخت و تسویه حساب سفارش خود را انتخاب نمایید:' : 'Choose payment method:'}
+                <p className="text-[#6E675F] leading-5">
+                  {isFa ? 'لطفاً شیوه پرداخت و تسویه حساب خود را انتخاب نمایید:' : 'Choose payment method:'}
                 </p>
 
                 <div className="space-y-2.5">
@@ -1872,8 +1875,8 @@ export default function CartPage({
                     onClick={() => setPaymentMethod('online')}
                     className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${
                       paymentMethod === 'online'
-                        ? 'border-[#304b3d] bg-[#f2f7f0]'
-                        : 'border-[#e3e9e1] bg-white hover:bg-[#fcfdfb]'
+                        ? 'border-[#9C7A54] bg-[#FAF8F4]'
+                        : 'border-[#E2DBD0] bg-white hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <input
@@ -1885,14 +1888,14 @@ export default function CartPage({
                     />
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-black text-[#25332d] flex items-center gap-1.5">
-                          <CreditCard size={16} className="text-[#304b3d]" />
+                        <span className="font-black text-[#1C1B18] flex items-center gap-1.5">
+                          <CreditCard size={16} className="text-[#9C7A54]" />
                           <span>{isFa ? 'درگاه پرداخت اینترنتی شتاب' : 'Online Payment (Shetab)'}</span>
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#718277]">
+                      <p className="mt-1 text-[11px] text-[#6E675F]">
                         {isFa
-                          ? 'اتصال به درگاه بانکی شتاب و صدور کد ارجاع رسمی.'
+                          ? 'اتصال به درگاه بانکی شتاب و صدور گواهی پرداخت رسمی.'
                           : 'Secure online checkout with digital receipt.'}
                       </p>
                     </div>
@@ -1902,8 +1905,8 @@ export default function CartPage({
                     onClick={() => setPaymentMethod('card_to_card')}
                     className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${
                       paymentMethod === 'card_to_card'
-                        ? 'border-[#304b3d] bg-[#f2f7f0]'
-                        : 'border-[#e3e9e1] bg-white hover:bg-[#fcfdfb]'
+                        ? 'border-[#9C7A54] bg-[#FAF8F4]'
+                        : 'border-[#E2DBD0] bg-white hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <input
@@ -1914,10 +1917,10 @@ export default function CartPage({
                       className="mt-1"
                     />
                     <div className="flex-1">
-                      <span className="font-black text-[#25332d]">
-                        {isFa ? 'کارت به کارت / واریز به حساب رسمی' : 'Bank Transfer'}
+                      <span className="font-black text-[#1C1B18]">
+                        {isFa ? 'کارت به کارت / واریز به حساب رسمی گالری' : 'Bank Transfer'}
                       </span>
-                      <p className="mt-1 text-[11px] text-[#718277]">
+                      <p className="mt-1 text-[11px] text-[#6E675F]">
                         {isFa
                           ? 'واریز به شماره حساب رسمی و درج شماره پیگیری.'
                           : 'Direct transfer with reference number.'}
@@ -1928,7 +1931,7 @@ export default function CartPage({
                           value={receiptNumber}
                           onChange={(e) => setReceiptNumber(e.target.value)}
                           placeholder={isFa ? 'شماره پیگیری...' : 'Reference number...'}
-                          className="mt-3 w-full rounded-xl border border-[#dfe7dc] bg-white p-2.5 text-xs outline-none focus:border-[#708f7c] tabular-nums"
+                          className="mt-3 w-full rounded-xl border border-[#E2DBD0] bg-white p-2.5 text-xs text-[#1C1B18] outline-none focus:border-[#9C7A54] tabular-nums"
                         />
                       )}
                     </div>
@@ -1938,8 +1941,8 @@ export default function CartPage({
                     onClick={() => setPaymentMethod('cod')}
                     className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition ${
                       paymentMethod === 'cod'
-                        ? 'border-[#304b3d] bg-[#f2f7f0]'
-                        : 'border-[#e3e9e1] bg-white hover:bg-[#fcfdfb]'
+                        ? 'border-[#9C7A54] bg-[#FAF8F4]'
+                        : 'border-[#E2DBD0] bg-white hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <input
@@ -1950,31 +1953,31 @@ export default function CartPage({
                       className="mt-1"
                     />
                     <div className="flex-1">
-                      <span className="font-black text-[#25332d] flex items-center gap-1.5">
-                        <Truck size={16} className="text-[#304b3d]" />
-                        <span>{isFa ? 'پرداخت در محل' : 'Cash on Delivery'}</span>
+                      <span className="font-black text-[#1C1B18] flex items-center gap-1.5">
+                        <Truck size={16} className="text-[#9C7A54]" />
+                        <span>{isFa ? 'پرداخت در محل هنگام تحویل اثر' : 'Cash on Delivery'}</span>
                       </span>
-                      <p className="mt-1 text-[11px] text-[#718277]">
-                        {isFa ? 'تسویه پس از تحویل و رویت محصول.' : 'Pay upon physical delivery.'}
+                      <p className="mt-1 text-[11px] text-[#6E675F]">
+                        {isFa ? 'تسویه پس از تحویل و رویت اصل اثر.' : 'Pay upon physical delivery.'}
                       </p>
                     </div>
                   </label>
                 </div>
 
-                <div className="rounded-2xl bg-[#edf3ea] p-4 text-xs font-bold text-[#2a4537] space-y-1.5">
+                <div className="rounded-2xl bg-[#EFEAE0] p-4 text-xs font-bold text-[#1C1B18] space-y-1.5">
                   {couponDiscountAmount > 0 && appliedCoupon && (
                     <>
-                      <div className="flex items-center justify-between text-[11px] font-medium text-[#526e5c] tabular-nums">
-                        <span>{isFa ? 'جمع اقلام:' : 'Subtotal:'}</span>
+                      <div className="flex items-center justify-between text-[11px] font-medium text-[#6E675F] tabular-nums">
+                        <span>{isFa ? 'جمع آثار:' : 'Subtotal:'}</span>
                         <span>
                           {totalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700 tabular-nums">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#2F684E] tabular-nums">
                         <span>
                           {isFa
-                            ? `کد تخفیف (${appliedCoupon.coupon.code}):`
-                            : `Coupon (${appliedCoupon.coupon.code}):`}
+                            ? `کد امتیاز (${appliedCoupon.coupon.code}):`
+                            : `Code (${appliedCoupon.coupon.code}):`}
                         </span>
                         <span>
                           −{couponDiscountAmount.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
@@ -1983,7 +1986,7 @@ export default function CartPage({
                     </>
                   )}
                   <div className="flex items-center justify-between">
-                    <span>{isFa ? 'مبلغ قابل پرداخت فاکتور:' : 'Total Payable Amount:'}</span>
+                    <span>{isFa ? 'مبلغ قابل پرداخت رسید:' : 'Total Payable Amount:'}</span>
                     <span className="text-sm font-black tabular-nums">
                       {totalPrice > 0
                         ? `${finalPayableTotal.toLocaleString(isFa ? 'fa-IR' : 'en-US')} ${isFa ? 'تومان' : 'tomans'}`
@@ -1994,31 +1997,31 @@ export default function CartPage({
                   </div>
                 </div>
 
-                <div className="mt-6 flex justify-between gap-2 pt-3 border-t border-[#edf2ea]">
+                <div className="mt-6 flex justify-between gap-2 pt-3 border-t border-[#EFEAE0]">
                   <button
                     type="button"
                     onClick={() => setCheckoutStep('address')}
-                    className="flex items-center gap-1 rounded-xl border border-[#dce4db] px-4 py-2.5 text-xs font-bold text-[#75877c] hover:bg-[#f3f7f1] transition cursor-pointer"
+                    className="flex items-center gap-1 rounded-xl border border-[#D6CEC1] px-4 py-2.5 text-xs font-bold text-[#6E675F] hover:bg-[#EFEAE0] transition cursor-pointer"
                   >
                     {isFa ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-                    <span>{isFa ? 'بازگشت به آدرس' : 'Back'}</span>
+                    <span>{isFa ? 'بازگشت به نشانی' : 'Back'}</span>
                   </button>
 
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={handleFinalizeOrder}
-                    className="flex items-center gap-2 rounded-xl bg-[#304b3d] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#253b30] disabled:opacity-50 transition shadow-md cursor-pointer"
+                    className="flex items-center gap-2 rounded-xl bg-[#2B2623] px-6 py-2.5 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] disabled:opacity-50 transition shadow-md cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#F7F4EE] border-t-transparent" />
                         <span>{isFa ? 'در حال ثبت...' : 'Processing...'}</span>
                       </span>
                     ) : (
                       <>
                         <ShieldCheck size={16} />
-                        <span>{isFa ? 'تایید و ثبت نهایی سفارش' : 'Confirm Order'}</span>
+                        <span>{isFa ? 'تایید و ثبت نهایی سفارش اثر' : 'Confirm Acquisition'}</span>
                       </>
                     )}
                   </button>
@@ -2028,29 +2031,29 @@ export default function CartPage({
 
             {checkoutStep === 'invoice' && orderSummarySnapshot && (
               <div className="mt-5 space-y-4 text-xs">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md mb-2">
+                <div className="rounded-2xl border border-[#2F684E]/30 bg-[#E8F2EC] p-4 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#2F684E] text-white shadow-md mb-2">
                     <Check size={24} />
                   </div>
-                  <h3 className="text-sm font-black text-emerald-900">
-                    {isFa ? 'سفارش شما با موفقیت ثبت شد!' : 'Order Placed Successfully!'}
+                  <h3 className="text-sm font-black text-[#2F684E]">
+                    {isFa ? 'درخواست شما با موفقیت ثبت شد!' : 'Order Placed Successfully!'}
                   </h3>
-                  <p className="mt-1 text-[11px] text-emerald-700">
-                    {isFa ? 'اطلاعات سفارش جهت هماهنگی ارسال ثبت گردید.' : 'Your order has been registered.'}
+                  <p className="mt-1 text-[11px] text-[#2F684E]/90">
+                    {isFa ? 'اطلاعات سفارش جهت هماهنگی بسته‌بندی و ارسال ثبت گردید.' : 'Your acquisition has been registered.'}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#dce4db] bg-[#fafbfa] p-4 text-xs space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5ebe3] pb-3">
+                <div className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-4 text-xs space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DBD0] pb-3">
                     <div>
-                      <span className="block text-[10px] text-[#78877e]">
-                        {isFa ? 'شماره فاکتور:' : 'Invoice No:'}
+                      <span className="block text-[10px] text-[#6E675F]">
+                        {isFa ? 'شماره رسید گالری:' : 'Receipt No:'}
                       </span>
-                      <span className="font-mono text-sm font-black text-[#1e2a24]">{orderId}</span>
+                      <span className="font-mono text-sm font-black text-[#1C1B18]">{orderId}</span>
                     </div>
                     <div className="text-end">
-                      <span className="block text-[10px] text-[#78877e]">{isFa ? 'تاریخ ثبت:' : 'Date:'}</span>
-                      <span className="font-bold text-[#1e2a24]">{orderDate}</span>
+                      <span className="block text-[10px] text-[#6E675F]">{isFa ? 'تاریخ ثبت:' : 'Date:'}</span>
+                      <span className="font-bold text-[#1C1B18]">{orderDate}</span>
                     </div>
                   </div>
 
@@ -2064,28 +2067,29 @@ export default function CartPage({
                       return (
                       <div
                         key={`${line.productId}::${line.variantId || ''}`}
-                        className="flex items-center justify-between rounded-xl bg-white p-2.5 border border-[#e8eee6]"
+                        className="flex items-center justify-between rounded-xl bg-white p-2.5 border border-[#E2DBD0]"
                       >
                         <div className="flex items-center gap-2.5">
                           <img
                             src={p.customTextureUrl || p.imageUrl}
                             alt=""
+                            referrerPolicy="no-referrer"
                             className="h-9 w-9 rounded-lg object-cover"
                           />
                           <div>
-                            <span className="block font-bold text-[#1e2a24] line-clamp-1">
+                            <span className="block font-bold text-[#1C1B18] line-clamp-1">
                               {isFa ? p.titleFa || p.nameFa : p.titleEn || p.nameEn}
                               {varLabel ? ` (${varLabel})` : ''}
                             </span>
-                            <span className="text-[10px] text-[#78877e]">
-                              {p.sellerName || (isFa ? 'غرفه همکار' : 'Partner')} ·{' '}
+                            <span className="text-[10px] text-[#6E675F]">
+                              {p.sellerName || (isFa ? 'نگارخانه همکار' : 'Partner Gallery')} ·{' '}
                               {line.quantity.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
-                              {isFa ? 'عدد' : 'pcs'}
+                              {isFa ? 'نسخه' : 'pcs'}
                               {d.hasDiscount ? ` · ${d.discountPercent}%` : ''}
                             </span>
                           </div>
                         </div>
-                        <span className="font-bold text-[#304b3d] tabular-nums">
+                        <span className="font-bold text-[#2B2623] tabular-nums">
                           {finalUnit
                             ? `${(finalUnit * line.quantity).toLocaleString(isFa ? 'fa-IR' : 'en-US')} ${
                                 isFa ? 'تومان' : 'T'
@@ -2099,11 +2103,11 @@ export default function CartPage({
                     })}
                   </div>
 
-                  <div className="border-t border-[#e5ebe3] pt-3 space-y-1 tabular-nums">
+                  <div className="border-t border-[#E2DBD0] pt-3 space-y-1 tabular-nums">
                     {orderSummarySnapshot.couponDiscountAmount && orderSummarySnapshot.couponDiscountAmount > 0 ? (
                       <>
-                        <div className="flex justify-between text-[#6e8074]">
-                          <span>{isFa ? 'جمع قبل از کد تخفیف:' : 'Subtotal:'}</span>
+                        <div className="flex justify-between text-[#6E675F]">
+                          <span>{isFa ? 'جمع قبل از کد امتیاز:' : 'Subtotal:'}</span>
                           <span>
                             {(orderSummarySnapshot.subtotalAmount || orderSummarySnapshot.totalPrice).toLocaleString(
                               isFa ? 'fa-IR' : 'en-US'
@@ -2111,11 +2115,11 @@ export default function CartPage({
                             {isFa ? 'تومان' : 'T'}
                           </span>
                         </div>
-                        <div className="flex justify-between font-bold text-emerald-700">
+                        <div className="flex justify-between font-bold text-[#2F684E]">
                           <span>
                             {isFa
-                              ? `تخفیف کوپن (${orderSummarySnapshot.couponCode || ''}):`
-                              : `Coupon (${orderSummarySnapshot.couponCode || ''}):`}
+                              ? `کد امتیاز (${orderSummarySnapshot.couponCode || ''}):`
+                              : `Code (${orderSummarySnapshot.couponCode || ''}):`}
                           </span>
                           <span>
                             −{orderSummarySnapshot.couponDiscountAmount.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
@@ -2124,8 +2128,8 @@ export default function CartPage({
                         </div>
                       </>
                     ) : null}
-                    <div className="flex justify-between text-sm font-black text-[#1e2a24]">
-                      <span>{isFa ? 'مبلغ نهایی فاکتور:' : 'Final Total:'}</span>
+                    <div className="flex justify-between text-sm font-black text-[#1C1B18]">
+                      <span>{isFa ? 'مبلغ نهایی رسید:' : 'Final Total:'}</span>
                       <span>
                         {orderSummarySnapshot.totalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
                         {isFa ? 'تومان' : 'T'}
@@ -2134,14 +2138,14 @@ export default function CartPage({
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3 pt-3 border-t border-[#edf2ea]">
+                <div className="mt-5 flex items-center justify-between gap-3 pt-3 border-t border-[#EFEAE0]">
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex items-center gap-1.5 rounded-xl border border-[#dce4db] bg-white px-4 py-2.5 text-xs font-bold text-[#304b3d] hover:bg-[#edf2ea] transition cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl border border-[#D6CEC1] bg-white px-4 py-2.5 text-xs font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition cursor-pointer"
                   >
                     <Printer size={15} />
-                    <span>{isFa ? 'چاپ فاکتور رسمی' : 'Print Invoice'}</span>
+                    <span>{isFa ? 'چاپ رسید رسمی گالری' : 'Print Receipt'}</span>
                   </button>
 
                   <button
@@ -2150,9 +2154,9 @@ export default function CartPage({
                       setShowCheckout(false);
                       onContinueShopping?.();
                     }}
-                    className="rounded-xl bg-[#304b3d] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#253b30] transition shadow-md cursor-pointer"
+                    className="rounded-xl bg-[#2B2623] px-6 py-2.5 text-xs font-bold text-[#F7F4EE] hover:bg-[#171412] transition shadow-md cursor-pointer"
                   >
-                    {isFa ? 'بازگشت به پاساژ دکوراسیون' : 'Continue Shopping'}
+                    {isFa ? 'بازگشت به گالری هنر' : 'Back to Gallery'}
                   </button>
                 </div>
               </div>

@@ -141,20 +141,20 @@ export default function TopHeaderTools({
         type: 'warning',
         title: isFa ? 'نیاز به ورود به حساب کاربری' : 'Sign in required',
         message: isFa
-          ? 'برای دسترسی به سبد خرید، ابتدا وارد حساب کاربری خود شوید.'
-          : 'Please sign in first to access your shopping cart.',
+          ? 'برای دسترسی به سبد انتخاب آثار، ابتدا وارد حساب کاربری خود شوید.'
+          : 'Please sign in first to access your selection bag.',
         actionLabel: isFa ? 'ورود / ثبت‌نام' : 'Sign in',
         onAction: () =>
           openAuthModal(
             isFa
-              ? 'لطفاً برای استفاده از سبد خرید وارد حساب کاربری خود شوید.'
-              : 'Please sign in to access your cart.'
+              ? 'لطفاً برای استفاده از سبد انتخاب آثار وارد حساب کاربری خود شوید.'
+              : 'Please sign in to access your selection bag.'
           ),
       });
       openAuthModal(
         isFa
-          ? 'لطفاً برای استفاده از سبد خرید وارد حساب کاربری خود شوید.'
-          : 'Please sign in to access your cart.'
+          ? 'لطفاً برای استفاده از سبد انتخاب آثار وارد حساب کاربری خود شوید.'
+          : 'Please sign in to access your selection bag.'
       );
       return;
     }
@@ -162,10 +162,10 @@ export default function TopHeaderTools({
     if (count === 0) {
       showAppToast({
         type: 'info',
-        title: isFa ? 'سبد خرید شما خالیست' : 'Your cart is empty',
+        title: isFa ? 'سبد انتخاب آثار شما خالیست' : 'Your selection bag is empty',
         message: isFa
-          ? 'از میان دسته‌بندی‌ها یا فروشگاه‌ها، محصولات دلخواه خود را به سبد خرید اضافه کنید.'
-          : 'Browse categories or partner stores and add products to your cart.',
+          ? 'از میان بخش‌های گالری یا آتلیه هنرمندان، آثار دلخواه خود را اضافه کنید.'
+          : 'Browse gallery collections or artists and add artworks to your selection.',
       });
       return;
     }
@@ -180,28 +180,28 @@ export default function TopHeaderTools({
   const renderResultsList = () => {
     if (!normalizedQuery) {
       return (
-        <div className="p-3 text-center text-xs text-[#78877e]">
+        <div className="p-3 text-center text-xs text-[#6E675F]">
           {isFa
-            ? 'نام محصول، دسته‌بندی، هشتگ یا نام فروشگاه را وارد کنید...'
-            : 'Type a product, category, hashtag, or store name...'}
+            ? 'نام اثر هنری، بخش گالری، هشتگ یا نام هنرمند را وارد کنید...'
+            : 'Type an artwork, collection, hashtag, or artist name...'}
         </div>
       );
     }
 
     if (!hasResults) {
       return (
-        <div className="p-4 text-center text-xs font-bold text-[#78877e]">
-          {isFa ? 'موردی مطابق با جستجوی شما یافت نشد.' : 'No matching items found.'}
+        <div className="p-4 text-center text-xs font-bold text-[#6E675F]">
+          {isFa ? 'موردی مطابق با جستجوی شما یافت نشد.' : 'No matching artworks found.'}
         </div>
       );
     }
 
     return (
-      <div className="max-h-[65dvh] overflow-y-auto divide-y divide-[#eef1ec] text-[#25332d]">
+      <div className="max-h-[65dvh] overflow-y-auto divide-y divide-[#E2DBD0] text-[#1C1B18]">
         {matchingCategories.length > 0 && (
           <div className="p-2.5 space-y-1">
-            <p className="px-2 text-[10px] font-black text-[#78877e]">
-              {isFa ? 'دسته‌بندی‌ها' : 'Categories'}
+            <p className="px-2 text-[10px] font-black text-[#6E675F]">
+              {isFa ? 'بخش‌ها و دسته‌بندی آثار' : 'Collections'}
             </p>
             {matchingCategories.map((cat) => {
               const target = `/dotgallery/dotvisionx/${cat.slug}`;
@@ -210,13 +210,13 @@ export default function TopHeaderTools({
                   key={cat.slug}
                   href={target}
                   onClick={(e) => navigateTo(target, e)}
-                  className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold hover:bg-[#f4f7f4] transition"
+                  className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold hover:bg-[#EFEAE0] transition"
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <Grid2X2 size={14} className="shrink-0 text-[#304b3d]" />
+                    <Grid2X2 size={14} className="shrink-0 text-[#9C7A54]" />
                     <span className="truncate">{isFa ? cat.nameFa : cat.nameEn}</span>
                   </span>
-                  <ArrowUpLeft size={14} className="shrink-0 text-[#78877e]" />
+                  <ArrowUpLeft size={14} className="shrink-0 text-[#8A8177]" />
                 </a>
               );
             })}
@@ -225,8 +225,8 @@ export default function TopHeaderTools({
 
         {matchingStores.length > 0 && (
           <div className="p-2.5 space-y-1">
-            <p className="px-2 text-[10px] font-black text-[#78877e]">
-              {isFa ? 'فروشگاه‌ها' : 'Stores'}
+            <p className="px-2 text-[10px] font-black text-[#6E675F]">
+              {isFa ? 'هنرمندان و نگارخانه‌ها' : 'Artists & Ateliers'}
             </p>
             {matchingStores.map((seller) => {
               const target = storePath(seller, allUserProfiles);
@@ -235,17 +235,18 @@ export default function TopHeaderTools({
                   key={seller.uid}
                   href={target}
                   onClick={(e) => navigateTo(target, e)}
-                  className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold hover:bg-[#f4f7f4] transition"
+                  className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold hover:bg-[#EFEAE0] transition"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {seller.companyLogo ? (
                       <img
                         src={seller.companyLogo}
                         alt=""
-                        className="h-7 w-7 shrink-0 rounded-lg border border-[#e3e9e1] object-contain bg-white"
+                        referrerPolicy="no-referrer"
+                        className="h-7 w-7 shrink-0 rounded-lg border border-[#E2DBD0] object-contain bg-white"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#eef3ee] text-[#304b3d]">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EFEAE0] text-[#2B2623]">
                         <Store size={13} />
                       </span>
                     )}
@@ -253,7 +254,7 @@ export default function TopHeaderTools({
                       {isFa ? seller.displayName : seller.displayNameEn || seller.displayName}
                     </span>
                   </span>
-                  <ArrowUpLeft size={14} className="shrink-0 text-[#78877e]" />
+                  <ArrowUpLeft size={14} className="shrink-0 text-[#8A8177]" />
                 </a>
               );
             })}
@@ -262,8 +263,8 @@ export default function TopHeaderTools({
 
         {matchingProducts.length > 0 && (
           <div className="p-2.5 space-y-1">
-            <p className="px-2 text-[10px] font-black text-[#78877e]">
-              {isFa ? 'محصولات' : 'Products'}
+            <p className="px-2 text-[10px] font-black text-[#6E675F]">
+              {isFa ? 'آثار هنری' : 'Artworks'}
             </p>
             {matchingProducts.map((prod) => {
               const target = productPath(prod, allUserProfiles, allProducts);
@@ -272,29 +273,30 @@ export default function TopHeaderTools({
                   key={prod.id}
                   href={target}
                   onClick={(e) => navigateTo(target, e)}
-                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-[#f4f7f4] transition"
+                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-[#EFEAE0] transition"
                 >
                   {prod.imageUrl ? (
                     <img
                       src={prod.imageUrl}
                       alt=""
-                      className="h-9 w-9 shrink-0 rounded-lg object-cover border border-[#e3e9e1]"
+                      referrerPolicy="no-referrer"
+                      className="h-9 w-9 shrink-0 rounded-lg object-cover border border-[#E2DBD0]"
                     />
                   ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eef3ee] text-[#6d7f74]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFEAE0] text-[#6E675F]">
                       <Sparkles size={14} />
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[#25332d]">
+                    <p className="truncate text-xs font-bold text-[#1C1B18]">
                       {isFa ? prod.titleFa : prod.titleEn || prod.titleFa}
                     </p>
-                    <p className="truncate text-[10px] text-[#78877e]">
+                    <p className="truncate text-[10px] text-[#6E675F]">
                       {prod.sellerName || 'dotVisionX'}
                       {prod.price != null ? ` · ${prod.price.toLocaleString('fa-IR')} تومان` : ''}
                     </p>
                   </div>
-                  <ArrowUpLeft size={14} className="shrink-0 text-[#78877e]" />
+                  <ArrowUpLeft size={14} className="shrink-0 text-[#8A8177]" />
                 </a>
               );
             })}
@@ -313,11 +315,11 @@ export default function TopHeaderTools({
         <div
           className={`flex h-9 sm:h-10 w-36 min-[390px]:w-44 sm:w-52 md:w-60 lg:w-64 items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3 transition focus-within:ring-2 ${
             isLight
-              ? 'border-[#dce4db] bg-white text-[#25332d] focus-within:border-[#304b3d] focus-within:ring-[#304b3d]/15'
-              : 'border-white/15 bg-white/10 text-white focus-within:border-amber-400 focus-within:ring-amber-400/20'
+              ? 'border-[#E2DBD0] bg-white text-[#1C1B18] focus-within:border-[#2B2623] focus-within:ring-[#9C7A54]/20'
+              : 'border-white/15 bg-white/10 text-white focus-within:border-[#9C7A54] focus-within:ring-[#9C7A54]/25'
           }`}
         >
-          <Search size={14} className={isLight ? 'text-[#6c7d73] shrink-0' : 'text-slate-300 shrink-0'} />
+          <Search size={14} className={isLight ? 'text-[#6E675F] shrink-0' : 'text-[#EFE5D8] shrink-0'} />
           <input
             ref={mobileInputRef}
             type="search"
@@ -327,10 +329,10 @@ export default function TopHeaderTools({
               setQuery(e.target.value);
               setDesktopFocused(true);
             }}
-            placeholder={isFa ? 'جستجو در محصولات...' : 'Search products...'}
-            aria-label={isFa ? 'جستجو در محصولات و فروشگاه‌ها' : 'Search products and stores'}
+            placeholder={isFa ? 'جستجو در آثار هنری...' : 'Search artworks...'}
+            aria-label={isFa ? 'جستجو در آثار و هنرمندان' : 'Search artworks and artists'}
             className={`min-w-0 flex-1 bg-transparent text-[11px] sm:text-xs font-medium outline-none ${
-              isLight ? 'placeholder:text-[#86948c]' : 'placeholder:text-slate-400'
+              isLight ? 'placeholder:text-[#8A8177]' : 'placeholder:text-[#EFE5D8]/60'
             }`}
           />
           {query && (
@@ -338,7 +340,7 @@ export default function TopHeaderTools({
               type="button"
               onClick={() => setQuery('')}
               aria-label={isFa ? 'پاک کردن جستجو' : 'Clear search'}
-              className="text-[#78877e] hover:text-[#25332d] cursor-pointer shrink-0"
+              className="text-[#6E675F] hover:text-[#1C1B18] cursor-pointer shrink-0"
             >
               <X size={13} />
             </button>
@@ -346,13 +348,13 @@ export default function TopHeaderTools({
         </div>
 
         {isSearchPopoverOpen && (
-          <div className="fixed inset-x-3 top-16 z-[75] md:inset-x-auto md:absolute md:end-0 md:top-full md:mt-2 md:w-80 overflow-hidden rounded-2xl border border-[#dce4db] bg-white shadow-2xl">
+          <div className="fixed inset-x-3 top-16 z-[75] md:inset-x-auto md:absolute md:end-0 md:top-full md:mt-2 md:w-80 overflow-hidden rounded-2xl border border-[#E2DBD0] bg-white shadow-2xl">
             {renderResultsList()}
           </div>
         )}
       </div>
 
-      {/* Top Header Shopping Cart Button */}
+      {/* Top Header Collection Bag Button */}
       {showCart && (
         <button
           type="button"
@@ -360,26 +362,26 @@ export default function TopHeaderTools({
           aria-label={
             !user
               ? isFa
-                ? 'سبد خرید (نیازمند ورود)'
-                : 'Cart (Sign in required)'
+                ? 'سبد انتخاب آثار (نیازمند ورود)'
+                : 'Selection bag (Sign in required)'
               : count === 0
               ? isFa
-                ? 'سبد خرید شما خالیست'
-                : 'Cart is empty'
+                ? 'سبد انتخاب آثار خالیست'
+                : 'Selection bag is empty'
               : isFa
-              ? `سبد خرید، ${count} کالا`
-              : `Cart, ${count} items`
+              ? `سبد انتخاب آثار، ${count} اثر`
+              : `Selection bag, ${count} artworks`
           }
           className={`relative flex h-9 sm:h-10 shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border px-2.5 sm:px-3 text-xs font-bold transition active:scale-95 cursor-pointer ${
             isLight
-              ? 'border-[#dce4db] bg-white text-[#304b3d] hover:bg-[#edf2eb]'
+              ? 'border-[#E2DBD0] bg-white text-[#2B2623] hover:bg-[#EFEAE0]'
               : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
           }`}
         >
           <ShoppingBag size={15} className="shrink-0" />
-          <span className="hidden sm:inline whitespace-nowrap">{isFa ? 'سبد خرید' : 'Cart'}</span>
+          <span className="hidden sm:inline whitespace-nowrap">{isFa ? 'سبد انتخاب' : 'Selection'}</span>
           {user && count > 0 && (
-            <span className="flex h-4.5 min-w-4.5 sm:h-5 sm:min-w-5 items-center justify-center rounded-full bg-[#8a6f42] px-1 sm:px-1.5 text-[10px] font-black text-white tabular-nums">
+            <span className="flex h-4.5 min-w-4.5 sm:h-5 sm:min-w-5 items-center justify-center rounded-full bg-[#9C7A54] px-1 sm:px-1.5 text-[10px] font-black text-white tabular-nums">
               {count.toLocaleString('fa-IR')}
             </span>
           )}

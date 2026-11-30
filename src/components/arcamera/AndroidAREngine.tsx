@@ -7,12 +7,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Camera } from 'lucide-react';
 import { showAppToast } from '../common/Toast';
+import { triggerAppleQuickLook } from '../../utils/singleProductARExporter';
 
-export type ProductARCategory = 
-  | 'floor-repeatable' 
-  | 'floor-non-repeatable' 
-  | 'wall-repeatable' 
-  | 'wall-non-repeatable';
+export type ProductARCategory =
+  | 'floor-non-repeatable'
+  | 'wall-non-repeatable'
+  | 'sculpture';
 
 export interface AndroidAREngineProps {
   isLight: boolean;
@@ -51,7 +51,7 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
   disableLighting = false,
   arScaleMode = 'auto',
   dimensions = { widthMeters: 2.0, heightMeters: 3.0 },
-  title = 'NPV 3D/AR Model',
+  title = 'dotVisionX 3D/AR Artwork',
   className = '',
   onARLaunch,
 }) => {
@@ -60,10 +60,17 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
   const [isWebXRSupported, setIsWebXRSupported] = useState<boolean | null>(null);
   const [isUnlitMode, setIsUnlitMode] = useState<boolean>(disableLighting);
   const [currentScaleMode, setCurrentScaleMode] = useState<'fixed' | 'auto'>(arScaleMode);
+  const [autoUsdzUrl, setAutoUsdzUrl] = useState<string | null>(null);
+  const [isPreparingIosUsdz, setIsPreparingIosUsdz] = useState(false);
+
+  const isAppleDevice =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   // Derive target surface placement from category or explicit prop
-  const placementMode = explicitPlacement || (category.startsWith('wall') ? 'wall' : 'floor');
-  const isRepeatable = category === 'floor-repeatable' || category === 'wall-repeatable';
+  const placementMode = explicitPlacement || (category === 'wall-non-repeatable' ? 'wall' : 'floor');
+  const isSculpture = category === 'sculpture';
 
   useEffect(() => {
     if (navigator.xr && typeof navigator.xr.isSessionSupported === 'function') {
@@ -75,6 +82,58 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
       setIsWebXRSupported(false);
     }
   }, []);
+
+  // Pre-convert GLB -> USDZ once model-viewer finishes loading on iOS so Apple Quick Look
+  // launches synchronously inside the tap gesture without expiring Safari user activation.
+  useEffect(() => {
+    if (!isAppleDevice || !gltfUrl || usdzUrl) {
+      setAutoUsdzUrl(null);
+      setIsPreparingIosUsdz(false);
+      return;
+    }
+
+    const mv = effectiveModelViewerRef.current;
+    if (!mv) return;
+
+    let cancelled = false;
+    let generatedBlobUrl: string | null = null;
+
+    const prepareForIos = async () => {
+      if (cancelled || typeof mv.prepareUSDZ !== 'function') return;
+      setIsPreparingIosUsdz(true);
+      try {
+        const prepared = await mv.prepareUSDZ();
+        if (cancelled) {
+          if (prepared && prepared.startsWith('blob:')) URL.revokeObjectURL(prepared);
+          return;
+        }
+        if (prepared) {
+          generatedBlobUrl = prepared;
+          setAutoUsdzUrl(prepared);
+        }
+      } catch (err) {
+        console.warn('iOS USDZ pre-conversion failed:', err);
+      } finally {
+        if (!cancelled) setIsPreparingIosUsdz(false);
+      }
+    };
+
+    if (mv.loaded) {
+      void prepareForIos();
+    } else {
+      mv.addEventListener('load', prepareForIos, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      mv.removeEventListener?.('load', prepareForIos);
+      if (generatedBlobUrl && generatedBlobUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(generatedBlobUrl);
+      }
+      setAutoUsdzUrl(null);
+      setIsPreparingIosUsdz(false);
+    };
+  }, [gltfUrl, usdzUrl, isAppleDevice, effectiveModelViewerRef]);
 
   // Build Android Scene Viewer Intent Link for ARCore Native App
   const buildAndroidSceneViewerIntent = (fileUrl: string) => {
@@ -94,13 +153,44 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
     if (!gltfUrl) return;
     if (onARLaunch) onARLaunch();
 
+    const readyIosSrc = usdzUrl || autoUsdzUrl;
+    if (isAppleDevice && readyIosSrc) {
+      triggerAppleQuickLook(readyIosSrc);
+      return;
+    }
+
     if (effectiveModelViewerRef?.current && typeof effectiveModelViewerRef.current.activateAR === 'function') {
       try {
+        if (isAppleDevice && effectiveModelViewerRef.current.canActivateAR === false) {
+          showAppToast({
+            type: 'warning',
+            title: isFa ? 'نیازمند مرورگر Safari در آیفون/آیپد' : 'Safari Required on iOS',
+            message: isFa
+              ? isPreparingIosUsdz
+                ? 'مدل سه‌بعدی در حال آماده‌سازی برای آیفون است؛ چند لحظه دیگر دوباره لمس کنید.'
+                : 'برای اجرای واقعیت افزوده روی آیفون و آیپد، صفحه را در مرورگر Safari باز کنید.'
+              : isPreparingIosUsdz
+              ? 'Preparing 3D model for iOS Quick Look. Please tap again in a moment.'
+              : 'Please open this page in Safari on iPhone or iPad to launch Apple AR Quick Look.',
+          });
+          return;
+        }
         effectiveModelViewerRef.current.activateAR();
         return;
       } catch (err) {
         console.warn('Direct activateAR failed', err);
       }
+    }
+
+    if (isAppleDevice) {
+      showAppToast({
+        type: 'warning',
+        title: isFa ? 'عدم دسترسی به Quick Look' : 'AR Quick Look Unavailable',
+        message: isFa
+          ? 'برای مشاهده واقعیت افزوده در دستگاه‌های اپل، لینک را در مرورگر Safari آیفون یا آیپد باز کنید.'
+          : 'Open this page in Safari on iPhone or iPad for AR Quick Look.',
+      });
+      return;
     }
 
     if (!gltfUrl.startsWith('blob:')) {
@@ -123,31 +213,28 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
   // Category Translation Helper
   const getCategoryLabel = (cat: ProductARCategory | string) => {
     switch (cat) {
-      case 'floor-repeatable':
-        return isFa ? 'کف‌پوش تکرارپذیر (کاشی/پارکت/سنگ)' : 'Repeatable Flooring (Tile/Parquet)';
-      case 'floor-non-repeatable':
-        return isFa ? 'کف‌پوش تک‌قالی (فرش/تابلوفرش)' : 'Single Floor Covering (Rug/Carpet)';
-      case 'wall-repeatable':
-        return isFa ? 'دیوارپوش تکرارپذیر (کاغذ دیواری/تایل)' : 'Repeatable Wallcovering (Wallpaper)';
+      case 'sculpture':
+        return isFa ? 'مجسمه سه‌بعدی و اثر حجمی (GLB / AR)' : '3D Sculpture & Volume Work (GLB / AR)';
       case 'wall-non-repeatable':
-        return isFa ? 'دیوارپوش تک‌طرح (پوستر/تابلو)' : 'Single Wall Item (Poster/Art)';
+        return isFa ? 'تابلو دیواری و اثر تک‌قطعه (تابلو/پوستر)' : 'Single Wall Artwork (Painting/Frame)';
+      case 'floor-non-repeatable':
       default:
-        return isFa ? 'کف‌پوش تک‌قالی (فرش/تابلوفرش)' : 'Single Floor Covering (Rug/Carpet)';
+        return isFa ? 'اثر و فرش تک‌قطعه (فرش دست‌بافت/اثر کف)' : 'Single Floor Artwork (Rug/Carpet)';
     }
   };
 
   return (
     <div className={`android-ar-engine relative w-full h-full min-h-0 flex flex-col overflow-hidden border ${
-      isLight ? 'bg-[#e9eee7] border-[#dce4db] text-[#304b3d]' : 'bg-[#101813] border-white/10 text-white'
+      isLight ? 'bg-[#EFEAE0] border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#141210] border-white/10 text-[#F7F4EE]'
     } ${className}`}>
       
       {/* TOP CONFIG BAR FOR 4 CATEGORIES & ENGINE CONTROL */}
-      <div className={`px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 z-20 ${isLight ? 'bg-[#f7f6f2] border-[#dce4db]' : 'bg-[#17231b] border-white/10'}`}>
+      <div className={`px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 z-20 ${isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#181614] border-white/10'}`}>
         <div className="flex items-center gap-2">
-          <span className={`text-xs font-bold ${isLight ? 'text-[#40574b]' : 'text-[#b6cbbd]'}`}>
+          <span className={`text-xs font-bold ${isLight ? 'text-[#1C1B18]' : 'text-[#EAE4DB]'}`}>
             {getCategoryLabel(category)}
           </span>
-          <span className={`text-[10px] px-2 py-1 rounded-full border ${isLight ? 'bg-white border-[#dce4db] text-[#627569]' : 'bg-white/5 border-white/10 text-[#c2d0c5]'}`}>
+          <span className={`text-[10px] px-2 py-1 rounded-full border ${isLight ? 'bg-white border-[#E2DBD0] text-[#6E675F]' : 'bg-white/5 border-white/10 text-[#B5AEA4]'}`}>
             {placementMode === 'wall' ? (isFa ? 'سطح عمودی (دیوار)' : 'Vertical Wall') : (isFa ? 'سطح افقی (کف)' : 'Horizontal Floor')}
           </span>
         </div>
@@ -157,11 +244,11 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
           <button
             type="button"
             onClick={() => setIsUnlitMode(!isUnlitMode)}
-            title={isFa ? 'غیرفعال کردن محاسبه نورهای سه بعدی برای حداکثر سرعت 60fps' : 'Disable 3D dynamic lights for 60fps performance boost'}
+            title={isFa ? 'غیرفعال کردن محاسبه نورهای سه‌بعدی برای حداکثر سرعت 60fps' : 'Disable 3D dynamic lights for 60fps performance boost'}
             className={`min-h-9 px-2.5 py-1 rounded-full border font-medium transition-all cursor-pointer ${
               isUnlitMode 
-                ? 'bg-[#dceade] text-[#304b3d] border-[#a9c1af]' 
-                : isLight ? 'bg-white text-[#627569] border-[#dce4db]' : 'bg-white/5 text-[#c2d0c5] border-white/10'
+                ? 'bg-[#EFE5D8] text-[#2B2623] border-[#9C7A54]/50' 
+                : isLight ? 'bg-white text-[#6E675F] border-[#E2DBD0]' : 'bg-white/5 text-[#B5AEA4] border-white/10'
             }`}
           >
             {isUnlitMode ? (isFa ? 'نور ثابت' : 'Baked Light') : (isFa ? 'نور طبیعی' : 'Dynamic Lights')}
@@ -172,8 +259,8 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
             onClick={() => setCurrentScaleMode(currentScaleMode === 'fixed' ? 'auto' : 'fixed')}
             className={`min-h-9 px-2.5 py-1 rounded-full border font-medium transition-all cursor-pointer ${
               currentScaleMode === 'fixed'
-                ? 'bg-[#dceade] text-[#304b3d] border-[#a9c1af]'
-                : isLight ? 'bg-white text-[#627569] border-[#dce4db]' : 'bg-white/5 text-[#c2d0c5] border-white/10'
+                ? 'bg-[#EFE5D8] text-[#2B2623] border-[#9C7A54]/50'
+                : isLight ? 'bg-white text-[#6E675F] border-[#E2DBD0]' : 'bg-white/5 text-[#B5AEA4] border-white/10'
             }`}
           >
             {currentScaleMode === 'fixed' ? (isFa ? 'مقیاس واقعی ۱:۱' : 'Real 1:1') : (isFa ? 'قابل مقیاس' : 'Resizable')}
@@ -183,26 +270,26 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
             <button
               type="button"
               onClick={handleLaunchSceneViewer}
-              className="min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#243b2f] via-[#304b3d] to-[#8a6f42] text-white font-black shadow-sm hover:brightness-110 transition cursor-pointer"
+              className="min-h-9 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-black shadow-sm transition cursor-pointer"
             >
-              <Camera size={14} className="text-amber-200 shrink-0" />
-              <span>{isFa ? 'باز کردن دوربین AR' : 'Open AR Camera'}</span>
+              <Camera size={14} className="text-[#C4A47C] shrink-0" />
+              <span>{isFa ? 'نمایش در فضا (AR)' : 'Open AR Camera'}</span>
             </button>
           )}
         </div>
       </div>
 
       {/* MODEL-VIEWER CANVAS RENDERING WITH ANDROID AR CORE COMPATIBILITY */}
-      <div className={`relative flex-1 w-full min-h-0 ${isLight ? 'bg-[#e9eee7]' : 'bg-[#101813]'}`}>
+      <div className={`relative flex-1 w-full min-h-0 ${isLight ? 'bg-[#EFEAE0]' : 'bg-[#141210]'}`}>
         {gltfUrl ? (
           React.createElement('model-viewer', {
             ref: effectiveModelViewerRef,
             src: gltfUrl,
-            'ios-src': usdzUrl || undefined,
+            'ios-src': usdzUrl || autoUsdzUrl || undefined,
             ar: true,
             autoplay: Boolean(animationName),
             ...(animationName ? { 'animation-name': animationName } : {}),
-            'ar-modes': gltfUrl.startsWith('blob:') ? 'webxr quicklook' : 'webxr scene-viewer quicklook',
+            'ar-modes': gltfUrl.startsWith('blob:') ? 'webxr quick-look' : 'webxr scene-viewer quick-look',
             'ar-scale': currentScaleMode,
             'ar-placement': placementMode,
             'camera-controls': true,
@@ -218,22 +305,22 @@ export const AndroidAREngine: React.FC<AndroidAREngineProps> = ({
           })
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
-            <div className="w-10 h-10 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-bold text-[#73877a]" role="status">
-              {isFa ? 'در حال آماده‌سازی پیش‌نمایش...' : 'Preparing preview...'}
+            <div className="w-10 h-10 border-3 border-[#9C7A54] border-t-transparent rounded-full animate-spin" />
+            <span className={`text-xs font-bold ${isLight ? 'text-[#6E675F]' : 'text-[#B5AEA4]'}`} role="status">
+              {isFa ? 'در حال آماده‌سازی پیش‌نمایش اثر...' : 'Preparing artwork preview...'}
             </span>
           </div>
         )}
 
         {/* DIMENSION & ACCURACY BADGE */}
-        <div className={`absolute top-4 left-4 z-20 backdrop-blur-md px-3 py-1.5 rounded-xl border text-[11px] font-mono tabular-nums pointer-events-none ${isLight ? 'bg-white/90 border-[#dce4db] text-[#40574b]' : 'bg-[#17231b]/90 border-white/10 text-white'}`}>
-          {dimensions.widthMeters}m × {dimensions.heightMeters}m {isRepeatable ? (isFa ? '(تکرارپذیر)' : '(Seamless)') : ''}
+        <div className={`absolute top-4 left-4 z-20 backdrop-blur-md px-3 py-1.5 rounded-xl border text-[11px] font-mono tabular-nums pointer-events-none ${isLight ? 'bg-[#FAF8F4]/90 border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#181614]/90 border-white/10 text-[#F7F4EE]'}`}>
+          {isSculpture ? (isFa ? 'مجسمه ۳بعدی (GLB)' : '3D GLB Sculpture') : `${dimensions.widthMeters}m × ${dimensions.heightMeters}m`}
         </div>
       </div>
 
       {/* DEVICE CAPABILITY STATUS BAR */}
-      <div className={`px-4 py-2 text-[11px] border-t flex items-center justify-between gap-2 z-20 ${isLight ? 'bg-[#f7f6f2] border-[#dce4db] text-[#73877a]' : 'bg-[#17231b] border-white/10 text-[#a9b9ae]'}`}>
-        <span>{isFa ? 'برای چرخاندن و بررسی جزئیات محصول، روی تصویر بکشید.' : 'Drag to rotate and inspect texture detail.'}</span>
+      <div className={`px-4 py-2 text-[11px] border-t flex items-center justify-between gap-2 z-20 ${isLight ? 'bg-[#FAF8F4] border-[#E2DBD0] text-[#6E675F]' : 'bg-[#181614] border-white/10 text-[#B5AEA4]'}`}>
+        <span>{isFa ? 'برای چرخاندن و بررسی بافت و جزئیات اثر، روی تصویر بکشید.' : 'Drag to rotate and inspect artwork detail.'}</span>
         {isWebXRSupported === true && <span className="shrink-0 font-mono">WebXR</span>}
       </div>
     </div>

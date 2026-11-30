@@ -72,7 +72,7 @@ function CatalogImage({ product }: { product: ProductItem }) {
   }, [product.imageUrl]);
 
   if (!product.imageUrl || failed) {
-    return <ImageOff size={30} className="text-[#a4b2a7]" aria-hidden="true" />;
+    return <ImageOff size={30} className="text-[#8A8177]" aria-hidden="true" />;
   }
 
   return (
@@ -250,7 +250,7 @@ export default function MarketplaceCatalog({
     if (storefront && map.size === 0 && approvedProducts.length > 0) {
       const byMaterial = new Map<string, ProductItem[]>();
       for (const p of approvedProducts) {
-        const key = p.material || (p.tags && p.tags[0]) || 'محصولات اصلی';
+        const key = p.material || (p.tags && p.tags[0]) || 'آثار منتخب';
         const list = byMaterial.get(key) || [];
         list.push(p);
         byMaterial.set(key, list);
@@ -427,36 +427,36 @@ export default function MarketplaceCatalog({
     (storeCategory ? 1 : 0);
 
   return (
-    <main dir={isFa ? 'rtl' : 'ltr'} className="min-h-[100dvh] bg-[#f7f6f2] pb-28 text-[#25332d]">
+    <main dir={isFa ? 'rtl' : 'ltr'} className="min-h-[100dvh] bg-[#F7F4EE] pb-28 text-[#1C1B18]">
       {/* Top Header Navigation */}
-      <header className={`sticky top-0 z-20 border-b border-[#e3e9e1] bg-[#f7f6f2]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
+      <header className={`sticky top-0 z-20 border-b border-[#E2DBD0] bg-[#F7F4EE]/95 backdrop-blur-md ${getScrollHeaderClass(isHeaderVisible)}`}>
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-8">
           <button
             type="button"
             onClick={onBack}
-            aria-label={isFa ? 'بازگشت به پاساژ' : 'Back to marketplace'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#dce4db] bg-white transition hover:bg-[#edf2eb]"
+            aria-label={isFa ? 'بازگشت به گالری' : 'Back to gallery'}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E2DBD0] bg-white text-[#2B2623] transition hover:bg-[#EFEAE0]"
           >
             {isFa ? <ArrowRight size={18} /> : <ArrowLeft size={18} />}
           </button>
 
           <div className="min-w-0">
-            <p className="text-xs text-[#809086]">{isFa ? 'پاساژ دکوراسیون dotVisionX' : 'dotVisionX Decor Marketplace'}</p>
-            <h1 className="mt-0.5 truncate text-base font-black sm:text-lg">
+            <p className="text-xs text-[#6E675F]">{isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery'}</p>
+            <h1 className="mt-0.5 truncate text-base font-black sm:text-lg text-[#1C1B18]">
               {storefront ? brandDisplayName : (isFa ? currentCategory?.nameFa : currentCategory?.nameEn) || category}
             </h1>
           </div>
 
           {/* Store Jump Navigation on Large Screens */}
           {storefront && (
-            <nav aria-label={isFa ? 'بخش‌های فروشگاه' : 'Store sections'} className="hidden lg:flex items-center gap-5 ms-6 text-xs font-bold text-[#627569]">
+            <nav aria-label={isFa ? 'بخش‌های نگارخانه' : 'Studio sections'} className="hidden lg:flex items-center gap-5 ms-6 text-xs font-bold text-[#6E675F]">
               {storeCollections.length > 0 && (
                 <button
                   type="button"
                   onClick={() => collectionsSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                  className="hover:text-[#304b3d] transition whitespace-nowrap"
+                  className="hover:text-[#9C7A54] transition whitespace-nowrap"
                 >
-                  {isFa ? 'کالکشن‌ها' : 'Collections'}
+                  {isFa ? 'مجموعه‌ها' : 'Collections'}
                 </button>
               )}
               <button
@@ -466,17 +466,17 @@ export default function MarketplaceCatalog({
                   setShowAllProducts(true);
                   catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="hover:text-[#304b3d] transition whitespace-nowrap"
+                className="hover:text-[#9C7A54] transition whitespace-nowrap"
               >
-                {isFa ? 'محصولات' : 'Products'}
+                {isFa ? 'آثار هنری' : 'Artworks'}
               </button>
               {onOpenTool && (
                 <button
                   type="button"
                   onClick={() => onOpenTool('rug-expo')}
-                  className="hover:text-[#304b3d] transition whitespace-nowrap"
+                  className="hover:text-[#9C7A54] transition whitespace-nowrap"
                 >
-                  {isFa ? 'نمایشگاه' : 'Expo'}
+                  {isFa ? 'نمایشگاه' : 'Exhibition'}
                 </button>
               )}
             </nav>
@@ -496,34 +496,34 @@ export default function MarketplaceCatalog({
         {/* ============================================================== */}
         {storefront ? (
           <section className="pt-6 sm:pt-10">
-            <div className="relative overflow-hidden rounded-[28px] border border-[#e3e9e1] bg-gradient-to-b from-white via-white to-[#f4f7f1] p-6 sm:p-10 shadow-xs">
+            <div className="relative overflow-hidden rounded-[28px] border border-[#E2DBD0] bg-gradient-to-b from-white via-white to-[#FAF8F4] p-6 sm:p-10 shadow-xs">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex items-start sm:items-center gap-5">
-                  <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#dce4db] bg-[#f9faf7] p-2 shadow-xs">
+                  <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-2 shadow-xs">
                     {storefront.companyLogo ? (
-                      <img src={storefront.companyLogo} alt="" className="h-full w-full object-contain" />
+                      <img src={storefront.companyLogo} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
                     ) : (
-                      <Store size={36} className="text-[#829989]" />
+                      <Store size={36} className="text-[#9C7A54]" />
                     )}
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#304b3d]">
-                        <ShieldCheck size={15} className="text-[#304b3d]" />
-                        <span>{isFa ? 'فروشگاه رسمی و تاییدشده dotVisionX' : 'Official Verified Store'}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9C7A54]">
+                        <ShieldCheck size={15} className="text-[#9C7A54]" />
+                        <span>{isFa ? 'نگارخانه و آتلیه رسمی dotVisionX' : 'Official Verified Art Studio'}</span>
                       </span>
                       {storefront.displayNameEn && (
-                        <span className="text-xs text-[#8b9b91] font-mono">/ {storefront.displayNameEn}</span>
+                        <span className="text-xs text-[#8A8177] font-mono">/ {storefront.displayNameEn}</span>
                       )}
                     </div>
 
-                    <h2 className="mt-1 text-2xl font-black sm:text-3xl tracking-tight text-[#1e2a24]">
+                    <h2 className="mt-1 text-2xl font-black sm:text-3xl tracking-tight text-[#1C1B18]">
                       {isFa ? storefront.displayName : storefront.displayNameEn || storefront.displayName}
                     </h2>
 
                     {storefront.companySlogan && (
-                      <p className="mt-1 text-sm font-medium text-[#5c6e63]">
+                      <p className="mt-1 text-sm font-medium text-[#6E675F]">
                         {storefront.companySlogan}
                       </p>
                     )}
@@ -531,59 +531,59 @@ export default function MarketplaceCatalog({
                 </div>
 
                 {/* Brand Trust Metrics Strip */}
-                <div className="grid grid-cols-3 gap-3 w-full md:w-auto shrink-0 border-t md:border-t-0 md:border-s border-[#e3e9e1] pt-4 md:pt-0 md:ps-6 text-center">
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto shrink-0 border-t md:border-t-0 md:border-s border-[#E2DBD0] pt-4 md:pt-0 md:ps-6 text-center">
                   <div className="px-2">
-                    <span className="block text-xl font-black text-[#304b3d] tabular-nums">
+                    <span className="block text-xl font-black text-[#2B2623] tabular-nums">
                       {approvedProducts.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-bold text-[#78877e]">
-                      {isFa ? 'محصول فعال' : 'Active items'}
+                    <span className="mt-0.5 block text-[11px] font-bold text-[#6E675F]">
+                      {isFa ? 'اثر در دسترس' : 'Active artworks'}
                     </span>
                   </div>
-                  <div className="px-2 border-s border-[#e3e9e1]">
-                    <span className="block text-xl font-black text-[#304b3d] tabular-nums">
+                  <div className="px-2 border-s border-[#E2DBD0]">
+                    <span className="block text-xl font-black text-[#2B2623] tabular-nums">
                       {storeCollections.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-bold text-[#78877e]">
-                      {isFa ? 'کالکشن اختصاصی' : 'Collections'}
+                    <span className="mt-0.5 block text-[11px] font-bold text-[#6E675F]">
+                      {isFa ? 'مجموعه اختصاصی' : 'Collections'}
                     </span>
                   </div>
-                  <div className="px-2 border-s border-[#e3e9e1]">
-                    <span className="block text-xl font-black text-[#304b3d] tabular-nums">
+                  <div className="px-2 border-s border-[#E2DBD0]">
+                    <span className="block text-xl font-black text-[#2B2623] tabular-nums">
                       {Object.values(categoryStats).filter((c: { count: number }) => c.count > 0).length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-bold text-[#78877e]">
-                      {isFa ? 'دسته‌بندی' : 'Categories'}
+                    <span className="mt-0.5 block text-[11px] font-bold text-[#6E675F]">
+                      {isFa ? 'سبک و دسته' : 'Categories'}
                     </span>
                   </div>
                 </div>
               </div>
 
               {storefront.companyDescription && (
-                <p className="mt-5 border-t border-[#edf2ea] pt-4 text-xs leading-6 text-[#6c7c73] max-w-4xl">
+                <p className="mt-5 border-t border-[#EFEAE0] pt-4 text-xs leading-6 text-[#6E675F] max-w-4xl">
                   {storefront.companyDescription}
                 </p>
               )}
 
               {/* Direct Virtual Suite Tools Shortcuts */}
               {onOpenTool && (
-                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#edf2ea] pt-5">
-                  <span className="me-2 text-xs font-bold text-[#78877e] flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-[#a18b67]" />
-                    <span>{isFa ? 'امکانات مجازی این برند:' : 'Brand 3D Suite:'}</span>
+                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#EFEAE0] pt-5">
+                  <span className="me-2 text-xs font-bold text-[#6E675F] flex items-center gap-1.5">
+                    <Sparkles size={14} className="text-[#9C7A54]" />
+                    <span>{isFa ? 'فضای نمایش سه‌بعدی این نگارخانه:' : 'Studio 3D Exhibition Suite:'}</span>
                   </span>
                   {(
                     [
-                      { key: 'expo', route: 'rug-expo', fa: 'نمایشگاه سه‌بعدی ۳D Expo', en: '3D Expo Showroom' },
-                      { key: 'final-test', route: 'final-selection-test', fa: 'آتلیه و تست انتخاب نهایی', en: 'Comparison Atelier' },
-                      { key: 'premade-decor', route: 'premade-decor', fa: 'پرو در دکوراسیون آماده', en: 'Room Scene Fitting' },
+                      { key: 'expo', route: 'rug-expo', fa: 'سالن نمایشگاه سه‌بعدی', en: '3D Exhibition Hall' },
+                      { key: 'final-test', route: 'final-selection-test', fa: 'آتلیه مقایسه و کیوریشن', en: 'Curatorial Comparison Atelier' },
+                      { key: 'premade-decor', route: 'premade-decor', fa: 'پرو در فضای آماده', en: 'Gallery Room Fitting' },
                     ] as const
                   ).map(tool => (
                     <button
                       key={tool.key}
                       type="button"
                       onClick={() => onOpenTool(tool.route)}
-                      className="min-h-10 rounded-full border border-[#c8d7c9] bg-white px-4 text-xs font-bold text-[#304b3d] hover:bg-[#edf4eb] transition"
+                      className="min-h-10 rounded-full border border-[#D6CEC1] bg-white px-4 text-xs font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition"
                     >
                       {isFa ? tool.fa : tool.en}
                     </button>
@@ -593,17 +593,17 @@ export default function MarketplaceCatalog({
             </div>
           </section>
         ) : (
-          /* Generic Marketplace Header (When browsing /decor/npv/:slug) */
+          /* Generic Marketplace Header */
           <section className="pt-8 sm:pt-12">
-            <p className="text-xs font-bold text-[#a18b67]">{isFa ? 'از فروشگاه‌های همکار' : 'From our partner stores'}</p>
-            <h2 className="mt-2 text-2xl font-black sm:text-3xl">
-              {isFa ? `دنیای ${currentCategory?.nameFa || category}` : `Explore ${currentCategory?.nameEn || category}`}
+            <p className="text-xs font-bold text-[#9C7A54]">{isFa ? 'از نگارخانه‌ها و هنرمندان همکار' : 'From our partner artists & galleries'}</p>
+            <h2 className="mt-2 text-2xl font-black sm:text-3xl text-[#1C1B18]">
+              {isFa ? `مجموعه آثار ${currentCategory?.nameFa || category}` : `Explore ${currentCategory?.nameEn || category}`}
             </h2>
-            <p className="mt-2 text-sm leading-7 text-[#78877e]">
+            <p className="mt-2 text-sm leading-7 text-[#6E675F]">
               {(isFa ? currentCategory?.descriptionFa : currentCategory?.descriptionEn) ||
                 (isFa
-                  ? 'طرح‌ها را کشف کنید، با هم مقایسه کنید و پیش از انتخاب در فضای دلخواهتان ببینید.'
-                  : 'Discover designs, compare your choices and visualize them in your space.')}
+                  ? 'آثار هنری را کشف کنید، کنار هم مقایسه کنید و پیش از انتخاب روی دیوار یا فضای خود ببینید.'
+                  : 'Discover artworks, compare your choices and visualize them in your space.')}
             </p>
           </section>
         )}
@@ -612,25 +612,25 @@ export default function MarketplaceCatalog({
         {/* 2. BOLD COLLECTIONS SHOWCASE (MOST PROMINENT AT TOP)           */}
         {/* ============================================================== */}
         {storefront && storeCollections.length > 0 && (
-          <section ref={collectionsSectionRef} className="mt-8 sm:mt-10" aria-label={isFa ? 'کالکشن‌های اختصاصی فروشگاه' : 'Curated Brand Collections'}>
+          <section ref={collectionsSectionRef} className="mt-8 sm:mt-10" aria-label={isFa ? 'مجموعه‌های اختصاصی نگارخانه' : 'Curated Studio Collections'}>
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <p className="text-xs font-bold text-[#a18b67] uppercase tracking-wider">
-                  {isFa ? 'کالکشن‌های ویژه این برند' : 'Exclusive Curated Collections'}
+                <p className="text-xs font-bold text-[#9C7A54] uppercase tracking-wider">
+                  {isFa ? 'مجموعه‌های ویژه این نگارخانه' : 'Exclusive Curated Collections'}
                 </p>
-                <h3 className="mt-1 text-xl font-black text-[#1e2a24] sm:text-2xl flex items-center gap-2">
-                  <Layers size={22} className="text-[#304b3d]" />
-                  <span>{isFa ? 'مجموعه‌ها و کالکشن‌های اختصاصی' : 'Brand Collections'}</span>
+                <h3 className="mt-1 text-xl font-black text-[#1C1B18] sm:text-2xl flex items-center gap-2">
+                  <Layers size={22} className="text-[#2B2623]" />
+                  <span>{isFa ? 'مجموعه‌ها و کالکشن‌های اختصاصی' : 'Curated Collections'}</span>
                 </h3>
               </div>
               {collection && (
                 <button
                   type="button"
                   onClick={() => setCollection('')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#dce4db] bg-white px-3.5 py-1.5 text-xs font-bold text-[#5a7164] hover:bg-[#edf2ea] transition"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DBD0] bg-white px-3.5 py-1.5 text-xs font-bold text-[#6E675F] hover:bg-[#EFEAE0] transition"
                 >
                   <X size={14} />
-                  <span>{isFa ? 'مشاهده همه کالکشن‌ها' : 'Clear collection filter'}</span>
+                  <span>{isFa ? 'مشاهده همه مجموعه‌ها' : 'Clear collection filter'}</span>
                 </button>
               )}
             </div>
@@ -644,12 +644,12 @@ export default function MarketplaceCatalog({
                     onClick={() => handleSelectCollection(col.title)}
                     className={`group cursor-pointer relative overflow-hidden rounded-[22px] border transition-all duration-300 p-5 ${
                       isActive
-                        ? 'border-[#304b3d] bg-white ring-2 ring-[#304b3d]/15 shadow-md'
-                        : 'border-[#e3e9e1] bg-white hover:border-[#829989] hover:shadow-md'
+                        ? 'border-[#2B2623] bg-white ring-2 ring-[#9C7A54]/25 shadow-md'
+                        : 'border-[#E2DBD0] bg-white hover:border-[#9C7A54] hover:shadow-md'
                     }`}
                   >
                     {/* Visual Preview Image Banner */}
-                    <div className="flex h-36 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#eef3ec] p-2">
+                    <div className="flex h-36 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#EFEAE0] p-2">
                       {col.previewImages.length > 0 ? (
                         col.previewImages.map((imgUrl, i) => (
                           <div
@@ -658,11 +658,11 @@ export default function MarketplaceCatalog({
                               col.previewImages.length === 1 ? 'w-full' : col.previewImages.length === 2 ? 'w-1/2' : 'w-1/3'
                             }`}
                           >
-                            <img src={imgUrl} alt="" className="h-full w-full object-cover" />
+                            <img src={imgUrl} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                           </div>
                         ))
                       ) : (
-                        <div className="flex items-center justify-center text-[#9bb0a0]">
+                        <div className="flex items-center justify-center text-[#8A8177]">
                           <Layers size={32} />
                         </div>
                       )}
@@ -671,19 +671,19 @@ export default function MarketplaceCatalog({
                     {/* Collection Metadata */}
                     <div className="mt-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#78877e] tabular-nums">
-                          {col.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'اثر در این مجموعه' : 'items'}
+                        <span className="text-xs font-bold text-[#6E675F] tabular-nums">
+                          {col.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'اثر در این مجموعه' : 'artworks'}
                         </span>
                         <div className="flex items-center gap-1.5">
                           {col.activeDiscountPercent && (
-                            <span className="inline-flex items-center rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-black text-white tabular-nums">
+                            <span className="inline-flex items-center rounded-lg bg-[#9E3333] px-2 py-0.5 text-[11px] font-black text-white tabular-nums">
                               {isFa
                                 ? `${col.activeDiscountPercent.toLocaleString('fa-IR')}٪ تخفیف`
                                 : `${col.activeDiscountPercent}% OFF`}
                             </span>
                           )}
                           {isActive && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#304b3d] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#2B2623] px-2.5 py-0.5 text-[11px] font-bold text-[#F7F4EE]">
                               <Check size={12} />
                               <span>{isFa ? 'انتخاب شده' : 'Active'}</span>
                             </span>
@@ -691,26 +691,26 @@ export default function MarketplaceCatalog({
                         </div>
                       </div>
 
-                      <h4 className="mt-2 text-base font-black text-[#1e2a24] group-hover:text-[#304b3d] transition">
+                      <h4 className="mt-2 text-base font-black text-[#1C1B18] group-hover:text-[#9C7A54] transition">
                         {col.title}
                       </h4>
 
                       {col.materials.length > 0 && (
-                        <p className="mt-1 truncate text-xs text-[#809086]">
+                        <p className="mt-1 truncate text-xs text-[#6E675F]">
                           {col.materials.slice(0, 3).join(' · ')}
                         </p>
                       )}
 
                       {col.minPrice && (
-                        <p className="mt-3 text-xs font-bold text-[#304b3d] tabular-nums">
+                        <p className="mt-3 text-xs font-bold text-[#2B2623] tabular-nums">
                           {isFa
                             ? `از ${col.minPrice.toLocaleString('fa-IR')} تومان`
                             : `From ${col.minPrice.toLocaleString('en-US')} T`}
                         </p>
                       )}
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#f0f4ef] pt-3 text-xs font-bold text-[#304b3d]">
-                        <span>{isActive ? (isFa ? 'فیلتر شده روی این کالکشن' : 'Filtered to collection') : (isFa ? 'مشاهده کالکشن' : 'Explore collection')}</span>
+                      <div className="mt-4 flex items-center justify-between border-t border-[#EFEAE0] pt-3 text-xs font-bold text-[#2B2623]">
+                        <span>{isActive ? (isFa ? 'فیلتر شده روی این مجموعه' : 'Filtered to collection') : (isFa ? 'مشاهده مجموعه' : 'Explore collection')}</span>
                         {isFa ? <ArrowLeft size={14} className="group-hover:-translate-x-1 transition transform" /> : <ArrowRight size={14} className="group-hover:translate-x-1 transition transform" />}
                       </div>
                     </div>
@@ -724,21 +724,21 @@ export default function MarketplaceCatalog({
         {/* ============================================================== */}
         {/* 3. PRODUCT CATEGORY GROUPINGS BAR                              */}
         {/* ============================================================== */}
-        <section className="mt-8 sm:mt-10" aria-label={isFa ? 'دسته‌بندی‌های محصولات' : 'Product Category Groupings'}>
+        <section className="mt-8 sm:mt-10" aria-label={isFa ? 'دسته‌بندی‌های آثار هنری' : 'Artwork Category Groupings'}>
           <div className="flex items-center justify-between gap-3 mb-3">
             <div>
-              <p className="text-xs font-bold text-[#a18b67]">
-                {storefront ? (isFa ? 'تفکیک دسته‌ها' : 'Categories') : (isFa ? 'دسته‌بندی‌ها' : 'Categories')}
+              <p className="text-xs font-bold text-[#9C7A54]">
+                {storefront ? (isFa ? 'تفکیک بخش‌ها' : 'Categories') : (isFa ? 'دسته‌بندی‌ها' : 'Categories')}
               </p>
-              <h3 className="mt-0.5 text-lg font-black text-[#1e2a24]">
-                {storefront ? (isFa ? 'گروه‌بندی محصولات این فروشگاه' : 'Store Product Categories') : (isFa ? 'انتخاب دسته‌بندی' : 'Select Category')}
+              <h3 className="mt-0.5 text-lg font-black text-[#1C1B18]">
+                {storefront ? (isFa ? 'گروه‌بندی آثار این نگارخانه' : 'Studio Artwork Categories') : (isFa ? 'انتخاب دسته‌بندی' : 'Select Category')}
               </h3>
             </div>
             {storefront && storeCategory && (
               <button
                 type="button"
                 onClick={() => handleSelectCategory(null)}
-                className="text-xs font-bold text-[#304b3d] underline"
+                className="text-xs font-bold text-[#9C7A54] underline"
               >
                 {isFa ? 'نمایش همه دسته‌ها' : 'View all categories'}
               </button>
@@ -752,13 +752,13 @@ export default function MarketplaceCatalog({
                 onClick={() => handleSelectCategory(null)}
                 className={`flex min-h-12 shrink-0 items-center gap-2.5 rounded-2xl border px-5 text-xs font-bold transition ${
                   !storeCategory
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white shadow-xs'
-                    : 'border-[#dce4db] bg-white text-[#52655a] hover:border-[#829989]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE] shadow-xs'
+                    : 'border-[#E2DBD0] bg-white text-[#6E675F] hover:border-[#9C7A54]'
                 }`}
               >
                 <Grid2X2 size={16} />
-                <span>{isFa ? 'همه محصولات فروشگاه' : 'All store products'}</span>
-                <span className={`ms-1 rounded-full px-2 py-0.5 text-[10px] tabular-nums font-black ${!storeCategory ? 'bg-white/20 text-white' : 'bg-[#eef3ec] text-[#304b3d]'}`}>
+                <span>{isFa ? 'همه آثار نگارخانه' : 'All gallery works'}</span>
+                <span className={`ms-1 rounded-full px-2 py-0.5 text-[10px] tabular-nums font-black ${!storeCategory ? 'bg-white/20 text-white' : 'bg-[#EFEAE0] text-[#2B2623]'}`}>
                   {approvedProducts.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                 </span>
               </button>
@@ -776,13 +776,13 @@ export default function MarketplaceCatalog({
                   onClick={() => (storefront ? handleSelectCategory(item.slug) : onSelectCategory?.(item.slug))}
                   className={`flex min-h-12 shrink-0 items-center gap-2 rounded-2xl border px-5 text-xs font-bold transition disabled:opacity-40 ${
                     isSelected
-                      ? 'border-[#304b3d] bg-[#304b3d] text-white shadow-xs'
-                      : 'border-[#dce4db] bg-white text-[#52655a] hover:border-[#829989]'
+                      ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE] shadow-xs'
+                      : 'border-[#E2DBD0] bg-white text-[#6E675F] hover:border-[#9C7A54]'
                   }`}
                 >
                   <span>{isFa ? item.nameFa : item.nameEn}</span>
                   {count !== undefined && (
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums font-black ${isSelected ? 'bg-white/20 text-white' : 'bg-[#eef3ec] text-[#304b3d]'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums font-black ${isSelected ? 'bg-white/20 text-white' : 'bg-[#EFEAE0] text-[#2B2623]'}`}>
                       {count.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </span>
                   )}
@@ -796,20 +796,20 @@ export default function MarketplaceCatalog({
         {/* 4. CURATED PREVIEW (FEATURING 4-6 ITEMS) WITH "VIEW ALL"       */}
         {/* ============================================================== */}
         {isViewingCuratedSubset ? (
-          <section className="mt-10" aria-label={isFa ? 'محصولات برگزیده' : 'Featured Products'}>
+          <section className="mt-10" aria-label={isFa ? 'آثار برگزیده' : 'Featured Artworks'}>
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
-                <p className="text-xs font-bold text-[#a18b67] uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#9C7A54] uppercase tracking-wider">
                   {isFa ? 'منتخب و برجسته' : 'Curated Highlights'}
                 </p>
-                <h3 className="mt-1 text-xl font-black text-[#1e2a24] sm:text-2xl">
-                  {isFa ? 'محصولات برگزیده این برند' : 'Featured Store Highlights'}
+                <h3 className="mt-1 text-xl font-black text-[#1C1B18] sm:text-2xl">
+                  {isFa ? 'آثار برگزیده این نگارخانه' : 'Featured Gallery Highlights'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAllProducts(true)}
-                className="inline-flex items-center gap-2 text-xs font-black text-[#304b3d] hover:underline"
+                className="inline-flex items-center gap-2 text-xs font-black text-[#2B2623] hover:text-[#9C7A54] hover:underline"
               >
                 <span>{isFa ? `دیدن همه (${approvedProducts.length.toLocaleString('fa-IR')})` : `View all (${approvedProducts.length})`}</span>
                 {isFa ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
@@ -824,10 +824,10 @@ export default function MarketplaceCatalog({
                 return (
                 <article
                   key={product.id}
-                  className="group relative overflow-hidden rounded-[22px] border border-[#e3e9e1] bg-white transition-all duration-300 hover:shadow-lg hover:border-[#829989]"
+                  className="group relative overflow-hidden rounded-[22px] border border-[#E2DBD0] bg-white transition-all duration-300 hover:shadow-lg hover:border-[#9C7A54]"
                 >
                   {!cardRules.priceInquiryOnly && disc.hasDiscount && (
-                    <span className="absolute start-3 top-3 z-10 rounded-xl bg-rose-600 px-2.5 py-1 text-[11px] font-black text-white shadow-sm tabular-nums">
+                    <span className="absolute start-3 top-3 z-10 rounded-xl bg-[#9E3333] px-2.5 py-1 text-[11px] font-black text-white shadow-sm tabular-nums">
                       {isFa ? `${disc.discountPercent.toLocaleString('fa-IR')}٪ تخفیف` : `${disc.discountPercent}% OFF`}
                     </span>
                   )}
@@ -836,39 +836,39 @@ export default function MarketplaceCatalog({
                     onClick={() => (selection ? selection.onToggle(product) : onOpenProduct(product))}
                     className="block w-full text-start"
                   >
-                    <span className="flex aspect-square items-center justify-center overflow-hidden bg-[#e9eee7]">
+                    <span className="flex aspect-square items-center justify-center overflow-hidden bg-[#EFEAE0]">
                       <CatalogImage product={product} />
                     </span>
 
                     <span className="block p-4">
-                      <span className="block truncate text-xs text-[#829188]">{product.sellerName}</span>
-                      <span className="mt-1.5 block min-h-10 text-sm font-black leading-5 line-clamp-2 text-[#1e2a24]">
+                      <span className="block truncate text-xs text-[#6E675F]">{product.sellerName}</span>
+                      <span className="mt-1.5 block min-h-10 text-sm font-black leading-5 line-clamp-2 text-[#1C1B18]">
                         {isFa ? product.titleFa : product.titleEn || product.titleFa}
                       </span>
 
                       {cardRules.priceInquiryOnly || product.price == null ? (
-                        <span className="mt-2 inline-block rounded-lg bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                        <span className="mt-2 inline-block rounded-lg bg-[#FAF1E2] border border-[#A66E24]/30 px-2 py-0.5 text-[11px] font-bold text-[#A66E24]">
                           {isFa ? 'استعلام قیمت' : 'Price Inquiry'}
                         </span>
                       ) : (
                         disc.hasDiscount && disc.originalPrice != null && disc.finalPrice != null ? (
                           <span className="mt-2 flex flex-wrap items-center gap-2 tabular-nums">
-                            <span className="text-[11px] font-bold text-[#8a998e] line-through">
+                            <span className="text-[11px] font-bold text-[#8A8177] line-through">
                               {disc.originalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                             </span>
-                            <span className="text-xs font-black text-rose-700">
+                            <span className="text-xs font-black text-[#9E3333]">
                               {disc.finalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                             </span>
                           </span>
                         ) : (
-                          <span className="mt-2 block text-xs font-bold text-[#304b3d] tabular-nums">
+                          <span className="mt-2 block text-xs font-bold text-[#2B2623] tabular-nums">
                             {Number(product.price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                           </span>
                         )
                       )}
 
-                      <span className="mt-3 flex items-center justify-between text-xs font-bold text-[#526e5c]">
-                        <span>{isFa ? 'مشاهده و شبیه‌سازی سه‌بعدی' : 'View & 3D AR'}</span>
+                      <span className="mt-3 flex items-center justify-between text-xs font-bold text-[#9C7A54]">
+                        <span>{isFa ? 'مشاهده و نمایش سه‌بعدی' : 'View & 3D AR'}</span>
                         {isFa ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
                       </span>
                     </span>
@@ -879,7 +879,7 @@ export default function MarketplaceCatalog({
                     onClick={event => toggleFavorite(product.id, event)}
                     aria-label={isFa ? 'تغییر علاقه‌مندی' : 'Toggle favorite'}
                     aria-pressed={favorites.includes(product.id)}
-                    className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#516b59] shadow-sm hover:scale-105 transition"
+                    className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#6E675F] shadow-sm hover:scale-105 transition"
                   >
                     <Heart size={18} className={favorites.includes(product.id) ? 'fill-rose-500 text-rose-500' : ''} />
                   </button>
@@ -889,26 +889,26 @@ export default function MarketplaceCatalog({
             </div>
 
             {/* BOLD CTA BANNER: VIEW ALL PRODUCTS */}
-            <div className="mt-8 flex flex-col items-center justify-center rounded-[24px] border border-[#dce4db] bg-gradient-to-b from-white to-[#f4f7f2] p-8 text-center sm:p-10 shadow-xs">
-              <span className="text-xs font-bold text-[#537060]">
-                {isFa ? 'کاتالوگ جامع این فروشگاه' : 'Complete Brand Archive'}
+            <div className="mt-8 flex flex-col items-center justify-center rounded-[24px] border border-[#E2DBD0] bg-gradient-to-b from-white to-[#FAF8F4] p-8 text-center sm:p-10 shadow-xs">
+              <span className="text-xs font-bold text-[#9C7A54]">
+                {isFa ? 'آرشیو جامع این نگارخانه' : 'Complete Studio Archive'}
               </span>
-              <h4 className="mt-2 text-xl font-black text-[#25332d] sm:text-2xl">
+              <h4 className="mt-2 text-xl font-black text-[#1C1B18] sm:text-2xl">
                 {isFa
-                  ? `مشاهده تمام محصولات (${approvedProducts.length.toLocaleString('fa-IR')} اثر)`
-                  : `Browse All Products (${approvedProducts.length} items)`}
+                  ? `مشاهده تمام آثار (${approvedProducts.length.toLocaleString('fa-IR')} اثر)`
+                  : `Browse All Artworks (${approvedProducts.length} works)`}
               </h4>
-              <p className="mt-2 max-w-lg text-xs leading-6 text-[#78877e]">
+              <p className="mt-2 max-w-lg text-xs leading-6 text-[#6E675F]">
                 {isFa
-                  ? 'جست‌وجوی پیشرفته، فیلتر ابعاد، نوع بافت، مرتب‌سازی قیمتی و مشاهده تمامی کالاهای این برند.'
-                  : 'Search, filter by size, weave material, sort by price and explore every item from this brand.'}
+                  ? 'جست‌وجوی پیشرفته، فیلتر ابعاد، تکنیک و متریال، مرتب‌سازی و مشاهده تمامی آثار این نگارخانه.'
+                  : 'Search, filter by size, material, sort by price and explore every artwork from this studio.'}
               </p>
               <button
                 type="button"
                 onClick={() => setShowAllProducts(true)}
-                className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#304b3d] px-8 py-3.5 text-sm font-black text-white hover:bg-[#253b30] shadow-sm transition transform hover:-translate-y-0.5"
+                className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#2B2623] px-8 py-3.5 text-sm font-black text-[#F7F4EE] hover:bg-[#171412] shadow-sm transition transform hover:-translate-y-0.5"
               >
-                <span>{isFa ? `دیدن همه محصولات (${approvedProducts.length.toLocaleString('fa-IR')} کالا)` : `View All Products (${approvedProducts.length} items)`}</span>
+                <span>{isFa ? `دیدن همه آثار (${approvedProducts.length.toLocaleString('fa-IR')} اثر)` : `View All Artworks (${approvedProducts.length})`}</span>
                 {isFa ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
               </button>
             </div>
@@ -919,34 +919,34 @@ export default function MarketplaceCatalog({
           /* ============================================================== */
           <div ref={catalogSectionRef} className="mt-8">
             {/* Search & Collapsible Filters Bar */}
-            <section aria-label={isFa ? 'جست‌وجو و فیلتر محصولات' : 'Search and filter products'} className="rounded-[24px] border border-[#e3e9e1] bg-white p-4 sm:p-6 shadow-xs space-y-3">
+            <section aria-label={isFa ? 'جست‌وجو و فیلتر آثار' : 'Search and filter artworks'} className="rounded-[24px] border border-[#E2DBD0] bg-white p-4 sm:p-6 shadow-xs space-y-3">
               {/* Standalone Always-Visible Search + Sort + Filter Toggle */}
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
                 <label className="relative block">
-                  <span className="sr-only">{isFa ? 'جست‌وجوی محصول' : 'Search products'}</span>
-                  <Search size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#829589]" />
+                  <span className="sr-only">{isFa ? 'جست‌وجوی اثر' : 'Search artworks'}</span>
+                  <Search size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#8A8177]" />
                   <input
                     value={search}
                     onChange={event => setSearch(event.target.value)}
-                    placeholder={storefront ? (isFa ? `جست‌وجو در محصولات ${storefront.displayName}` : `Search in ${storefront.displayName}`) : (isFa ? 'جست‌وجوی محصول، طرح یا فروشگاه' : 'Search products or stores')}
-                    className="h-12 w-full rounded-xl border border-[#e3e9e1] bg-[#f9faf7] pe-4 ps-11 text-sm outline-none focus:border-[#708f7c]"
+                    placeholder={storefront ? (isFa ? `جست‌وجو در آثار ${storefront.displayName}` : `Search in ${storefront.displayName}`) : (isFa ? 'جست‌وجوی اثر هنری، هنرمند یا سبک' : 'Search artworks or studios')}
+                    className="h-12 w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] pe-4 ps-11 text-sm text-[#1C1B18] outline-none focus:border-[#9C7A54]"
                   />
                 </label>
 
                 <label className="relative block">
                   <span className="sr-only">{isFa ? 'مرتب‌سازی' : 'Sort'}</span>
-                  <SlidersHorizontal size={17} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#829589]" />
+                  <SlidersHorizontal size={17} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#8A8177]" />
                   <select
                     value={sort}
                     onChange={event => setSort(event.target.value)}
-                    className="h-12 w-full rounded-xl border border-[#e3e9e1] bg-[#f9faf7] pe-4 ps-11 text-sm outline-none focus:border-[#708f7c]"
+                    className="h-12 w-full rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] pe-4 ps-11 text-sm text-[#1C1B18] outline-none focus:border-[#9C7A54]"
                   >
                     <option value="newest">{isFa ? 'جدیدترین' : 'Newest'}</option>
                     <option value="oldest">{isFa ? 'قدیمی‌ترین' : 'Oldest'}</option>
                     {activeFilters.includes('price') && (
                       <>
-                        <option value="price-low">{isFa ? 'ارزان‌ترین' : 'Lowest price'}</option>
-                        <option value="price-high">{isFa ? 'گران‌ترین' : 'Highest price'}</option>
+                        <option value="price-low">{isFa ? 'کم‌ترین قیمت' : 'Lowest price'}</option>
+                        <option value="price-high">{isFa ? 'بیش‌ترین قیمت' : 'Highest price'}</option>
                       </>
                     )}
                   </select>
@@ -959,14 +959,14 @@ export default function MarketplaceCatalog({
                     aria-expanded={isFiltersExpanded}
                     className={`flex h-12 flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition cursor-pointer ${
                       isFiltersExpanded
-                        ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                        : 'border-[#dce4db] bg-[#f7f6f2] text-[#304b3d] hover:border-[#304b3d]'
+                        ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE]'
+                        : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#2B2623] hover:border-[#9C7A54]'
                     }`}
                   >
                     <SlidersHorizontal size={15} />
                     <span>{isFa ? 'فیلترها' : 'Filters'}</span>
                     {activeFilterCount > 0 && (
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${isFiltersExpanded ? 'bg-white text-[#304b3d]' : 'bg-[#304b3d] text-white'}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${isFiltersExpanded ? 'bg-white text-[#2B2623]' : 'bg-[#2B2623] text-[#F7F4EE]'}`}>
                         {activeFilterCount.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                       </span>
                     )}
@@ -980,7 +980,7 @@ export default function MarketplaceCatalog({
                         clearAllFilters();
                         setShowAllProducts(false);
                       }}
-                      className="text-xs font-bold text-[#5c7263] hover:underline whitespace-nowrap"
+                      className="text-xs font-bold text-[#9C7A54] hover:underline whitespace-nowrap"
                     >
                       {isFa ? '← برگزیده' : '← Featured'}
                     </button>
@@ -991,53 +991,53 @@ export default function MarketplaceCatalog({
               {/* Active Filter Badges (visible even when collapsible filters drawer is closed) */}
               {(collection || storeCategory || search || weave || selectedColor || selectedMaterial || selectedHashtag || minWidth || minHeight) && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[11px] font-bold text-[#78877e]">{isFa ? 'فیلترهای فعال:' : 'Active filters:'}</span>
+                  <span className="text-[11px] font-bold text-[#6E675F]">{isFa ? 'فیلترهای فعال:' : 'Active filters:'}</span>
                   {collection && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
-                      <span>{isFa ? `کالکشن: ${collection}` : `Collection: ${collection}`}</span>
-                      <button type="button" onClick={() => setCollection('')} aria-label="حذف فیلتر کالکشن"><X size={13} /></button>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
+                      <span>{isFa ? `مجموعه: ${collection}` : `Collection: ${collection}`}</span>
+                      <button type="button" onClick={() => setCollection('')} aria-label="حذف فیلتر مجموعه"><X size={13} /></button>
                     </span>
                   )}
                   {storeCategory && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
                       <span>{isFa ? `دسته: ${resolveCategoryDef(storeCategory, categories)?.nameFa || storeCategory}` : `Category: ${resolveCategoryDef(storeCategory, categories)?.nameEn || storeCategory}`}</span>
                       <button type="button" onClick={() => setStoreCategory(null)} aria-label="حذف فیلتر دسته"><X size={13} /></button>
                     </span>
                   )}
                   {selectedColor && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
                       <span>{isFa ? `رنگ: ${COLOR_FILTER_OPTIONS.find(c => c.value === selectedColor)?.fa || selectedColor}` : `Color: ${selectedColor}`}</span>
                       <button type="button" onClick={() => setSelectedColor('')} aria-label="حذف فیلتر رنگ"><X size={13} /></button>
                     </span>
                   )}
                   {selectedMaterial && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
                       <span>{isFa ? `متریال: ${categoryMaterials.find(m => m.value === selectedMaterial)?.labelFa || selectedMaterial}` : `Material: ${selectedMaterial}`}</span>
                       <button type="button" onClick={() => setSelectedMaterial('')} aria-label="حذف فیلتر متریال"><X size={13} /></button>
                     </span>
                   )}
                   {selectedHashtag && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
                       <span>#{selectedHashtag}</span>
                       <button type="button" onClick={() => setSelectedHashtag('')} aria-label="حذف فیلتر هشتگ"><X size={13} /></button>
                     </span>
                   )}
                   {search && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
                       <span>{isFa ? `جستجو: "${search}"` : `Query: "${search}"`}</span>
                       <button type="button" onClick={() => setSearch('')} aria-label="حذف فیلتر جستجو"><X size={13} /></button>
                     </span>
                   )}
                   {weave && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ec] px-3 py-1 text-xs font-bold text-[#304b3d]">
-                      <span>{weave === 'hand' ? (isFa ? 'دستباف' : 'Handmade') : (isFa ? 'ماشینی' : 'Machine')}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE5D8] px-3 py-1 text-xs font-bold text-[#2B2623]">
+                      <span>{weave === 'hand' ? (isFa ? 'دست‌باف / دست‌ساز' : 'Handmade') : (isFa ? 'ماشینی' : 'Machine')}</span>
                       <button type="button" onClick={() => setWeave('')} aria-label="حذف فیلتر بافت"><X size={13} /></button>
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="ms-auto text-xs font-bold text-rose-600 hover:underline"
+                    className="ms-auto text-xs font-bold text-[#9E3333] hover:underline"
                   >
                     {isFa ? 'پاک کردن همه' : 'Clear all'}
                   </button>
@@ -1045,18 +1045,18 @@ export default function MarketplaceCatalog({
               )}
 
               {isFiltersExpanded && (
-                <div className="border-t border-[#edf2eb] pt-3 space-y-3">
+                <div className="border-t border-[#EFEAE0] pt-3 space-y-3">
                 {!storefront && (
-                  <details className="relative rounded-xl border border-[#e3e9e1] bg-[#f9faf7] text-xs max-w-xs">
-                    <summary className="flex h-11 cursor-pointer items-center gap-2 px-3.5 font-bold tabular-nums">
-                      <Store size={17} className="shrink-0" />
+                  <details className="relative rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] text-xs max-w-xs">
+                    <summary className="flex h-11 cursor-pointer items-center gap-2 px-3.5 font-bold tabular-nums text-[#1C1B18]">
+                      <Store size={17} className="shrink-0 text-[#9C7A54]" />
                       <span className="truncate">
                         {isFa
-                          ? `تعداد فروشگاه فیلتر شده (${selectedSellers.length.toLocaleString('fa-IR')} از ${sellers.length.toLocaleString('fa-IR')})`
-                          : `Filtered stores (${selectedSellers.length} of ${sellers.length})`}
+                          ? `نگارخانه‌های انتخاب‌شده (${selectedSellers.length.toLocaleString('fa-IR')} از ${sellers.length.toLocaleString('fa-IR')})`
+                          : `Filtered studios (${selectedSellers.length} of ${sellers.length})`}
                       </span>
                     </summary>
-                    <div className="absolute z-20 max-h-60 w-64 overflow-y-auto rounded-xl border border-[#e3e9e1] bg-white p-3 shadow-lg">
+                    <div className="absolute z-20 max-h-60 w-64 overflow-y-auto rounded-xl border border-[#E2DBD0] bg-white p-3 shadow-lg">
                       {sellers.map(seller => (
                         <label key={seller.uid} className="flex min-h-10 items-center gap-2">
                           <input
@@ -1078,12 +1078,12 @@ export default function MarketplaceCatalog({
               {/* Dynamic Per-Category Extra Filters */}
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {activeFilters.includes('color') && (
-                  <label className="text-xs">
+                  <label className="text-xs text-[#6E675F]">
                     {isFa ? 'رنگ' : 'Color'}
                     <select
                       value={selectedColor}
                       onChange={e => setSelectedColor(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                      className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                     >
                       <option value="">{isFa ? 'همه رنگ‌ها' : 'All colors'}</option>
                       {COLOR_FILTER_OPTIONS.map(c => (
@@ -1094,12 +1094,12 @@ export default function MarketplaceCatalog({
                 )}
 
                 {activeFilters.includes('material') && categoryMaterials.length > 0 && (
-                  <label className="text-xs">
+                  <label className="text-xs text-[#6E675F]">
                     {isFa ? 'جنس / متریال' : 'Material'}
                     <select
                       value={selectedMaterial}
                       onChange={e => setSelectedMaterial(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                      className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                     >
                       <option value="">{isFa ? 'همه متریال‌ها' : 'All materials'}</option>
                       {categoryMaterials.map(m => (
@@ -1110,29 +1110,29 @@ export default function MarketplaceCatalog({
                 )}
 
                 {activeFilters.includes('weave') && (
-                  <label className="text-xs">
-                    {isFa ? 'نوع بافت' : 'Weave'}
+                  <label className="text-xs text-[#6E675F]">
+                    {isFa ? 'نوع بافت و اجرا' : 'Craft / Weave'}
                     <select
                       value={weave}
                       onChange={e => setWeave(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                      className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                     >
-                      <option value="">{isFa ? 'همه بافت‌ها' : 'All'}</option>
-                      <option value="hand">{isFa ? 'دستباف' : 'Handmade'}</option>
+                      <option value="">{isFa ? 'همه موارد' : 'All'}</option>
+                      <option value="hand">{isFa ? 'دست‌باف / دست‌ساز' : 'Handmade'}</option>
                       <option value="machine">{isFa ? 'ماشینی' : 'Machine-made'}</option>
                     </select>
                   </label>
                 )}
 
                 {activeFilters.includes('collection') && storeCollections.length > 0 && (
-                  <label className="text-xs">
-                    {isFa ? 'کالکشن غرفه' : 'Collection'}
+                  <label className="text-xs text-[#6E675F]">
+                    {isFa ? 'مجموعه نگارخانه' : 'Collection'}
                     <select
                       value={collection}
                       onChange={e => setCollection(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                      className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                     >
-                      <option value="">{isFa ? 'همه کالکشن‌ها' : 'All collections'}</option>
+                      <option value="">{isFa ? 'همه مجموعه‌ها' : 'All collections'}</option>
                       {storeCollections.map(col => (
                         <option key={col.title} value={col.title}>{col.title}</option>
                       ))}
@@ -1142,25 +1142,25 @@ export default function MarketplaceCatalog({
 
                 {activeFilters.includes('size') && (
                   <>
-                    <label className="text-xs">
+                    <label className="text-xs text-[#6E675F]">
                       {isFa ? 'حداقل عرض (سانتی‌متر)' : 'Minimum width (cm)'}
                       <input
                         type="number"
                         min="0"
                         value={minWidth}
                         onChange={e => setMinWidth(e.target.value)}
-                        className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                        className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                       />
                     </label>
 
-                    <label className="text-xs">
+                    <label className="text-xs text-[#6E675F]">
                       {isFa ? 'حداقل طول (سانتی‌متر)' : 'Minimum length (cm)'}
                       <input
                         type="number"
                         min="0"
                         value={minHeight}
                         onChange={e => setMinHeight(e.target.value)}
-                        className="mt-1 h-11 w-full rounded-xl border border-[#e3e9e1] bg-white px-3"
+                        className="mt-1 h-11 w-full rounded-xl border border-[#E2DBD0] bg-white px-3 text-[#1C1B18]"
                       />
                     </label>
                   </>
@@ -1169,9 +1169,9 @@ export default function MarketplaceCatalog({
 
               {/* Per-Category Curated Hashtags Filter */}
               {activeFilters.includes('hashtags') && categoryHashtags.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#edf2eb] pt-3">
-                  <span className="text-[11px] font-bold text-[#78877e] me-1">
-                    {isFa ? 'هشتگ‌های تخصصی دسته:' : 'Category Hashtags:'}
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#EFEAE0] pt-3">
+                  <span className="text-[11px] font-bold text-[#6E675F] me-1">
+                    {isFa ? 'برچسب‌های تخصصی:' : 'Curatorial Hashtags:'}
                   </span>
                   {categoryHashtags.map(tag => {
                     const tagVal = isFa ? tag.fa : tag.en || tag.fa;
@@ -1183,8 +1183,8 @@ export default function MarketplaceCatalog({
                         onClick={() => setSelectedHashtag(isActive ? '' : tagVal)}
                         className={`rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
                           isActive
-                            ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                            : 'border-[#dce4db] bg-[#f9faf7] text-[#4c5e56] hover:border-[#304b3d]'
+                            ? 'border-[#2B2623] bg-[#2B2623] text-[#F7F4EE]'
+                            : 'border-[#E2DBD0] bg-[#FAF8F4] text-[#6E675F] hover:border-[#9C7A54]'
                         }`}
                       >
                         #{tagVal}
@@ -1199,12 +1199,12 @@ export default function MarketplaceCatalog({
 
             {/* Catalog Products Grid Header */}
             <div className="mb-4 mt-8 flex items-center justify-between gap-3">
-              <h3 className="text-base font-black text-[#1e2a24]">
-                {storefront ? (isFa ? 'تمام محصولات کاتالوگ' : 'Catalog Products') : (isFa ? 'محصولات' : 'Products')}
+              <h3 className="text-base font-black text-[#1C1B18]">
+                {storefront ? (isFa ? 'تمام آثار کاتالوگ' : 'Catalog Artworks') : (isFa ? 'آثار هنری' : 'Artworks')}
               </h3>
-              {collection && <button type="button" onClick={() => setCollection('')} className="rounded-xl border border-[#304b3d] bg-white px-3 py-2 text-xs font-bold text-[#304b3d]">{isFa ? 'مشاهده همه محصولات' : 'View all products'}</button>}
-              <p className="text-xs text-[#78877e] tabular-nums" aria-live="polite">
-                {isFa ? `${filtered.length.toLocaleString('fa-IR')} محصول` : `${filtered.length} products`}
+              {collection && <button type="button" onClick={() => setCollection('')} className="rounded-xl border border-[#2B2623] bg-white px-3 py-2 text-xs font-bold text-[#2B2623]">{isFa ? 'مشاهده همه آثار' : 'View all artworks'}</button>}
+              <p className="text-xs text-[#6E675F] tabular-nums" aria-live="polite">
+                {isFa ? `${filtered.length.toLocaleString('fa-IR')} اثر` : `${filtered.length} artworks`}
               </p>
             </div>
 
@@ -1217,10 +1217,10 @@ export default function MarketplaceCatalog({
                   return (
                   <article
                     key={product.id}
-                    className={`group relative overflow-hidden rounded-[20px] border bg-white transition hover:shadow-lg ${selection?.products.some(item => item.id === product.id) ? 'border-emerald-400 ring-4 ring-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.8)]' : 'border-[#e3e9e1]'}`}
+                    className={`group relative overflow-hidden rounded-[20px] border bg-white transition hover:shadow-lg ${selection?.products.some(item => item.id === product.id) ? 'border-[#9C7A54] ring-4 ring-[#9C7A54]/30 shadow-md' : 'border-[#E2DBD0]'}`}
                   >
                     {!cardRules.priceInquiryOnly && disc.hasDiscount && (
-                      <span className="absolute start-2.5 top-2.5 z-10 rounded-xl bg-rose-600 px-2.5 py-1 text-[11px] font-black text-white shadow-sm tabular-nums">
+                      <span className="absolute start-2.5 top-2.5 z-10 rounded-xl bg-[#9E3333] px-2.5 py-1 text-[11px] font-black text-white shadow-sm tabular-nums">
                         {isFa ? `${disc.discountPercent.toLocaleString('fa-IR')}٪ تخفیف` : `${disc.discountPercent}% OFF`}
                       </span>
                     )}
@@ -1230,38 +1230,38 @@ export default function MarketplaceCatalog({
                       aria-pressed={selection ? selection.products.some(item => item.id === product.id) : undefined}
                       className="block w-full text-start"
                     >
-                      <span className="flex aspect-square items-center justify-center overflow-hidden bg-[#e9eee7]">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden bg-[#EFEAE0]">
                         <CatalogImage product={product} />
                       </span>
 
                       <span className="block p-3 sm:p-4">
-                        <span className="block truncate text-xs text-[#829188]">{product.sellerName}</span>
-                        <span className="mt-2 block min-h-10 text-sm font-black leading-5 line-clamp-2 text-[#1e2a24]">
+                        <span className="block truncate text-xs text-[#6E675F]">{product.sellerName}</span>
+                        <span className="mt-2 block min-h-10 text-sm font-black leading-5 line-clamp-2 text-[#1C1B18]">
                           {isFa ? product.titleFa : product.titleEn || product.titleFa}
                         </span>
 
                         {cardRules.priceInquiryOnly || product.price == null ? (
-                          <span className="mt-2 inline-block rounded-lg bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                          <span className="mt-2 inline-block rounded-lg bg-[#FAF1E2] border border-[#A66E24]/30 px-2 py-0.5 text-[11px] font-bold text-[#A66E24]">
                             {isFa ? 'استعلام قیمت' : 'Price Inquiry'}
                           </span>
                         ) : (
                           disc.hasDiscount && disc.originalPrice != null && disc.finalPrice != null ? (
                             <span className="mt-2 flex flex-wrap items-center gap-2 tabular-nums">
-                              <span className="text-[11px] font-bold text-[#8a998e] line-through">
+                              <span className="text-[11px] font-bold text-[#8A8177] line-through">
                                 {disc.originalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                               </span>
-                              <span className="text-xs font-black text-rose-700">
+                              <span className="text-xs font-black text-[#9E3333]">
                                 {disc.finalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                               </span>
                             </span>
                           ) : (
-                            <span className="mt-2 block text-xs font-bold text-[#304b3d] tabular-nums">
+                            <span className="mt-2 block text-xs font-bold text-[#2B2623] tabular-nums">
                               {Number(product.price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
                             </span>
                           )
                         )}
 
-                        <span className="mt-3 flex items-center gap-2 text-xs font-bold text-[#526e5c]">
+                        <span className="mt-3 flex items-center gap-2 text-xs font-bold text-[#9C7A54]">
                           {selection ? (
                             selection.products.some(item => item.id === product.id) ? (
                               isFa ? 'انتخاب شده ✓' : 'Selected ✓'
@@ -1269,7 +1269,7 @@ export default function MarketplaceCatalog({
                               isFa ? 'افزودن به انتخاب' : 'Add to selection'
                             )
                           ) : (
-                            isFa ? 'مشاهده و بررسی' : 'View details'
+                            isFa ? 'مشاهده شناسنامه و اثر' : 'View artwork'
                           )}
                           {!selection && (isFa ? <ArrowLeft size={14} /> : <ArrowRight size={14} />)}
                         </span>
@@ -1281,7 +1281,7 @@ export default function MarketplaceCatalog({
                       onClick={event => toggleFavorite(product.id, event)}
                       aria-label={isFa ? 'تغییر علاقه‌مندی' : 'Toggle favorite'}
                       aria-pressed={favorites.includes(product.id)}
-                      className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#516b59] shadow-sm hover:scale-105 transition"
+                      className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#6E675F] shadow-sm hover:scale-105 transition"
                     >
                       <Heart size={18} className={favorites.includes(product.id) ? 'fill-rose-500 text-rose-500' : ''} />
                     </button>
@@ -1289,28 +1289,28 @@ export default function MarketplaceCatalog({
                     <button
                       type="button"
                       onClick={() => setReviewProduct(product)}
-                      className="mx-3 mb-3 rounded-lg px-1 py-1 text-xs text-[#78877e] underline underline-offset-4 sm:mx-4"
+                      className="mx-3 mb-3 rounded-lg px-1 py-1 text-xs text-[#6E675F] underline underline-offset-4 sm:mx-4"
                     >
-                      {isFa ? 'نظرات' : 'Reviews'}
+                      {isFa ? 'دیدگاه‌ها' : 'Reviews'}
                     </button>
                   </article>
                   );
                 })}
               </div>
             ) : (
-              <div className="rounded-[24px] border border-dashed border-[#d9e1d8] bg-white px-6 py-12 text-center">
-                <Search size={24} className="mx-auto text-[#9aae9e]" />
-                <p className="mt-4 text-sm font-bold text-[#1e2a24]">
-                  {isFa ? 'محصولی مطابق با فیلترهای انتخابی یافت نشد.' : 'No products found matching filters.'}
+              <div className="rounded-[24px] border border-dashed border-[#D6CEC1] bg-white px-6 py-12 text-center">
+                <Search size={24} className="mx-auto text-[#8A8177]" />
+                <p className="mt-4 text-sm font-bold text-[#1C1B18]">
+                  {isFa ? 'اثری مطابق با فیلترهای انتخابی یافت نشد.' : 'No artworks found matching filters.'}
                 </p>
-                <p className="mt-2 text-xs leading-6 text-[#78877e]">
-                  {isFa ? 'فیلترهای انتخابی، کالکشن یا عبارت جستجو را تغییر دهید.' : 'Try adjusting your collection or search query.'}
+                <p className="mt-2 text-xs leading-6 text-[#6E675F]">
+                  {isFa ? 'فیلترهای انتخابی، مجموعه یا عبارت جستجو را تغییر دهید.' : 'Try adjusting your collection or search query.'}
                 </p>
                 {(search || brandFilter || collection || storeCategory || weave || selectedColor || selectedMaterial || selectedHashtag || minWidth || minHeight) && (
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#dce4db] px-4 py-2 text-xs font-bold text-[#304b3d] hover:bg-[#edf2ea] transition"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#E2DBD0] px-4 py-2 text-xs font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition"
                   >
                     <X size={14} />
                     {isFa ? 'پاک کردن همه فیلترها' : 'Clear filters'}
@@ -1322,18 +1322,18 @@ export default function MarketplaceCatalog({
             {/* Pagination */}
             {filtered.length > 0 && (
               <div className="mt-8 flex flex-col items-center gap-3">
-                <span className="text-xs text-[#78877e] tabular-nums" aria-live="polite">
+                <span className="text-xs text-[#6E675F] tabular-nums" aria-live="polite">
                   {isFa
-                    ? `نمایش ${visible.length.toLocaleString('fa-IR')} از ${filtered.length.toLocaleString('fa-IR')} محصول`
-                    : `Showing ${visible.length} of ${filtered.length} products`}
+                    ? `نمایش ${visible.length.toLocaleString('fa-IR')} از ${filtered.length.toLocaleString('fa-IR')} اثر`
+                    : `Showing ${visible.length} of ${filtered.length} artworks`}
                 </span>
                 {currentPage < pageCount && (
                   <button
                     type="button"
                     onClick={() => setPage(currentPage + 1)}
-                    className="min-h-11 rounded-full border border-[#304b3d] bg-white px-7 text-sm font-bold text-[#304b3d] hover:bg-[#e8efe6] transition"
+                    className="min-h-11 rounded-full border border-[#2B2623] bg-white px-7 text-sm font-bold text-[#2B2623] hover:bg-[#EFEAE0] transition"
                   >
-                    {isFa ? 'نمایش محصولات بیشتر' : 'Show more products'}
+                    {isFa ? 'نمایش آثار بیشتر' : 'Show more artworks'}
                   </button>
                 )}
               </div>
@@ -1344,18 +1344,18 @@ export default function MarketplaceCatalog({
 
       {/* Floating Bottom Selection Bar (For 5-rug fitting / comparison) */}
       {selection && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dce4db] bg-white p-4 shadow-lg">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2DBD0] bg-white p-4 shadow-lg">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-            <span className="text-xs font-bold text-[#1e2a24] tabular-nums">
+            <span className="text-xs font-bold text-[#1C1B18] tabular-nums">
               {isFa
-                ? `${selection.products.length.toLocaleString('fa-IR')} از ۵ محصول انتخاب شده`
+                ? `${selection.products.length.toLocaleString('fa-IR')} از ۵ اثر انتخاب شده`
                 : `${selection.products.length} of 5 selected`}
             </span>
             <button
               type="button"
               disabled={!selection.products.length}
               onClick={selection.onFinish}
-              className="min-h-11 rounded-full bg-[#304b3d] px-5 text-xs font-bold text-white disabled:opacity-40"
+              className="min-h-11 rounded-full bg-[#2B2623] px-5 text-xs font-bold text-[#F7F4EE] disabled:opacity-40"
             >
               {isFa ? 'ادامه بررسی' : 'Continue'}
             </button>

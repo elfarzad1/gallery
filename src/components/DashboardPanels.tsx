@@ -200,8 +200,8 @@ export default function DashboardPanels({
           accountMode ? 'h-[100dvh]' : 'max-w-6xl h-[92vh] md:h-[88vh] rounded-t-[2rem] md:rounded-3xl'
         } shadow-2xl flex flex-col overflow-hidden transition-colors duration-300 border ${
           isLight
-            ? 'bg-[#f7f6f2] border-[#dce4db] text-[#25332d]'
-            : 'bg-[#17231b] border-white/10 text-white'
+            ? 'bg-[#F7F4EE] border-[#E2DBD0] text-[#1C1B18]'
+            : 'bg-[#141210] border-[#2E2924] text-[#F7F4EE]'
         }`}
         dir={isFa ? 'rtl' : 'ltr'}
       >
@@ -209,20 +209,20 @@ export default function DashboardPanels({
         <header
           className={`flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b gap-2 shrink-0 ${
             isLight
-              ? 'bg-white border-[#dce4db] text-[#25332d]'
-              : 'bg-slate-950/50 border-white/10 text-white'
+              ? 'bg-white border-[#E2DBD0] text-[#1C1B18]'
+              : 'bg-[#181614] border-[#2E2924] text-[#F7F4EE]'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                 isAdmin
-                  ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                  ? 'bg-[#2B2623] text-white border-[#2B2623]'
                   : isSeller
-                    ? 'bg-[#edf2eb] text-[#304b3d] border-[#dce4db]'
+                    ? 'bg-[#EFEAE0] text-[#2B2623] border-[#E2DBD0]'
                     : isLight
-                      ? 'bg-[#edf2eb] text-[#304b3d] border-[#dce4db]'
-                      : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                      ? 'bg-[#EFEAE0] text-[#2B2623] border-[#E2DBD0]'
+                      : 'bg-[#2B2623] text-[#C4A47C] border-[#2E2924]'
               }`}
             >
               {isAdmin ? (
@@ -236,14 +236,14 @@ export default function DashboardPanels({
             <div className="min-w-0">
               <h2 className="text-xs sm:text-base font-black truncate">{panelTitle}</h2>
               {isManagementUser && (
-                <p className="text-[11px] text-[#64756d] truncate hidden sm:block">
+                <p className="text-[11px] text-[#6E675F] truncate hidden sm:block">
                   {isAdmin
                     ? isFa
-                      ? 'تفکیک‌شده در ۲ بخش تخصصی: عملیات گالری‌ها و ارتباطات | مدیریت کاتالوگ و تایید اثر'
+                      ? 'تفکیک‌شده در ۲ بخش تخصصی: عملیات نگارخانه‌ها و ارتباطات | مدیریت کاتالوگ و تایید اثر'
                       : '2 Specialized Sections: Operations & Comms | Catalog & System'
                     : isFa
-                      ? 'تفکیک‌شده در ۲ بخش تخصصی: آثار و کاتالوگ | هویت برند، چت مشتریان و نظرات'
-                      : '2 Specialized Sections: Gallery Catalog | Brand Identity, Chat & Reviews'}
+                      ? 'تفکیک‌شده در ۲ بخش تخصصی: آثار و کاتالوگ | هویت برند، گفت‌وگو با مخاطبان و دیدگاه‌ها'
+                      : '2 Specialized Sections: Gallery Catalog | Brand Identity, Collector Chat & Reviews'}
                 </p>
               )}
             </div>
@@ -256,8 +256,8 @@ export default function DashboardPanels({
                 onClick={() => setShowPasswordModal(true)}
                 className={`min-h-10 rounded-xl px-3 text-xs font-bold flex items-center gap-1.5 border transition-colors cursor-pointer ${
                   isLight
-                    ? 'border-[#dce4db] bg-[#f7f6f2] text-[#304b3d] hover:border-[#304b3d]'
-                    : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                    ? 'border-[#E2DBD0] bg-[#F7F4EE] text-[#2B2623] hover:border-[#2B2623]'
+                    : 'border-[#2E2924] bg-[#221F1C] text-[#EFEAE0] hover:bg-[#2B2623]'
                 }`}
               >
                 <KeyRound className="w-3.5 h-3.5" />
@@ -278,8 +278,8 @@ export default function DashboardPanels({
                 }}
                 className={`min-h-10 rounded-xl px-3 text-xs font-bold flex items-center gap-1.5 border transition-colors cursor-pointer ${
                   isLight
-                    ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                    : 'border-rose-500/30 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
+                    ? 'border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15'
+                    : 'border-[#9E3333]/40 bg-[#9E3333]/20 text-[#F7F4EE] hover:bg-[#9E3333]/35'
                 }`}
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -291,8 +291,8 @@ export default function DashboardPanels({
               onClick={onClose}
               className={`min-h-10 px-3 sm:px-4 py-1.5 rounded-xl text-xs font-bold transition-colors border cursor-pointer ${
                 isLight
-                  ? 'border-[#dce4db] bg-[#f7f6f2] text-[#25332d] hover:border-[#304b3d]'
-                  : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                  ? 'border-[#E2DBD0] bg-[#F7F4EE] text-[#1C1B18] hover:border-[#2B2623]'
+                  : 'border-[#2E2924] bg-[#221F1C] text-[#EFEAE0] hover:bg-[#2B2623]'
               }`}
             >
               {isFa ? 'بازگشت به گالری' : 'Back to Gallery'}
@@ -301,7 +301,7 @@ export default function DashboardPanels({
         </header>
 
         {signOutError && (
-          <p role="alert" className="px-6 py-2 text-xs font-bold bg-rose-50 text-rose-700 border-b border-rose-200">
+          <p role="alert" className="px-6 py-2 text-xs font-bold bg-[#FAEAEA] text-[#9E3333] border-b border-[#9E3333]/25">
             {isFa ? 'خروج از حساب انجام نشد. لطفاً دوباره تلاش کنید.' : 'Could not sign out. Please try again.'}
           </p>
         )}
@@ -309,7 +309,7 @@ export default function DashboardPanels({
         {/* Role-Specific Navigation Bar */}
         <div
           className={`shrink-0 px-4 sm:px-6 py-3 border-b ${
-            isLight ? 'bg-[#fcfbf8] border-[#dce4db]' : 'bg-slate-950/25 border-white/10'
+            isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
           }`}
         >
           {/* ADMIN: Strictly 2 Management Sections (No customer discovery tabs) */}
@@ -322,8 +322,8 @@ export default function DashboardPanels({
                 onClick={() => setAdminSection('operations')}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-start transition-colors cursor-pointer ${
                   adminSection === 'operations'
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
                 }`}
               >
                 <div className="min-w-0">
@@ -337,8 +337,8 @@ export default function DashboardPanels({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
                           adminSection === 'operations'
-                            ? 'bg-amber-400 text-[#1b2922]'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
+                            ? 'bg-[#9C7A54] text-[#F7F4EE]'
+                            : 'bg-[#FAF1E2] text-[#A66E24] border border-[#A66E24]/35'
                         }`}
                       >
                         {totalAdminOpsAlerts}
@@ -347,11 +347,11 @@ export default function DashboardPanels({
                   </div>
                   <div
                     className={`text-[11px] mt-0.5 truncate ${
-                      adminSection === 'operations' ? 'text-white/80' : 'text-[#64756d]'
+                      adminSection === 'operations' ? 'text-white/80' : 'text-[#6E675F]'
                     }`}
                   >
                     {isFa
-                      ? 'تغییر نام گالری، دسته‌های مجاز، قوانین چت، رصد چت‌ها و مدیریت نظرات'
+                      ? 'تغییر نام نگارخانه، دسته‌های مجاز، قوانین چت، رصد گفت‌وگوها و مدیریت دیدگاه‌ها'
                       : 'Gallery renaming, category access, chat routing, silent oversight & reviews'}
                   </div>
                 </div>
@@ -365,8 +365,8 @@ export default function DashboardPanels({
                 onClick={() => setAdminSection('catalog')}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-start transition-colors cursor-pointer ${
                   adminSection === 'catalog'
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
                 }`}
               >
                 <div className="min-w-0">
@@ -377,11 +377,11 @@ export default function DashboardPanels({
                   </div>
                   <div
                     className={`text-[11px] mt-0.5 truncate ${
-                      adminSection === 'catalog' ? 'text-white/80' : 'text-[#64756d]'
+                      adminSection === 'catalog' ? 'text-white/80' : 'text-[#6E675F]'
                     }`}
                   >
                     {isFa
-                      ? 'صف تایید تصاویر، ثبت مستقیم اثر، ویرایش کاتالوگ و نگهداری دیتا'
+                      ? 'صف تایید آثار، ثبت مستقیم اثر، ویرایش کاتالوگ و نگهداری دیتا'
                       : 'Approval queue, direct upload, artwork editing, KPIs & maintenance'}
                   </div>
                 </div>
@@ -400,8 +400,8 @@ export default function DashboardPanels({
                 onClick={() => setSellerSection('catalog')}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-start transition-colors cursor-pointer ${
                   sellerSection === 'catalog'
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
                 }`}
               >
                 <div className="min-w-0">
@@ -410,11 +410,11 @@ export default function DashboardPanels({
                   </div>
                   <div
                     className={`text-[11px] mt-0.5 truncate ${
-                      sellerSection === 'catalog' ? 'text-white/80' : 'text-[#64756d]'
+                      sellerSection === 'catalog' ? 'text-white/80' : 'text-[#6E675F]'
                     }`}
                   >
                     {isFa
-                      ? 'آمار فروش و بازدید، لیست آثار، ثبت تکی و آپلود گروهی'
+                      ? 'آمار نمایش و بازخورد، فهرست آثار، ثبت تکی و آپلود گروهی'
                       : 'Catalog KPIs, artwork edits, single & batch uploads'}
                   </div>
                 </div>
@@ -428,23 +428,23 @@ export default function DashboardPanels({
                 onClick={() => setSellerSection('comms')}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-start transition-colors cursor-pointer ${
                   sellerSection === 'comms'
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
                 }`}
               >
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2">
                     <span>
                       {isFa
-                        ? 'بخش ۲: هویت برند، چت مشتریان و نظرات'
-                        : 'Section 2: Brand Profile, Customer Chat & Reviews'}
+                        ? 'بخش ۲: هویت برند، گفت‌وگو با مجموعه‌داران و دیدگاه‌ها'
+                        : 'Section 2: Brand Profile, Collector Chat & Reviews'}
                     </span>
                     {unreadSellerChatCount > 0 && (
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
                           sellerSection === 'comms'
-                            ? 'bg-amber-400 text-[#1b2922]'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
+                            ? 'bg-[#9C7A54] text-[#F7F4EE]'
+                            : 'bg-[#FAF1E2] text-[#A66E24] border border-[#A66E24]/35'
                         }`}
                       >
                         {unreadSellerChatCount}
@@ -453,12 +453,12 @@ export default function DashboardPanels({
                   </div>
                   <div
                     className={`text-[11px] mt-0.5 truncate ${
-                      sellerSection === 'comms' ? 'text-white/80' : 'text-[#64756d]'
+                      sellerSection === 'comms' ? 'text-white/80' : 'text-[#6E675F]'
                     }`}
                   >
                     {isFa
-                      ? 'لوگو و معرفی برند (نام گالری قفل شده)، گفتگوی مشتریان و دیدگاه‌ها'
-                      : 'Logo & bio (name locked by admin), buyer inbox & artwork reviews'}
+                      ? 'لوگو و معرفی نگارخانه (نام قفل‌شده توسط مدیریت)، گفت‌وگوی مجموعه‌داران و دیدگاه‌ها'
+                      : 'Logo & bio (name locked by admin), collector inbox & artwork reviews'}
                   </div>
                 </div>
                 <MessageSquare className="w-5 h-5 shrink-0 ms-2" />
@@ -474,10 +474,10 @@ export default function DashboardPanels({
                 onClick={() => setVisitorTab('favorites')}
                 className={`shrink-0 min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer select-none ${
                   visitorTab === 'favorites'
-                    ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                    ? 'bg-[#2B2623] text-white border-[#2B2623]'
                     : isLight
-                      ? 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
-                      : 'text-slate-300 border-white/10 hover:bg-white/5'
+                      ? 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#2B2623]'
+                      : 'text-[#D6CEC1] border-[#2E2924] hover:bg-[#221F1C]'
                 }`}
               >
                 <FolderHeart className="w-4 h-4 shrink-0" />
@@ -489,10 +489,10 @@ export default function DashboardPanels({
                 onClick={() => setVisitorTab('recommendations')}
                 className={`shrink-0 min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer select-none ${
                   visitorTab === 'recommendations'
-                    ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                    ? 'bg-[#2B2623] text-white border-[#2B2623]'
                     : isLight
-                      ? 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
-                      : 'text-slate-300 border-white/10 hover:bg-white/5'
+                      ? 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#2B2623]'
+                      : 'text-[#D6CEC1] border-[#2E2924] hover:bg-[#221F1C]'
                 }`}
               >
                 <Tag className="w-4 h-4 shrink-0" />
@@ -504,14 +504,14 @@ export default function DashboardPanels({
                 onClick={() => setVisitorTab('orders')}
                 className={`shrink-0 min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer select-none ${
                   visitorTab === 'orders'
-                    ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                    ? 'bg-[#2B2623] text-white border-[#2B2623]'
                     : isLight
-                      ? 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
-                      : 'text-slate-300 border-white/10 hover:bg-white/5'
+                      ? 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#2B2623]'
+                      : 'text-[#D6CEC1] border-[#2E2924] hover:bg-[#221F1C]'
                 }`}
               >
                 <Truck className="w-4 h-4 shrink-0" />
-                <span>{isFa ? 'پیگیری سفارش‌ها و مرجوعی' : 'Orders & Returns'}</span>
+                <span>{isFa ? 'پیگیری درخواست‌ها و مرجوعی' : 'Acquisitions & Returns'}</span>
               </button>
 
               <button
@@ -519,10 +519,10 @@ export default function DashboardPanels({
                 onClick={() => setVisitorTab('addresses')}
                 className={`shrink-0 min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer select-none ${
                   visitorTab === 'addresses'
-                    ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                    ? 'bg-[#2B2623] text-white border-[#2B2623]'
                     : isLight
-                      ? 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
-                      : 'text-slate-300 border-white/10 hover:bg-white/5'
+                      ? 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#2B2623]'
+                      : 'text-[#D6CEC1] border-[#2E2924] hover:bg-[#221F1C]'
                 }`}
               >
                 <MapPin className="w-4 h-4 shrink-0" />
@@ -534,14 +534,14 @@ export default function DashboardPanels({
                 onClick={() => setVisitorTab('my-reviews')}
                 className={`shrink-0 min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer select-none ${
                   visitorTab === 'my-reviews'
-                    ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                    ? 'bg-[#2B2623] text-white border-[#2B2623]'
                     : isLight
-                      ? 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
-                      : 'text-slate-300 border-white/10 hover:bg-white/5'
+                      ? 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#2B2623]'
+                      : 'text-[#D6CEC1] border-[#2E2924] hover:bg-[#221F1C]'
                 }`}
               >
                 <MessageSquare className="w-4 h-4 shrink-0" />
-                <span>{isFa ? 'نظرات و پرسش‌های من' : 'My Reviews & Q&A'}</span>
+                <span>{isFa ? 'دیدگاه‌ها و پرسش‌های من' : 'My Reviews & Q&A'}</span>
               </button>
             </TouchScrollContainer>
           )}
@@ -606,24 +606,24 @@ export default function DashboardPanels({
                 <div
                   className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
                     isLight
-                      ? 'bg-[#e8efe6] border-[#dce4db] text-[#25332d]'
-                      : 'bg-[#20382a] border-white/10 text-white'
+                      ? 'bg-[#EFE5D8] border-[#E2DBD0] text-[#1C1B18]'
+                      : 'bg-[#221F1C] border-[#2E2924] text-[#F7F4EE]'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-5 h-5 text-[#304b3d] shrink-0" />
+                      <Tag className="w-5 h-5 text-[#9C7A54] shrink-0" />
                       <h3 className="text-base sm:text-lg font-black">
                         {isFa ? 'پیشنهادهای هوشمند بر اساس هشتگ‌ها' : 'Hashtag-Based Recommendations'}
                       </h3>
                     </div>
-                    <p className={`text-xs leading-relaxed ${isLight ? 'text-[#4c5e56]' : 'text-slate-300'}`}>
+                    <p className={`text-xs leading-relaxed ${isLight ? 'text-[#6E675F]' : 'text-[#D6CEC1]'}`}>
                       {isFa
                         ? 'هشتگ‌های دلخواه خود را انتخاب کنید تا تمام آثار مرتبط نمایش داده شوند.'
                         : 'Select hashtags below to filter and discover matching artworks.'}
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-xl bg-white text-[#304b3d] border border-[#dce4db] text-xs font-bold tabular-nums shrink-0">
+                  <span className="px-3 py-1 rounded-xl bg-white text-[#2B2623] border border-[#E2DBD0] text-xs font-bold tabular-nums shrink-0">
                     {isFa ? `${selectedHashtags.length} هشتگ فعال` : `${selectedHashtags.length} Active`}
                   </span>
                 </div>
@@ -631,23 +631,23 @@ export default function DashboardPanels({
                 {/* Selected Hashtags */}
                 <div
                   className={`p-4 rounded-2xl border space-y-3 ${
-                    isLight ? 'bg-white border-[#dce4db]' : 'bg-slate-900/90 border-white/10'
+                    isLight ? 'bg-white border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
                   }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#dce4db]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2DBD0]">
                     <span className="text-xs font-bold flex items-center gap-1.5">
-                      <Tag className="w-4 h-4 text-[#304b3d]" />
+                      <Tag className="w-4 h-4 text-[#9C7A54]" />
                       <span>{isFa ? 'هشتگ‌های انتخابی شما:' : 'Selected Hashtags:'}</span>
                     </span>
 
                     {selectedHashtags.length > 0 && (
                       <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-1 p-0.5 rounded-lg border border-[#dce4db] bg-[#f7f6f2] text-[11px] font-bold">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] text-[11px] font-bold">
                           <button
                             type="button"
                             onClick={() => setTagMatchMode('any')}
                             className={`px-2 py-0.5 rounded-md cursor-pointer ${
-                              tagMatchMode === 'any' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56]'
+                              tagMatchMode === 'any' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F]'
                             }`}
                           >
                             {isFa ? 'حداقل یکی (یا)' : 'Any (OR)'}
@@ -656,7 +656,7 @@ export default function DashboardPanels({
                             type="button"
                             onClick={() => setTagMatchMode('all')}
                             className={`px-2 py-0.5 rounded-md cursor-pointer ${
-                              tagMatchMode === 'all' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56]'
+                              tagMatchMode === 'all' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F]'
                             }`}
                           >
                             {isFa ? 'همه موارد (و)' : 'All (AND)'}
@@ -666,7 +666,7 @@ export default function DashboardPanels({
                         <button
                           type="button"
                           onClick={() => setSelectedHashtags([])}
-                          className="text-xs font-bold text-rose-600 hover:underline px-2 py-1 cursor-pointer"
+                          className="text-xs font-bold text-[#9E3333] hover:underline px-2 py-1 cursor-pointer"
                         >
                           {isFa ? 'پاک کردن همه' : 'Clear All'}
                         </button>
@@ -679,13 +679,13 @@ export default function DashboardPanels({
                       {selectedHashtags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#304b3d] text-white"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#2B2623] text-white"
                         >
                           <span>#{tag}</span>
                           <button
                             type="button"
                             onClick={() => setSelectedHashtags((prev) => prev.filter((t) => t !== tag))}
-                            className="hover:text-rose-200 cursor-pointer"
+                            className="hover:text-[#EFE5D8] cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -693,7 +693,7 @@ export default function DashboardPanels({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#64756d] py-3 text-center">
+                    <p className="text-xs text-[#6E675F] py-3 text-center">
                       {isFa
                         ? 'هنوز هشتگی انتخاب نکرده‌اید. روی هشتگ‌های زیر کلیک کنید.'
                         : 'No hashtags selected yet. Click any hashtag below.'}
@@ -704,15 +704,15 @@ export default function DashboardPanels({
                 {/* Available Hashtags */}
                 <div
                   className={`p-4 rounded-2xl border space-y-3 ${
-                    isLight ? 'bg-white border-[#dce4db]' : 'bg-slate-950/60 border-white/10'
+                    isLight ? 'bg-white border-[#E2DBD0]' : 'bg-[#181614] border-[#2E2924]'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                     <span className="text-xs font-bold">
-                      {isFa ? 'هشتگ‌های موجود در پلتفرم:' : 'Available App Hashtags:'}
+                      {isFa ? 'هشتگ‌های موجود در گالری:' : 'Available Gallery Hashtags:'}
                     </span>
                     <div className="relative max-w-xs">
-                      <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#64756d]" />
+                      <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#6E675F]" />
                       <input
                         type="text"
                         value={hashtagSearchQuery}
@@ -720,8 +720,8 @@ export default function DashboardPanels({
                         placeholder={isFa ? 'جستجو در هشتگ‌ها...' : 'Search hashtags...'}
                         className={`w-full pr-8 pl-3 py-1.5 rounded-xl text-xs border focus:outline-none ${
                           isLight
-                            ? 'bg-[#f7f6f2] border-[#dce4db] text-[#25332d]'
-                            : 'bg-slate-900 border-white/10 text-white'
+                            ? 'bg-[#F7F4EE] border-[#E2DBD0] text-[#1C1B18]'
+                            : 'bg-[#221F1C] border-[#2E2924] text-[#F7F4EE]'
                         }`}
                         dir={isFa ? 'rtl' : 'ltr'}
                       />
@@ -748,10 +748,10 @@ export default function DashboardPanels({
                             }}
                             className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all border flex items-center gap-1.5 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#304b3d] text-white border-[#304b3d]'
+                                ? 'bg-[#2B2623] text-white border-[#2B2623]'
                                 : isLight
-                                  ? 'bg-[#f7f6f2] hover:bg-[#edf2eb] text-[#4c5e56] border-[#dce4db]'
-                                  : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-white/10'
+                                  ? 'bg-[#F7F4EE] hover:bg-[#EFEAE0] text-[#6E675F] border-[#E2DBD0]'
+                                  : 'bg-[#221F1C] hover:bg-[#2B2623] text-[#D6CEC1] border-[#2E2924]'
                             }`}
                           >
                             <span>#{tag}</span>
@@ -765,7 +765,7 @@ export default function DashboardPanels({
 
                 {/* Matching Products */}
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-[#64756d] tabular-nums">
+                  <h4 className="text-xs font-bold text-[#6E675F] tabular-nums">
                     {isFa
                       ? `آثار پیشنهادی (${hashtagRecommendedProducts.length} اثر)`
                       : `Recommended Artworks (${hashtagRecommendedProducts.length} items)`}
@@ -785,8 +785,8 @@ export default function DashboardPanels({
                       ))
                     ) : (
                       <div className="col-span-full py-12 text-center space-y-3">
-                        <Tag className="w-10 h-10 text-[#7c8c84] mx-auto" />
-                        <p className="text-xs text-[#64756d]">
+                        <Tag className="w-10 h-10 text-[#8A8177] mx-auto" />
+                        <p className="text-xs text-[#6E675F]">
                           {isFa
                             ? 'هیچ اثری با ترکیب هشتگ‌های انتخاب‌شده یافت نشد.'
                             : 'No artworks match the selected hashtags.'}
@@ -794,7 +794,7 @@ export default function DashboardPanels({
                         <button
                           type="button"
                           onClick={() => setSelectedHashtags([])}
-                          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#304b3d] text-white cursor-pointer"
+                          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#2B2623] text-white cursor-pointer"
                         >
                           {isFa ? 'مشاهده همه آثار' : 'Show All Artworks'}
                         </button>
@@ -816,12 +816,12 @@ export default function DashboardPanels({
               >
                 <div className="space-y-1">
                   <h3 className="text-base font-black">
-                    {isFa ? 'آثاری نشان شده شما' : 'Your Bookmarked Designs'}
+                    {isFa ? 'آثار نشان‌شده شما' : 'Your Bookmarked Artworks'}
                   </h3>
-                  <p className="text-xs text-[#64756d]">
+                  <p className="text-xs text-[#6E675F]">
                     {isFa
                       ? 'دسترسی سریع به آثار هنری مورد علاقه برای مشاهده و مقایسه.'
-                      : 'Quick shortcuts to all your saved designs.'}
+                      : 'Quick shortcuts to all your saved artworks.'}
                   </p>
                 </div>
 
@@ -842,8 +842,8 @@ export default function DashboardPanels({
                       ))
                   ) : (
                     <div className="col-span-full py-12 text-center space-y-3">
-                      <Heart className="w-12 h-12 text-[#7c8c84] mx-auto" />
-                      <p className="text-sm text-[#64756d]">
+                      <Heart className="w-12 h-12 text-[#8A8177] mx-auto" />
+                      <p className="text-sm text-[#6E675F]">
                         {isFa
                           ? 'لیست علاقه‌مندی‌های شما در حال حاضر خالی است.'
                           : 'No bookmarked items in your list yet.'}
@@ -891,7 +891,7 @@ export default function DashboardPanels({
                   <h3 className="text-base font-black">
                     {isFa ? 'نظرات ثبت‌شده من' : 'My Submitted Reviews'}
                   </h3>
-                  <p className="text-xs text-[#64756d]">
+                  <p className="text-xs text-[#6E675F]">
                     {isFa
                       ? 'مشاهده وضعیت تایید و مدیریت نظرات ثبت‌شده شما برای آثار (تنها امکان حذف نظر وجود دارد).'
                       : 'Track approval status and delete your submitted artwork reviews.'}
@@ -899,26 +899,26 @@ export default function DashboardPanels({
                 </div>
 
                 {!user ? (
-                  <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white p-8 text-center space-y-3">
-                    <MessageSquare className="w-10 h-10 text-[#7c8c84] mx-auto" />
-                    <p className="text-xs text-[#64756d]">
+                  <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white p-8 text-center space-y-3">
+                    <MessageSquare className="w-10 h-10 text-[#8A8177] mx-auto" />
+                    <p className="text-xs text-[#6E675F]">
                       {isFa
-                        ? 'برای مشاهده یا حذف نظرات ثبت‌شده خود ابتدا وارد حساب کاربری شوید.'
+                        ? 'برای مشاهده یا حذف دیدگاه‌های ثبت‌شده خود ابتدا وارد حساب کاربری شوید.'
                         : 'Please sign in to view your reviews.'}
                     </p>
                     <button
                       type="button"
-                      onClick={() => openAuthModal(isFa ? 'برای مشاهده نظرات خود وارد شوید.' : 'Please sign in.')}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#304b3d] px-4 py-2 text-xs font-bold text-white hover:bg-[#243b2f] transition cursor-pointer"
+                      onClick={() => openAuthModal(isFa ? 'برای مشاهده دیدگاه‌های خود وارد شوید.' : 'Please sign in.')}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#2B2623] px-4 py-2 text-xs font-bold text-white hover:bg-[#171412] transition cursor-pointer"
                     >
                       {isFa ? 'ورود / ثبت‌نام' : 'Sign In'}
                     </button>
                   </div>
                 ) : myReviews.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white py-12 text-center space-y-3">
-                    <MessageSquare className="w-11 h-11 text-[#7c8c84] mx-auto" />
-                    <p className="text-sm text-[#64756d]">
-                      {isFa ? 'شما هنوز نظری برای آثار ثبت نکرده‌اید.' : 'You have not posted any reviews yet.'}
+                  <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white py-12 text-center space-y-3">
+                    <MessageSquare className="w-11 h-11 text-[#8A8177] mx-auto" />
+                    <p className="text-sm text-[#6E675F]">
+                      {isFa ? 'شما هنوز دیدگاهی برای آثار ثبت نکرده‌اید.' : 'You have not posted any reviews yet.'}
                     </p>
                   </div>
                 ) : (
@@ -930,7 +930,7 @@ export default function DashboardPanels({
                       return (
                         <div
                           key={rev.id}
-                          className="rounded-2xl border border-[#dce4db] bg-white p-4 space-y-3 text-[#25332d]"
+                          className="rounded-2xl border border-[#E2DBD0] bg-white p-4 space-y-3 text-[#1C1B18]"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
@@ -938,10 +938,11 @@ export default function DashboardPanels({
                                 <img
                                   src={prodImg}
                                   alt=""
-                                  className="h-12 w-12 shrink-0 rounded-xl border border-[#dce4db] object-cover"
+                                  referrerPolicy="no-referrer"
+                                  className="h-12 w-12 shrink-0 rounded-xl border border-[#E2DBD0] object-cover"
                                 />
                               ) : (
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#dce4db] bg-[#edf2eb] text-[#304b3d]">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E2DBD0] bg-[#EFEAE0] text-[#2B2623]">
                                   <Package className="w-5 h-5" />
                                 </div>
                               )}
@@ -949,21 +950,21 @@ export default function DashboardPanels({
                                 <button
                                   type="button"
                                   onClick={() => matchedProd && onOpenProduct?.(matchedProd)}
-                                  className={`text-start text-sm font-black text-[#25332d] truncate block max-w-full ${
-                                    matchedProd ? 'hover:text-[#304b3d] hover:underline cursor-pointer' : ''
+                                  className={`text-start text-sm font-black text-[#1C1B18] truncate block max-w-full ${
+                                    matchedProd ? 'hover:text-[#9C7A54] hover:underline cursor-pointer' : ''
                                   }`}
                                 >
-                                  {rev.productTitle || matchedProd?.titleFa || (isFa ? 'اثر' : 'Artwork')}
+                                  {rev.productTitle || matchedProd?.titleFa || (isFa ? 'اثر هنری' : 'Artwork')}
                                 </button>
-                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#64756d]">
-                                  <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold">
+                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6E675F]">
+                                  <span className="inline-flex items-center gap-0.5 text-[#9C7A54] font-bold">
                                     {[1, 2, 3, 4, 5].map((s) => (
                                       <Star
                                         key={s}
                                         className={`w-3.5 h-3.5 ${
                                           s <= rev.rating
-                                            ? 'fill-amber-400 text-amber-400'
-                                            : 'text-[#d5ddd3]'
+                                            ? 'fill-[#9C7A54] text-[#9C7A54]'
+                                            : 'text-[#E2DBD0]'
                                         }`}
                                       />
                                     ))}
@@ -980,10 +981,10 @@ export default function DashboardPanels({
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                                   status === 'approved'
-                                    ? 'bg-emerald-100 text-emerald-800'
+                                    ? 'bg-[#E8F2EC] text-[#2F684E]'
                                     : status === 'rejected'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-amber-100 text-amber-800'
+                                    ? 'bg-[#FAEAEA] text-[#9E3333]'
+                                    : 'bg-[#FAF1E2] text-[#A66E24]'
                                 }`}
                               >
                                 {status === 'approved' ? (
@@ -1012,9 +1013,9 @@ export default function DashboardPanels({
                                 type="button"
                                 onClick={async () => {
                                   const confirmed = await requestAppConfirm({
-                                    title: isFa ? 'حذف نظر' : 'Delete Review',
+                                    title: isFa ? 'حذف دیدگاه' : 'Delete Review',
                                     message: isFa
-                                      ? 'آیا از حذف این نظر اطمینان دارید؟'
+                                      ? 'آیا از حذف این دیدگاه اطمینان دارید؟'
                                       : 'Are you sure you want to delete this review?',
                                     confirmLabel: isFa ? 'حذف' : 'Delete',
                                     cancelLabel: isFa ? 'انصراف' : 'Cancel',
@@ -1026,19 +1027,19 @@ export default function DashboardPanels({
                                     await deleteReview(rev.id);
                                     showAppToast({
                                       type: 'success',
-                                      title: isFa ? 'نظر شما با موفقیت حذف شد.' : 'Review deleted.',
+                                      title: isFa ? 'دیدگاه شما با موفقیت حذف شد.' : 'Review deleted.',
                                     });
                                   } catch (err: any) {
                                     showAppToast({
                                       type: 'error',
-                                      title: isFa ? 'خطا در حذف نظر' : 'Delete error',
+                                      title: isFa ? 'خطا در حذف دیدگاه' : 'Delete error',
                                       message: err.message,
                                     });
                                   }
                                 }}
-                                aria-label={isFa ? 'حذف نظر' : 'Delete review'}
-                                title={isFa ? 'حذف نظر' : 'Delete review'}
-                                className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                                aria-label={isFa ? 'حذف دیدگاه' : 'Delete review'}
+                                title={isFa ? 'حذف دیدگاه' : 'Delete review'}
+                                className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] px-2.5 py-1.5 text-xs font-bold text-[#9E3333] hover:bg-[#9E3333] hover:text-[#F7F4EE] transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>{isFa ? 'حذف' : 'Delete'}</span>
@@ -1046,7 +1047,7 @@ export default function DashboardPanels({
                             </div>
                           </div>
 
-                          <p className="text-xs text-[#3b4d44] leading-relaxed bg-[#f8faf7] rounded-xl p-3 border border-[#e8eee6]">
+                          <p className="text-xs text-[#1C1B18] leading-relaxed bg-[#FAF8F4] rounded-xl p-3 border border-[#E2DBD0]">
                             {rev.comment}
                           </p>
                         </div>
@@ -1066,10 +1067,10 @@ export default function DashboardPanels({
           className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
           dir={isFa ? 'rtl' : 'ltr'}
         >
-          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-3xl bg-[#f7f6f2] border border-[#dce4db] shadow-2xl p-5 sm:p-6 text-[#25332d] space-y-4">
+          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-3xl bg-[#F7F4EE] border border-[#E2DBD0] shadow-2xl p-5 sm:p-6 text-[#1C1B18] space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-[#304b3d]" />
+                <KeyRound className="w-4 h-4 text-[#2B2623]" />
                 <h3 className="text-sm font-black">
                   {isFa ? 'تنظیمات ایمیل، تغییر رمز و امنیت حساب' : 'Email, Password & Account Security'}
                 </h3>
@@ -1078,7 +1079,7 @@ export default function DashboardPanels({
                 type="button"
                 onClick={() => setShowPasswordModal(false)}
                 aria-label={isFa ? 'بستن' : 'Close'}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-[#dce4db] text-[#304b3d] hover:bg-[#eef2ed] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-[#E2DBD0] text-[#2B2623] hover:bg-[#EFEAE0] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

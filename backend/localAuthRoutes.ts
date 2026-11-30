@@ -168,7 +168,7 @@ localAuthRouter.get('/users', async (req, res) => {
   } catch { return res.status(503).json({ error: 'User service unavailable.' }); }
 });
 
-const adminProfileFields = ['display_name', 'display_name_en', 'allowed_categories', 'max_image_size_mb', 'upload_limit', 'max_collections', 'membership_expires_at', 'is_suspended', 'ban_reason', 'allow_direct_chat', 'location', 'company_logo', 'company_slogan', 'company_description', 'custom_menu_config', 'default_language', 'store_sort_order'];
+const adminProfileFields = ['display_name', 'display_name_en', 'allowed_categories', 'max_image_size_mb', 'upload_limit', 'max_collections', 'membership_expires_at', 'is_suspended', 'ban_reason', 'allow_direct_chat', 'location', 'company_logo', 'company_slogan', 'company_description', 'custom_menu_config', 'default_language', 'store_sort_order', 'sculpture_ar_enabled', 'sculpture_ar_limit'];
 const ownProfileFields = ['company_logo', 'company_slogan', 'company_description', 'favorites'];
 localAuthRouter.post('/users/:uid/profile', async (req, res) => {
   if (!localPool) return res.sendStatus(503);
@@ -187,8 +187,8 @@ localAuthRouter.post('/users/:uid/profile', async (req, res) => {
     for (const key of keys) {
       const value = data[key];
       if (['allowed_categories', 'favorites'].includes(key) && (!Array.isArray(value) || value.length > 500 || value.some(item => typeof item !== 'string' || item.length > 150))) return res.status(400).json({ error: 'Invalid profile value.' });
-      if (['is_suspended', 'allow_direct_chat'].includes(key) && typeof value !== 'boolean') return res.status(400).json({ error: 'Invalid profile value.' });
-      if (['upload_limit', 'max_collections', 'store_sort_order'].includes(key) && (!Number.isSafeInteger(value) || value < 0 || value > 100000)) return res.status(400).json({ error: 'Invalid profile value.' });
+      if (['is_suspended', 'allow_direct_chat', 'sculpture_ar_enabled'].includes(key) && typeof value !== 'boolean') return res.status(400).json({ error: 'Invalid profile value.' });
+      if (['upload_limit', 'max_collections', 'store_sort_order', 'sculpture_ar_limit'].includes(key) && (!Number.isSafeInteger(value) || value < 0 || value > 100000)) return res.status(400).json({ error: 'Invalid profile value.' });
       if (key === 'max_image_size_mb' && (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 100)) return res.status(400).json({ error: 'Invalid profile value.' });
       if (key === 'membership_expires_at' && value !== null && (!Number.isSafeInteger(value) || value < 0)) return res.status(400).json({ error: 'Invalid profile value.' });
       if (['display_name', 'display_name_en', 'ban_reason', 'location', 'company_logo', 'company_slogan', 'company_description', 'default_language'].includes(key) && value !== null && (typeof value !== 'string' || value.length > 4000 || (key === 'company_logo' && /^(data|blob):/i.test(value)))) return res.status(400).json({ error: 'Invalid profile value.' });

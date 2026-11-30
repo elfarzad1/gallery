@@ -168,27 +168,27 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
   return (
     <div className="space-y-3" dir={isFa ? 'rtl' : 'ltr'}>
       {error && (
-        <div role="alert" className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+        <div role="alert" className="p-2.5 rounded-xl bg-[#FAEAEA] border border-[#9E3333]/25 text-[#9E3333] text-xs font-bold">
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+        <div className="p-2.5 rounded-xl bg-[#E8F2EC] border border-[#2F684E]/25 text-[#2F684E] text-xs font-bold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
-      <div className="rounded-xl bg-white border border-[#dce4db] p-3 space-y-2.5">
+      <div className="rounded-xl bg-white border border-[#E2DBD0] p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Mail className="w-4 h-4 text-[#304b3d] shrink-0" />
+            <Mail className="w-4 h-4 text-[#9C7A54] shrink-0" />
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#5d6c64]">
+              <div className="text-[11px] font-bold text-[#6E675F]">
                 {isFa ? 'ایمیل حساب کاربری' : 'Account Email'}
               </div>
-              <div className="text-xs font-mono font-bold text-[#25332d] truncate" dir="ltr">
+              <div className="text-xs font-mono font-bold text-[#1C1B18] truncate" dir="ltr">
                 {hasUsableEmail ? user.email : isFa ? 'ثبت نشده' : 'Not set'}
               </div>
             </div>
@@ -198,8 +198,8 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
                 user.emailVerified
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                  ? 'bg-[#E8F2EC] text-[#2F684E] border-[#2F684E]/25'
+                  : 'bg-[#FAF1E2] text-[#A66E24] border-[#A66E24]/25'
               }`}
             >
               {user.emailVerified ? (
@@ -218,7 +218,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
         </div>
 
         {!localAuthMode ? (
-          <p className="text-[11px] text-[#5d6c64]">
+          <p className="text-[11px] text-[#6E675F]">
             {isFa
               ? 'تایید و تغییر ایمیل در حالت اتصال به پایگاه داده PostgreSQL و سرویس ایمیل فعال می‌شود.'
               : 'Email verification and change require PostgreSQL deployment mode.'}
@@ -230,7 +230,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                 type="button"
                 disabled={loading}
                 onClick={handleRequestVerify}
-                className="px-3 py-1.5 rounded-lg bg-[#304b3d] hover:bg-[#405f4d] text-white text-[11px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-[11px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isFa ? 'ارسال کد تایید ایمیل' : 'Send Verification Email'}
               </button>
@@ -245,7 +245,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                   setError(null);
                   setSuccessMessage(null);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#eef2ed] hover:bg-[#e1e9df] text-[#25332d] border border-[#dce4db] text-[11px] font-bold transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18] border border-[#D6CEC1] text-[11px] font-bold transition-colors cursor-pointer"
               >
                 {showChangeForm
                   ? isFa ? 'انصراف' : 'Cancel'
@@ -258,17 +258,17 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
         )}
 
         {localAuthMode && verifyStep === 'code' && (
-          <form onSubmit={handleConfirmVerify} className="space-y-2.5 pt-2 border-t border-[#edf2ea]">
+          <form onSubmit={handleConfirmVerify} className="space-y-2.5 pt-2 border-t border-[#E2DBD0]">
             {verifyDevHint && (
-              <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] flex items-center justify-between gap-2">
+              <div className="p-2 rounded-lg bg-[#FAF1E2] border border-[#A66E24]/30 text-[#1C1B18] text-[11px] flex items-center justify-between gap-2">
                 <span>{isFa ? 'کد آزمایشی (Dev Mode):' : 'Dev Verification Code:'}</span>
-                <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-amber-200" dir="ltr">
+                <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-[#D6CEC1]" dir="ltr">
                   {verifyDevHint}
                 </span>
               </div>
             )}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[#3a4a42] block">
+              <label className="text-[11px] font-bold text-[#1C1B18] block">
                 {isFa ? 'کد ۶ رقمی تایید ایمیل' : '6-Digit Email Verification Code'}
               </label>
               <input
@@ -279,7 +279,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(toAsciiDigits(e.target.value).replace(/\D/g, '').slice(0, 6))}
                 placeholder="— — — — — —"
-                className="w-full bg-[#f7f6f2] border border-[#dce4db] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                className="w-full bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]"
                 required
               />
             </div>
@@ -287,7 +287,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {isFa ? 'تایید ایمیل' : 'Verify Email'}
               </button>
@@ -295,7 +295,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                 type="button"
                 disabled={verifyCooldown > 0 || loading}
                 onClick={handleRequestVerify}
-                className="flex items-center gap-1 text-[11px] font-bold text-[#304b3d] disabled:opacity-40 cursor-pointer"
+                className="flex items-center gap-1 text-[11px] font-bold text-[#9C7A54] disabled:opacity-40 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>
@@ -309,15 +309,15 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
         )}
 
         {localAuthMode && showChangeForm && !isAdminLocked && (
-          <div className="pt-2 border-t border-[#edf2ea]">
+          <div className="pt-2 border-t border-[#E2DBD0]">
             {changeStep === 'input' ? (
               <form onSubmit={handleRequestEmailChange} className="space-y-2.5">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#3a4a42] block">
+                  <label className="text-[11px] font-bold text-[#1C1B18] block">
                     {isFa ? 'آدرس ایمیل جدید' : 'New Email Address'}
                   </label>
                   <div className="relative">
-                    <Mail className={`absolute top-2.5 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#6d7e75]`} />
+                    <Mail className={`absolute top-2.5 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#8A8177]`} />
                     <input
                       type="email"
                       value={newEmail}
@@ -325,18 +325,18 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                       placeholder="name@example.com"
                       dir="ltr"
                       required
-                      className={`w-full bg-[#f7f6f2] border border-[#dce4db] rounded-xl py-2 ${isFa ? 'pr-9 pl-3' : 'pl-9 pr-3'} text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d]`}
+                      className={`w-full bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl py-2 ${isFa ? 'pr-9 pl-3' : 'pl-9 pr-3'} text-xs text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]`}
                     />
                   </div>
                 </div>
 
                 {hasPassword && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#3a4a42] block">
+                    <label className="text-[11px] font-bold text-[#1C1B18] block">
                       {isFa ? 'رمز عبور فعلی (برای تایید هویت)' : 'Current Password'}
                     </label>
                     <div className="relative">
-                      <Lock className={`absolute top-2.5 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#6d7e75]`} />
+                      <Lock className={`absolute top-2.5 ${isFa ? 'right-3' : 'left-3'} w-4 h-4 text-[#8A8177]`} />
                       <input
                         type="password"
                         value={currentPassword}
@@ -344,7 +344,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                         placeholder="••••••••"
                         dir="ltr"
                         required
-                        className={`w-full bg-[#f7f6f2] border border-[#dce4db] rounded-xl py-2 ${isFa ? 'pr-9 pl-3' : 'pl-9 pr-3'} text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d]`}
+                        className={`w-full bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl py-2 ${isFa ? 'pr-9 pl-3' : 'pl-9 pr-3'} text-xs text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]`}
                       />
                     </div>
                   </div>
@@ -353,15 +353,15 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-xs font-bold disabled:opacity-50 cursor-pointer"
                 >
                   {isFa ? 'ارسال کد تایید به ایمیل جدید' : 'Send Code to New Email'}
                 </button>
               </form>
             ) : (
               <form onSubmit={handleVerifyEmailChange} className="space-y-2.5">
-                <div className="flex items-center justify-between text-[11px] bg-[#f7f6f2] rounded-xl px-3 py-2 border border-[#dce4db]">
-                  <span className="font-mono font-bold text-[#25332d]" dir="ltr">
+                <div className="flex items-center justify-between text-[11px] bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#E2DBD0]">
+                  <span className="font-mono font-bold text-[#1C1B18]" dir="ltr">
                     {changeMaskedEmail || newEmail}
                   </span>
                   <button
@@ -370,7 +370,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                       setChangeStep('input');
                       setChangeCode('');
                     }}
-                    className="flex items-center gap-1 font-bold text-[#304b3d] hover:underline cursor-pointer"
+                    className="flex items-center gap-1 font-bold text-[#9C7A54] hover:underline cursor-pointer"
                   >
                     <ArrowRight className="w-3 h-3" />
                     <span>{isFa ? 'ویرایش' : 'Edit'}</span>
@@ -378,16 +378,16 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                 </div>
 
                 {changeDevHint && (
-                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] flex items-center justify-between gap-2">
+                  <div className="p-2 rounded-lg bg-[#FAF1E2] border border-[#A66E24]/30 text-[#1C1B18] text-[11px] flex items-center justify-between gap-2">
                     <span>{isFa ? 'کد آزمایشی (Dev Mode):' : 'Dev Code:'}</span>
-                    <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-amber-200" dir="ltr">
+                    <span className="font-mono font-black tracking-widest bg-white px-2 py-0.5 rounded border border-[#D6CEC1]" dir="ltr">
                       {changeDevHint}
                     </span>
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#3a4a42] block">
+                  <label className="text-[11px] font-bold text-[#1C1B18] block">
                     {isFa ? 'کد تایید ۶ رقمی ایمیل جدید' : '6-Digit Confirmation Code'}
                   </label>
                   <input
@@ -398,7 +398,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                     value={changeCode}
                     onChange={(e) => setChangeCode(toAsciiDigits(e.target.value).replace(/\D/g, '').slice(0, 6))}
                     placeholder="— — — — — —"
-                    className="w-full bg-[#f7f6f2] border border-[#dce4db] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                    className="w-full bg-[#FAF8F4] border border-[#E2DBD0] rounded-xl py-2 px-3 text-center text-base font-mono font-black tracking-[0.4em] text-[#1C1B18] focus:outline-none focus:border-[#9C7A54]"
                     required
                   />
                 </div>
@@ -407,7 +407,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] text-xs font-bold disabled:opacity-50 cursor-pointer"
                   >
                     {isFa ? 'تایید و ذخیره ایمیل جدید' : 'Confirm New Email'}
                   </button>
@@ -415,7 +415,7 @@ export default function AccountEmailForm({ language }: AccountEmailFormProps) {
                     type="button"
                     disabled={changeCooldown > 0 || loading}
                     onClick={() => handleRequestEmailChange()}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#304b3d] disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1 text-[11px] font-bold text-[#9C7A54] disabled:opacity-40 cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>

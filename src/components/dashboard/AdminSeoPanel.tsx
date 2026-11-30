@@ -389,8 +389,8 @@ export default function AdminSeoPanel({
       }
       const preset = CATEGORY_SEO_DATA[cat.slug];
       const title = isFa
-        ? `${cat.nameFa} | ${preset?.titleFa || 'شبیه‌ساز دکوراسیون dotVisionX'}`
-        : `${cat.nameEn} | dotVisionX 3D Visualizer`;
+        ? `${cat.nameFa} | ${preset?.titleFa || 'گالری هنر dotVisionX'}`
+        : `${cat.nameEn} | dotVisionX Art Gallery`;
       const description =
         (isFa ? cat.descriptionFa : cat.descriptionEn) ||
         (isFa ? preset?.descFa : preset?.descEn) ||
@@ -423,11 +423,11 @@ export default function AdminSeoPanel({
           categoryName: '',
         };
       }
-      const title = isFa ? `گالری ${st.displayName} | پاساژ دکوراسیون dotVisionX` : `${st.displayNameEn || st.displayName} | dotVisionX`;
+      const title = isFa ? `گالری ${st.displayName} | گالری هنر dotVisionX` : `${st.displayNameEn || st.displayName} | dotVisionX`;
       const description = isFa
         ? `مشاهده ${st.productCount} اثر رسمی و شبیه‌سازی سه‌بعدی طرح‌های گالری ${st.displayName}.`
         : `Explore ${st.productCount} artworks from ${st.displayNameEn || st.displayName}.`;
-      const url = `${cleanBase}/store/${st.slug}`;
+      const url = `${cleanBase}/dotgallery/${st.slug}`;
       const schema = {
         '@context': 'https://schema.org',
         '@type': 'Store',
@@ -456,7 +456,7 @@ export default function AdminSeoPanel({
       const description = isFa
         ? `مشاهده سه‌بعدی و AR ${p.titleFa} از گالری ${p.sellerName || 'dotVisionX Prime'}${p.price != null ? ` · قیمت ${p.price.toLocaleString('fa-IR')} تومان` : ' · استعلام قیمت'}`
         : `3D & AR preview of ${p.titleEn || p.titleFa} by ${p.sellerName || 'dotVisionX Prime'}.`;
-      const url = `${cleanBase}/product/${p.id}`;
+      const url = `${cleanBase}/dotgallery/dotvisionx/${encodeURIComponent(p.categorySlug || 'rug')}/${encodeURIComponent(p.slug || p.id)}`;
       const schema = {
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -517,7 +517,7 @@ export default function AdminSeoPanel({
         headers,
         credentials: 'same-origin',
         body: JSON.stringify({
-          siteName: 'dotVisionX Wall & Floor Coverings',
+          siteName: 'dotVisionX Art Gallery',
           currentUrl: overview?.baseUrl || (typeof window !== 'undefined' ? window.location.origin : ''),
           pageTitle: entityPreview.title,
           metaDescription: entityPreview.description,
@@ -599,8 +599,8 @@ export default function AdminSeoPanel({
 
   if (loading && !overview) {
     return (
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-10 text-center text-xs text-[#64756d]">
-        <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#304b3d] mb-2" />
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-10 text-center text-xs text-[#6E675F]">
+        <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#9C7A54] mb-2" />
         <span>{isFa ? 'در حال واکشی اطلاعات زنده سئو از سرور و PostgreSQL...' : 'Fetching live SEO telemetry from PostgreSQL...'}</span>
       </div>
     );
@@ -608,13 +608,13 @@ export default function AdminSeoPanel({
 
   if (loadError && !overview) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
-        <AlertTriangle className="w-6 h-6 text-rose-600 mx-auto" />
-        <p className="text-xs font-bold text-rose-800">{loadError}</p>
+      <div className="rounded-2xl border border-[#9E3333]/30 bg-[#FAEAEA] p-6 text-center space-y-3">
+        <AlertTriangle className="w-6 h-6 text-[#9E3333] mx-auto" />
+        <p className="text-xs font-bold text-[#9E3333]">{loadError}</p>
         <button
           type="button"
           onClick={loadSeoOverview}
-          className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] text-white text-xs font-bold cursor-pointer"
+          className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] text-white text-xs font-bold cursor-pointer"
         >
           {isFa ? 'تلاش مجدد' : 'Retry'}
         </button>
@@ -636,9 +636,9 @@ export default function AdminSeoPanel({
   return (
     <div className="space-y-5">
       {loadError && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+        <div className="rounded-2xl border border-[#A66E24]/30 bg-[#FAF1E2]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#A66E24]">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#A66E24] shrink-0" />
             <span>
               {isFa
                 ? `وضعیت اتصال سرور سئو: ${loadError} (نمایش آمار کاتالوگ محلی فعال است)`
@@ -648,7 +648,7 @@ export default function AdminSeoPanel({
           <button
             type="button"
             onClick={loadSeoOverview}
-            className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+            className="rounded-lg border border-[#A66E24]/35 bg-white px-2.5 py-1 text-[11px] font-bold text-[#A66E24] hover:bg-[#FAF1E2] cursor-pointer"
           >
             {isFa ? 'تلاش مجدد' : 'Retry'}
           </button>
@@ -656,23 +656,23 @@ export default function AdminSeoPanel({
       )}
 
       {/* Header & Live Endpoints Bar */}
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
           <div>
-            <h3 className="text-sm font-black text-[#25332d] flex flex-wrap items-center gap-2">
-              <Globe className="w-4 h-4 text-[#304b3d]" />
+            <h3 className="text-sm font-black text-[#1C1B18] flex flex-wrap items-center gap-2">
+              <Globe className="w-4 h-4 text-[#9C7A54]" />
               <span>{isFa ? 'مرکز تخصصی سئو، ساختار Schema و پایش محتوا (متصل به Gemini)' : 'Dedicated Gemini SEO, Schema & Content Workspace'}</span>
               {overview?.geminiConfig && (
                 <span
                   className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-black ${
                     overview.geminiConfig.connected
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                      : 'border-amber-300 bg-amber-50 text-amber-800'
+                      ? 'border-[#2F684E]/35 bg-[#E8F2EC] text-[#2F684E]'
+                      : 'border-[#A66E24]/35 bg-[#FAF1E2] text-[#A66E24]'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      overview.geminiConfig.connected ? 'bg-emerald-600' : 'bg-amber-600'
+                      overview.geminiConfig.connected ? 'bg-[#2F684E]' : 'bg-[#A66E24]'
                     }`}
                   />
                   <span>
@@ -683,7 +683,7 @@ export default function AdminSeoPanel({
                 </span>
               )}
             </h3>
-            <p className="text-xs text-[#64756d] mt-0.5 tabular-nums">
+            <p className="text-xs text-[#6E675F] mt-0.5 tabular-nums">
               {isFa
                 ? `اتصال امن سمت سرور از طریق .env (GEMINI_API_KEY و GEMINI_SEO_MODEL) · آخرین بروزرسانی: ${overview ? new Date(overview.generatedAt).toLocaleTimeString('fa-IR') : '—'}`
                 : `Secure server-side .env Gemini integration · Updated: ${overview ? new Date(overview.generatedAt).toLocaleTimeString('en-US') : '—'}`}
@@ -695,7 +695,7 @@ export default function AdminSeoPanel({
               type="button"
               onClick={loadSeoOverview}
               disabled={loading}
-              className="min-h-10 px-3.5 py-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] hover:border-[#304b3d] text-xs font-bold text-[#25332d] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="min-h-10 px-3.5 py-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] hover:border-[#9C7A54] text-xs font-bold text-[#1C1B18] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{isFa ? 'بروزرسانی آمار زنده' : 'Refresh Live Data'}</span>
@@ -705,7 +705,7 @@ export default function AdminSeoPanel({
               type="button"
               onClick={handleRunAudit}
               disabled={auditLoading}
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <Sparkles className={`w-3.5 h-3.5 ${auditLoading ? 'animate-spin' : ''}`} />
               <span>{auditLoading ? (isFa ? 'در حال تحلیل با Gemini...' : 'Running Gemini Audit...') : isFa ? 'تحلیل هوشمند سئو با Gemini' : 'Run Gemini SEO Audit'}</span>
@@ -716,13 +716,13 @@ export default function AdminSeoPanel({
         {/* Real DB KPIs */}
         {metrics && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
-            <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5">
-              <span className="text-[11px] font-bold text-[#64756d] block">
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5">
+              <span className="text-[11px] font-bold text-[#6E675F] block">
                 {isFa ? 'آثار ایندکس‌شده / موجود' : 'Approved / In-Stock Artworks'}
               </span>
-              <div className="text-xl font-black text-[#25332d] mt-1">
+              <div className="text-xl font-black text-[#1C1B18] mt-1">
                 {metrics.approvedProducts.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
-                <span className="text-xs font-bold text-[#304b3d]">
+                <span className="text-xs font-bold text-[#9C7A54]">
                   ({metrics.inStockProducts.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'موجود' : 'in stock'})
                 </span>
               </div>
@@ -730,7 +730,7 @@ export default function AdminSeoPanel({
                 <button
                   type="button"
                   onClick={() => onNavigateToTab('moderation')}
-                  className="mt-1 text-[11px] font-bold text-amber-700 hover:underline cursor-pointer"
+                  className="mt-1 text-[11px] font-bold text-[#A66E24] hover:underline cursor-pointer"
                 >
                   {isFa
                     ? `${metrics.pendingProducts.toLocaleString('fa-IR')} اثر در صف تایید ←`
@@ -739,40 +739,40 @@ export default function AdminSeoPanel({
               )}
             </div>
 
-            <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5">
-              <span className="text-[11px] font-bold text-[#64756d] block">
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5">
+              <span className="text-[11px] font-bold text-[#6E675F] block">
                 {isFa ? 'گالری‌ها و دسته‌های فعال' : 'Active Galleries & Categories'}
               </span>
-              <div className="text-xl font-black text-[#25332d] mt-1">
+              <div className="text-xl font-black text-[#1C1B18] mt-1">
                 {metrics.activeStores.toLocaleString(isFa ? 'fa-IR' : 'en-US')}{' '}
-                <span className="text-xs font-bold text-[#64756d]">
+                <span className="text-xs font-bold text-[#6E675F]">
                   {isFa ? 'گالری · ' : 'galleries · '}
                   {metrics.activeCategories.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'دسته' : 'cats'}
                 </span>
               </div>
-              <span className="text-[11px] text-[#64756d] block mt-1">
+              <span className="text-[11px] text-[#6E675F] block mt-1">
                 {isFa
                   ? `${metrics.priceInquiryCategories.toLocaleString('fa-IR')} دسته در حالت استعلام قیمت`
                   : `${metrics.priceInquiryCategories} price-inquiry categories`}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5">
-              <span className="text-[11px] font-bold text-[#64756d] block">
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5">
+              <span className="text-[11px] font-bold text-[#6E675F] block">
                 {isFa ? 'آدرس‌های موجود در Sitemap' : 'Live Sitemap URLs'}
               </span>
-              <div className="text-xl font-black text-[#304b3d] mt-1">
+              <div className="text-xl font-black text-[#9C7A54] mt-1">
                 {(overview?.sitemapSummary.totalUrls ?? 0).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
               </div>
-              <span className="text-[11px] text-[#64756d] block mt-1">
+              <span className="text-[11px] text-[#6E675F] block mt-1">
                 {isFa
                   ? `${overview?.sitemapSummary.productUrls ?? 0} اثر · ${overview?.sitemapSummary.storeUrls ?? 0} گالری · ${metrics.articlesCount} مقاله`
                   : `${overview?.sitemapSummary.productUrls ?? 0} artworks · ${overview?.sitemapSummary.storeUrls ?? 0} galleries · ${metrics.articlesCount} articles`}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5">
-              <span className="text-[11px] font-bold text-[#64756d] block">
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5">
+              <span className="text-[11px] font-bold text-[#6E675F] block">
                 {isFa ? 'خروجی‌های استاندارد خزنده گوگل' : 'Live Crawler Endpoints'}
               </span>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -786,7 +786,7 @@ export default function AdminSeoPanel({
                     href={ep.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#dce4db] bg-white px-2.5 py-1 text-[11px] font-mono font-bold text-[#304b3d] hover:border-[#304b3d]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2DBD0] bg-white px-2.5 py-1 text-[11px] font-mono font-bold text-[#9C7A54] hover:border-[#9C7A54]"
                   >
                     <span>{ep.label}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -800,24 +800,24 @@ export default function AdminSeoPanel({
 
       {/* Live Content & Metadata Health Gaps */}
       {gaps && (
-        <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eceee9]">
+        <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2DBD0]">
             <div>
-              <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
+              <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
                 {totalGaps === 0 ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#285e3c]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#2F684E]" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  <AlertTriangle className="w-4 h-4 text-[#A66E24]" />
                 )}
                 <span>{isFa ? 'پایش واقعی نقایص متادیتا و سئو محتوا' : 'Live Metadata & Content Quality Gaps'}</span>
               </h4>
-              <p className="text-xs text-[#64756d] mt-0.5">
+              <p className="text-xs text-[#6E675F] mt-0.5">
                 {isFa
                   ? 'بررسی خودکار رکوردهای فعال دیتابیس برای یافتن فیلدهای خالی مؤثر بر سئو و ریچ‌اسنیپت گوگل'
                   : 'Real-time scan of approved catalog entities for missing SEO attributes.'}
               </p>
             </div>
-            <span className="rounded-full border border-[#dce4db] bg-[#f7f6f2] px-3 py-1 text-xs font-black text-[#25332d] tabular-nums">
+            <span className="rounded-full border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-1 text-xs font-black text-[#1C1B18] tabular-nums">
               {totalGaps === 0
                 ? isFa
                   ? 'بدون خطای متادیتا ✓'
@@ -870,14 +870,14 @@ export default function AdminSeoPanel({
               <div
                 key={item.label}
                 className={`rounded-xl border p-3.5 flex items-center justify-between gap-2 ${
-                  item.count > 0 ? 'border-amber-200 bg-amber-50/50' : 'border-[#dce4db] bg-[#fbfbf9]'
+                  item.count > 0 ? 'border-[#A66E24]/30 bg-[#FAF1E2]/60' : 'border-[#E2DBD0] bg-[#FAF8F4]'
                 }`}
               >
                 <div className="space-y-1">
-                  <span className="font-bold text-[#25332d] block">{item.label}</span>
+                  <span className="font-bold text-[#1C1B18] block">{item.label}</span>
                   <span
                     className={`text-sm font-black tabular-nums ${
-                      item.count > 0 ? 'text-amber-800' : 'text-[#285e3c]'
+                      item.count > 0 ? 'text-[#A66E24]' : 'text-[#2F684E]'
                     }`}
                   >
                     {item.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'مورد' : 'items'}
@@ -887,7 +887,7 @@ export default function AdminSeoPanel({
                   <button
                     type="button"
                     onClick={() => onNavigateToTab(item.actionTab)}
-                    className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer shrink-0"
+                    className="rounded-lg border border-[#A66E24]/35 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#A66E24] hover:bg-[#FAF1E2] cursor-pointer shrink-0"
                   >
                     {item.actionLabel}
                   </button>
@@ -902,17 +902,17 @@ export default function AdminSeoPanel({
       {overview && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left: Real Entity SERP + Schema JSON-LD */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eceee9]">
-              <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                <Search className="w-4 h-4 text-[#304b3d]" />
+          <div className="lg:col-span-7 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2DBD0]">
+              <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                <Search className="w-4 h-4 text-[#9C7A54]" />
                 <span>{isFa ? 'پیش‌نمایش واقعی در گوگل و Schema JSON-LD' : 'Live SERP & JSON-LD Schema Inspector'}</span>
               </h4>
               <button
                 type="button"
                 onClick={handleOptimizeMeta}
                 disabled={optimizingMeta}
-                className="min-h-9 px-3 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="min-h-9 px-3 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <Sparkles className={`w-3.5 h-3.5 ${optimizingMeta ? 'animate-spin' : ''}`} />
                 <span>
@@ -939,8 +939,8 @@ export default function AdminSeoPanel({
                   onClick={() => setEntityType(t.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
                     entityType === t.id
-                      ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                      : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                      ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                      : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                   }`}
                 >
                   {isFa ? t.fa : t.en}
@@ -952,7 +952,7 @@ export default function AdminSeoPanel({
               <select
                 value={selectedEntityId}
                 onChange={(e) => setSelectedEntityId(e.target.value)}
-                className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
               >
                 {entityType === 'category' &&
                   overview.entities.categories.map((c) => (
@@ -982,8 +982,8 @@ export default function AdminSeoPanel({
             )}
 
             {/* Google Search Result Card Preview */}
-            <div className="rounded-xl border border-[#e3e9e1] bg-[#fbfbf9] p-4 space-y-1.5" dir="ltr">
-              <div className="text-[11px] font-mono text-[#304b3d] truncate">{entityPreview.url}</div>
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-4 space-y-1.5" dir="ltr">
+              <div className="text-[11px] font-mono text-[#9C7A54] truncate">{entityPreview.url}</div>
               <div className="text-base font-black text-[#1a0dab] leading-snug" dir={isFa ? 'rtl' : 'ltr'}>
                 {entityPreview.title}
               </div>
@@ -994,54 +994,54 @@ export default function AdminSeoPanel({
 
             {/* Schema JSON-LD */}
             <div className="space-y-1.5">
-              <span className="text-xs font-bold text-[#4c5e56] flex items-center gap-1.5">
-                <FileCode2 className="w-3.5 h-3.5 text-[#304b3d]" />
+              <span className="text-xs font-bold text-[#6E675F] flex items-center gap-1.5">
+                <FileCode2 className="w-3.5 h-3.5 text-[#9C7A54]" />
                 <span>{isFa ? 'خروجی واقعی Schema JSON-LD برای این صفحه:' : 'Generated JSON-LD Schema:'}</span>
               </span>
               <pre
                 dir="ltr"
-                className="max-h-56 overflow-auto rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 text-[11px] font-mono text-[#25332d]"
+                className="max-h-56 overflow-auto rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 text-[11px] font-mono text-[#1C1B18]"
               >
                 {JSON.stringify(entityPreview.schema, null, 2)}
               </pre>
             </div>
 
             {optimizedMeta && (
-              <div className="rounded-xl border border-[#bdd1c3] bg-[#f2f8f4] p-4 space-y-2.5 text-xs">
+              <div className="rounded-xl border border-[#9C7A54]/35 bg-[#EFE5D8]/50 p-4 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-black text-[#243b2f] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#304b3d]" />
+                  <span className="font-black text-[#7D5F3E] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#9C7A54]" />
                     <span>{isFa ? 'خروجی بهینه‌شده Gemini برای گوگل' : 'Gemini Optimized SEO Tags'}</span>
                   </span>
                   {optimizedMeta.model && (
-                    <span className="font-mono text-[10px] text-[#304b3d] bg-white px-2 py-0.5 rounded-md border border-[#dce4db]">
+                    <span className="font-mono text-[10px] text-[#9C7A54] bg-white px-2 py-0.5 rounded-md border border-[#E2DBD0]">
                       {optimizedMeta.model}
                     </span>
                   )}
                 </div>
                 {optimizedMeta.optimizedTitleFa && (
                   <div>
-                    <span className="text-[10px] font-bold text-[#64756d] block">{isFa ? 'Title پیشنهادی (فارسی):' : 'Suggested Title (FA):'}</span>
+                    <span className="text-[10px] font-bold text-[#6E675F] block">{isFa ? 'Title پیشنهادی (فارسی):' : 'Suggested Title (FA):'}</span>
                     <p className="font-black text-[#1a0dab] mt-0.5">{optimizedMeta.optimizedTitleFa}</p>
                   </div>
                 )}
                 {optimizedMeta.metaDescriptionFa && (
                   <div>
-                    <span className="text-[10px] font-bold text-[#64756d] block">{isFa ? 'Meta Description (فارسی):' : 'Meta Description (FA):'}</span>
-                    <p className="text-[#25332d] leading-6 mt-0.5">{optimizedMeta.metaDescriptionFa}</p>
+                    <span className="text-[10px] font-bold text-[#6E675F] block">{isFa ? 'Meta Description (فارسی):' : 'Meta Description (FA):'}</span>
+                    <p className="text-[#1C1B18] leading-6 mt-0.5">{optimizedMeta.metaDescriptionFa}</p>
                   </div>
                 )}
                 {Array.isArray(optimizedMeta.focusKeywords) && optimizedMeta.focusKeywords.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {optimizedMeta.focusKeywords.map((kw, idx) => (
-                      <span key={idx} className="rounded-lg bg-white border border-[#dce4db] px-2 py-0.5 text-[11px] font-bold text-[#304b3d]">
+                      <span key={idx} className="rounded-lg bg-white border border-[#E2DBD0] px-2 py-0.5 text-[11px] font-bold text-[#9C7A54]">
                         #{kw}
                       </span>
                     ))}
                   </div>
                 )}
                 {Array.isArray(optimizedMeta.improvementNotesFa) && optimizedMeta.improvementNotesFa.length > 0 && (
-                  <ul className="list-disc list-inside text-[11px] text-[#4c5e56] space-y-0.5 pt-1">
+                  <ul className="list-disc list-inside text-[11px] text-[#6E675F] space-y-0.5 pt-1">
                     {optimizedMeta.improvementNotesFa.map((note, idx) => (
                       <li key={idx}>{note}</li>
                     ))}
@@ -1053,31 +1053,31 @@ export default function AdminSeoPanel({
 
           {/* Right: Live Sitemap Sample, Robots.txt & SEO Article Publisher */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-              <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#304b3d]" />
+            <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+              <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#9C7A54]" />
                 <span>{isFa ? 'وضعیت خروجی Robots.txt و نمونه URLهای Sitemap' : 'Live robots.txt & Sitemap URLs'}</span>
               </h4>
 
               <pre
                 dir="ltr"
-                className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 text-[11px] font-mono text-[#25332d] overflow-x-auto"
+                className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 text-[11px] font-mono text-[#1C1B18] overflow-x-auto"
               >
                 {overview.robotsText}
               </pre>
 
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold text-[#4c5e56] block">
+                <span className="text-[11px] font-bold text-[#6E675F] block">
                   {isFa ? 'نمونه URLهای تاییدشده در Sitemap زنده:' : 'Verified live Sitemap URLs:'}
                 </span>
                 <div className="max-h-40 overflow-y-auto space-y-1" dir="ltr">
                   {overview.sitemapSummary.sampleUrls.map((u) => (
                     <div
                       key={u.loc}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#eceee9] bg-[#fbfbf9] px-2.5 py-1.5 text-[11px] font-mono"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#E2DBD0] bg-[#FAF8F4] px-2.5 py-1.5 text-[11px] font-mono"
                     >
-                      <span className="truncate text-[#25332d]">{u.loc}</span>
-                      <span className="text-[#304b3d] font-bold shrink-0">p:{u.priority}</span>
+                      <span className="truncate text-[#1C1B18]">{u.loc}</span>
+                      <span className="text-[#9C7A54] font-bold shrink-0">p:{u.priority}</span>
                     </div>
                   ))}
                 </div>
@@ -1085,10 +1085,10 @@ export default function AdminSeoPanel({
             </div>
 
             {/* Publish Real SEO Magazine Article */}
-            <form onSubmit={handleCreateSeoArticle} className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-3">
-              <h4 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#304b3d]" />
-                <span>{isFa ? 'انتشار مقاله تخصصی مجله دکوراسیون (ثبت واقعی در RSS و Sitemap)' : 'Publish Indexed SEO Article'}</span>
+            <form onSubmit={handleCreateSeoArticle} className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-3">
+              <h4 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                <Tag className="w-4 h-4 text-[#9C7A54]" />
+                <span>{isFa ? 'انتشار مقاله تخصصی مجله گالری هنر (ثبت واقعی در RSS و Sitemap)' : 'Publish Indexed SEO Article'}</span>
               </h4>
               <input
                 type="text"
@@ -1096,13 +1096,13 @@ export default function AdminSeoPanel({
                 value={articleTopic}
                 onChange={(e) => setArticleTopic(e.target.value)}
                 placeholder={isFa ? 'مثال: راهنمای انتخاب آثار هنری برای خانه' : 'e.g. A Guide to Choosing Art for Your Home'}
-                className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
               />
               <div className="flex items-center gap-2">
                 <select
                   value={articleCategory}
                   onChange={(e) => setArticleCategory(e.target.value)}
-                  className="flex-1 min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d]"
+                  className="flex-1 min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18]"
                 >
                   {categories.map((cat) => (
                     <option key={cat.slug} value={cat.slug}>
@@ -1113,7 +1113,7 @@ export default function AdminSeoPanel({
                 <button
                   type="submit"
                   disabled={articleGenerating || !articleTopic.trim()}
-                  className="min-h-10 px-4 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                  className="min-h-10 px-4 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   {articleGenerating ? (isFa ? 'در حال تولید...' : 'Generating...') : isFa ? 'تولید و انتشار' : 'Generate & Publish'}
                 </button>
@@ -1125,18 +1125,18 @@ export default function AdminSeoPanel({
 
       {/* Live Audit Report Results */}
       {auditReport && (
-        <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+        <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
             <div>
-              <h4 className="text-sm font-black text-[#25332d]">
+              <h4 className="text-sm font-black text-[#1C1B18]">
                 {isFa ? 'گزارش تحلیل تخصصی سئو (مبتنی بر داده‌های سرور)' : 'Server-Backed Technical SEO Audit Report'}
               </h4>
-              {auditReport.summaryFa && <p className="text-xs text-[#4c5e56] mt-1 leading-6">{auditReport.summaryFa}</p>}
+              {auditReport.summaryFa && <p className="text-xs text-[#6E675F] mt-1 leading-6">{auditReport.summaryFa}</p>}
             </div>
             {typeof auditReport.healthScore === 'number' && (
-              <div className="rounded-2xl border border-[#bdd1c3] bg-[#edf5ef] px-4 py-2 text-center tabular-nums">
-                <span className="text-[10px] font-bold text-[#285e3c] block">{isFa ? 'امتیاز سلامت سئو' : 'SEO Score'}</span>
-                <span className="text-xl font-black text-[#285e3c]">
+              <div className="rounded-2xl border border-[#2F684E]/30 bg-[#E8F2EC] px-4 py-2 text-center tabular-nums">
+                <span className="text-[10px] font-bold text-[#2F684E] block">{isFa ? 'امتیاز سلامت سئو' : 'SEO Score'}</span>
+                <span className="text-xl font-black text-[#2F684E]">
                   {auditReport.healthScore.toLocaleString(isFa ? 'fa-IR' : 'en-US')} / {isFa ? '۱۰۰' : '100'}
                 </span>
               </div>
@@ -1146,14 +1146,14 @@ export default function AdminSeoPanel({
           {Array.isArray(auditReport.technicalChecklist) && auditReport.technicalChecklist.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {auditReport.technicalChecklist.map((item, idx) => (
-                <div key={idx} className="rounded-xl border border-[#dce4db] bg-[#fbfbf9] p-3 text-xs space-y-1">
-                  <div className="flex items-center justify-between gap-2 font-black text-[#25332d]">
+                <div key={idx} className="rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2 font-black text-[#1C1B18]">
                     <span>{item.title}</span>
-                    <span className="text-[10px] rounded-md bg-[#eef3ec] px-2 py-0.5 text-[#304b3d]">
+                    <span className="text-[10px] rounded-md bg-[#EFEAE0] px-2 py-0.5 text-[#9C7A54]">
                       {item.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#64756d] leading-5">{item.detail}</p>
+                  <p className="text-[11px] text-[#6E675F] leading-5">{item.detail}</p>
                 </div>
               ))}
             </div>
@@ -1161,15 +1161,15 @@ export default function AdminSeoPanel({
 
           {Array.isArray(auditReport.keywordStrategy) && auditReport.keywordStrategy.length > 0 && (
             <div className="space-y-2">
-              <h5 className="text-xs font-black text-[#25332d]">{isFa ? 'کلمات کلیدی پیشنهادی برای صفحات فعلی' : 'Target Keyword Strategy'}</h5>
+              <h5 className="text-xs font-black text-[#1C1B18]">{isFa ? 'کلمات کلیدی پیشنهادی برای صفحات فعلی' : 'Target Keyword Strategy'}</h5>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {auditReport.keywordStrategy.map((kw, idx) => (
-                  <div key={idx} className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 text-[11px] space-y-1">
-                    <div className="font-black text-[#25332d]">{kw.keyword}</div>
-                    <div className="text-[#64756d]">
-                      {kw.intent} · <span className="font-bold text-[#304b3d]">{kw.volumeEstimate}</span>
+                  <div key={idx} className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 text-[11px] space-y-1">
+                    <div className="font-black text-[#1C1B18]">{kw.keyword}</div>
+                    <div className="text-[#6E675F]">
+                      {kw.intent} · <span className="font-bold text-[#9C7A54]">{kw.volumeEstimate}</span>
                     </div>
-                    <div className="font-mono text-[10px] text-[#4c5e56]" dir="ltr">
+                    <div className="font-mono text-[10px] text-[#6E675F]" dir="ltr">
                       {kw.targetPage}
                     </div>
                   </div>
@@ -1179,9 +1179,9 @@ export default function AdminSeoPanel({
           )}
 
           {Array.isArray(auditReport.next24hActionPlan) && auditReport.next24hActionPlan.length > 0 && (
-            <div className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3.5 space-y-1.5 text-xs">
-              <span className="font-black text-[#25332d] block">{isFa ? 'اقدامات اولویت‌دار بعدی:' : 'Priority Next Actions:'}</span>
-              <ul className="list-disc list-inside space-y-1 text-[#4c5e56]">
+            <div className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3.5 space-y-1.5 text-xs">
+              <span className="font-black text-[#1C1B18] block">{isFa ? 'اقدامات اولویت‌دار بعدی:' : 'Priority Next Actions:'}</span>
+              <ul className="list-disc list-inside space-y-1 text-[#6E675F]">
                 {auditReport.next24hActionPlan.map((step, idx) => (
                   <li key={idx}>{step}</li>
                 ))}

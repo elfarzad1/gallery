@@ -27,25 +27,20 @@ export function generateAutoTags(
 
   // Add category tags based on core AR engine baseType
   if (baseCategory === 'rug') {
-    tags.add('کفپوش_تکرارنشدنی');
-    tags.add('فرش');
-    tags.add('rug');
-    tags.add('flooring_unrepeatable');
-  } else if (baseCategory === 'floor-covering') {
-    tags.add('کفپوش_تکرارشدنی');
-    tags.add('کفپوش');
-    tags.add('flooring_repeatable');
-    tags.add('tiles');
+    tags.add('هنر_کف');
+    tags.add('اثر_هنری');
+    tags.add('floor_art');
+    tags.add('artwork');
   } else if (baseCategory === 'table-rug') {
-    tags.add('دیوارپوش_تکرارنشدنی');
-    tags.add('تابلو_فرش');
-    tags.add('wallcovering_unrepeatable');
-    tags.add('pictorial_carpet');
-  } else if (baseCategory === 'wall-covering') {
-    tags.add('دیوارپوش_تکرارشدنی');
-    tags.add('کاغذ_دیواری');
-    tags.add('wallcovering_repeatable');
-    tags.add('wallpaper');
+    tags.add('هنر_دیواری');
+    tags.add('تابلوی_هنری');
+    tags.add('wall_art');
+    tags.add('framed_artwork');
+  } else if (baseCategory === 'sculpture') {
+    tags.add('مجسمه');
+    tags.add('آثار_حجمی');
+    tags.add('sculpture');
+    tags.add('3d_art');
   }
 
   // Material tags
@@ -63,15 +58,23 @@ export function generateAutoTags(
       tags.add('wool');
       tags.add('طبیعی');
     }
+    if (matLow.includes('bronze') || matLow.includes('برنز')) {
+      tags.add('برنز');
+      tags.add('bronze');
+      tags.add('فلز');
+    }
+    if (matLow.includes('ceramic') || matLow.includes('سرامیک') || matLow.includes('سفال')) {
+      tags.add('سرامیک');
+      tags.add('ceramic');
+    }
     if (matLow.includes('stone') || matLow.includes('سنگ')) {
       tags.add('سنگ');
       tags.add('stone');
       tags.add('معدنی');
     }
-    if (matLow.includes('wood') || matLow.includes('چوب') || matLow.includes('parquet')) {
+    if (matLow.includes('wood') || matLow.includes('چوب')) {
       tags.add('چوب');
       tags.add('wood');
-      tags.add('پارکت');
     }
   }
 

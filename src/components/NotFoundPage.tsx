@@ -22,33 +22,33 @@ export default function NotFoundPage({
   const copyMap: Record<NotFoundReason, { titleFa: string; descFa: string; titleEn: string; descEn: string }> = {
     page: {
       titleFa: '۴۰۴ — صفحه یا مسیر مورد نظر یافت نشد',
-      descFa: 'آدرس واردشده در وب‌سایت dotVisionX وجود ندارد یا جابجا شده است. می‌توانید از مسیرهای زیر به صفحه اصلی یا پاساژ دکوراسیون برگردید.',
+      descFa: 'آدرس واردشده در گالری هنر dotVisionX وجود ندارد یا جابجا شده است. می‌توانید از مسیرهای زیر به صفحه نخست گالری یا کاتالوگ آثار برگردید.',
       titleEn: '404 — Page Not Found',
-      descEn: 'The requested URL does not exist on dotVisionX or may have moved.',
+      descEn: 'The requested URL does not exist on dotVisionX Art Gallery or may have moved.',
     },
     product: {
-      titleFa: '۴۰۴ — محصول مورد نظر یافت نشد',
-      descFa: 'این محصول ممکن است حذف شده، هنوز تایید نهایی نشده یا غرفه عرضه‌کننده آن در حال حاضر غیرفعال باشد.',
-      titleEn: '404 — Product Not Available',
-      descEn: 'This product was removed, is awaiting approval, or its storefront is currently unavailable.',
+      titleFa: '۴۰۴ — اثر هنری مورد نظر یافت نشد',
+      descFa: 'این اثر ممکن است برداشته شده، هنوز تایید نهایی نشده یا صفحه هنرمند آن در حال حاضر غیرفعال باشد.',
+      titleEn: '404 — Artwork Not Available',
+      descEn: 'This artwork was removed, is awaiting approval, or its artist page is currently unavailable.',
     },
     store: {
-      titleFa: '۴۰۴ — غرفه یا فروشگاه یافت نشد',
-      descFa: 'غرفه مورد نظر نامعتبر است یا فعالیت آن موقتاً معلق شده است.',
-      titleEn: '404 — Storefront Not Found',
-      descEn: 'This partner storefront could not be found or is currently suspended.',
+      titleFa: '۴۰۴ — هنرمند یا نگارخانه یافت نشد',
+      descFa: 'صفحه هنرمند یا نگارخانه مورد نظر نامعتبر است یا فعالیت آن موقتاً معلق شده است.',
+      titleEn: '404 — Artist Gallery Not Found',
+      descEn: 'This artist gallery could not be found or is currently suspended.',
     },
     category: {
-      titleFa: '۴۰۴ — دسته‌بندی مورد نظر یافت نشد',
-      descFa: 'شناسه دسته‌بندی واردشده معتبر نیست یا غیرفعال شده است.',
-      titleEn: '404 — Category Not Found',
-      descEn: 'The requested category does not exist or is inactive.',
+      titleFa: '۴۰۴ — بخش یا کالکشن مورد نظر یافت نشد',
+      descFa: 'شناسه بخش واردشده معتبر نیست یا غیرفعال شده است.',
+      titleEn: '404 — Collection Not Found',
+      descEn: 'The requested collection does not exist or is inactive.',
     },
     article: {
       titleFa: '۴۰۴ — مقاله مورد نظر یافت نشد',
-      descFa: 'این مقاله در مجله تخصصی dotVisionX یافت نشد یا حذف شده است.',
+      descFa: 'این یادداشت یا مقاله در مجله هنری dotVisionX یافت نشد یا حذف شده است.',
       titleEn: '404 — Article Not Found',
-      descEn: 'The requested magazine article could not be found.',
+      descEn: 'The requested editorial article could not be found.',
     },
   };
 
@@ -61,7 +61,7 @@ export default function NotFoundPage({
   };
 
   return (
-    <div dir={isFa ? 'rtl' : 'ltr'} className="min-h-screen bg-[#f7f6f2] text-[#25332d] flex flex-col pb-28">
+    <div dir={isFa ? 'rtl' : 'ltr'} className="min-h-screen bg-[#F7F4EE] text-[#1C1B18] flex flex-col pb-28">
       <SEO
         title={`${isFa ? copy.titleFa : copy.titleEn} | dotVisionX`}
         description={isFa ? copy.descFa : copy.descEn}
@@ -69,7 +69,7 @@ export default function NotFoundPage({
         language={language}
       />
 
-      <header className="border-b border-[#e6e9e2] bg-[#f7f6f2]">
+      <header className="border-b border-[#E2DBD0] bg-[#F7F4EE]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
           <a
             href="/"
@@ -78,9 +78,9 @@ export default function NotFoundPage({
           >
             <img
               src={dotVisionXLogo}
-              alt="لوگوی dotVisionX"
+              alt="لوگوی گالری هنر dotVisionX"
               referrerPolicy="no-referrer"
-              className="h-10 w-10 rounded-full object-cover border border-[#dce4db]"
+              className="h-10 w-10 rounded-full object-cover border border-[#E2DBD0]"
             />
             <span>dotVisionX</span>
           </a>
@@ -88,7 +88,7 @@ export default function NotFoundPage({
           <a
             href="/dotgallery"
             onClick={(e) => handleLinkClick('/dotgallery', e)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#304b3d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#243b2f]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#2B2623] px-4 py-2 text-xs font-bold text-[#F7F4EE] transition hover:bg-[#171412]"
           >
             <span>{isFa ? 'ورود به دات‌گالری' : 'Dotgallery'}</span>
             <ArrowLeft size={15} />
@@ -97,15 +97,15 @@ export default function NotFoundPage({
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 py-14">
-        <div className="w-full max-w-xl rounded-[28px] border border-[#dce4db] bg-white p-8 sm:p-11 text-center space-y-6">
-          <p className="text-5xl sm:text-6xl font-black tracking-tight text-[#304b3d] tabular-nums" dir="ltr">
+        <div className="w-full max-w-xl rounded-[28px] border border-[#E2DBD0] bg-white p-8 sm:p-11 text-center space-y-6">
+          <p className="text-5xl sm:text-6xl font-black tracking-tight text-[#9C7A54] tabular-nums" dir="ltr">
             404
           </p>
           <div className="space-y-2.5">
-            <h1 className="text-xl sm:text-2xl font-black text-[#1f2d27]">
+            <h1 className="text-xl sm:text-2xl font-black text-[#1C1B18]">
               {isFa ? copy.titleFa : copy.titleEn}
             </h1>
-            <p className="text-xs sm:text-sm leading-7 text-[#5d6e65]">
+            <p className="text-xs sm:text-sm leading-7 text-[#6E675F]">
               {isFa ? copy.descFa : copy.descEn}
             </p>
           </div>
@@ -114,34 +114,34 @@ export default function NotFoundPage({
             <a
               href="/dotgallery"
               onClick={(e) => handleLinkClick('/dotgallery', e)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#304b3d] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#243b2f]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#2B2623] px-5 py-2.5 text-xs font-bold text-[#F7F4EE] transition hover:bg-[#171412]"
             >
               <Store size={15} />
-              <span>{isFa ? 'دات‌گالری · پاساژ دکوراسیون' : 'Dotgallery'}</span>
+              <span>{isFa ? 'دات‌گالری · کاتالوگ آثار' : 'Dotgallery'}</span>
             </a>
 
             <a
               href="/"
               onClick={(e) => handleLinkClick('/', e)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-5 py-2.5 text-xs font-bold text-[#25332d] transition hover:border-[#304b3d]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E2DBD0] bg-[#EFEAE0] px-5 py-2.5 text-xs font-bold text-[#1C1B18] transition hover:border-[#9C7A54]"
             >
               <Home size={15} />
-              <span>{isFa ? 'صفحه اصلی' : 'Home'}</span>
+              <span>{isFa ? 'نخست گالری' : 'Home'}</span>
             </a>
 
             <a
               href="/blog"
               onClick={(e) => handleLinkClick('/blog', e)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce4db] bg-white px-5 py-2.5 text-xs font-bold text-[#25332d] transition hover:border-[#304b3d]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E2DBD0] bg-white px-5 py-2.5 text-xs font-bold text-[#1C1B18] transition hover:border-[#9C7A54]"
             >
               <BookOpen size={15} />
-              <span>{isFa ? 'مجله dotVisionX' : 'Blog'}</span>
+              <span>{isFa ? 'مجله هنر و کیوریشن' : 'Editorial'}</span>
             </a>
 
             <a
               href="/dotgallery/studio"
               onClick={(e) => handleLinkClick('/dotgallery/studio', e)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce4db] bg-white px-5 py-2.5 text-xs font-bold text-[#25332d] transition hover:border-[#304b3d]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E2DBD0] bg-white px-5 py-2.5 text-xs font-bold text-[#1C1B18] transition hover:border-[#9C7A54]"
             >
               <Compass size={15} />
               <span>{isFa ? 'استودیو ۳بعدی' : '3D Studio'}</span>

@@ -1,11 +1,45 @@
 import express from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import type { Pool, PoolClient } from 'pg';
 import { localSessionToken } from './localAuthRoutes';
 import { resolveLocalSession } from './localAuth';
 
-const productFields = ['title_fa', 'title_en', 'description_fa', 'description_en', 'image_url', 'category', 'category_slug', 'collection_id', 'tags', 'color', 'material', 'price', 'width', 'height', 'stock_status', 'out_of_stock_at', 'renewal_deadline_at', 'has_nudity', 'discount_percent', 'discount_starts_at', 'discount_ends_at', 'discount_updated_at', 'unit_label_fa', 'unit_label_en', 'max_order_qty', 'size_variants'];
+const productFields = ['title_fa', 'title_en', 'description_fa', 'description_en', 'image_url', 'glb_file_url', 'glb_file_size_bytes', 'category', 'category_slug', 'collection_id', 'tags', 'color', 'material', 'price', 'width', 'height', 'stock_status', 'out_of_stock_at', 'renewal_deadline_at', 'has_nudity', 'discount_percent', 'discount_starts_at', 'discount_ends_at', 'discount_updated_at', 'unit_label_fa', 'unit_label_en', 'max_order_qty', 'size_variants'];
 const collectionFields = ['name_fa', 'name_en', 'slug', 'description', 'sort_order', 'discount_percent', 'discount_starts_at', 'discount_ends_at', 'discount_updated_at'];
+const SAFE_MEDIA_GLB_RE = /^\/media\/([a-zA-Z0-9_-]{1,100})\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.glb)$/i;
+const SAFE_PUBLIC_GLB_RE = /^\/models\/([a-zA-Z0-9._-]+\.glb)$/i;
+
+async function resolveAuthoritativeGlbSizeBytes(glbUrl: string | null | undefined, clientSize?: number | null): Promise<number | null> {
+  if (!glbUrl || typeof glbUrl !== 'string') return null;
+  const trimmed = glbUrl.trim();
+  const dataDir = process.env.APP_DATA_DIR ? path.resolve(process.env.APP_DATA_DIR) : path.join(process.cwd(), '.local-data');
+  const mediaMatch = trimmed.match(SAFE_MEDIA_GLB_RE);
+  if (mediaMatch) {
+    const uploadsRoot = path.resolve(dataDir, 'uploads');
+    const resolved = path.resolve(uploadsRoot, mediaMatch[1], mediaMatch[2]);
+    if (resolved.startsWith(uploadsRoot + path.sep)) {
+      const stat = await fs.stat(resolved).catch(() => null);
+      if (stat && stat.isFile()) return stat.size;
+    }
+    return null;
+  }
+  const publicMatch = trimmed.match(SAFE_PUBLIC_GLB_RE);
+  if (publicMatch) {
+    const modelsRoot = path.resolve(process.cwd(), 'public', 'models');
+    const resolved = path.resolve(modelsRoot, publicMatch[1]);
+    if (resolved.startsWith(modelsRoot + path.sep)) {
+      const stat = await fs.stat(resolved).catch(() => null);
+      if (stat && stat.isFile()) return stat.size;
+    }
+    return null;
+  }
+  if (/^https:\/\//i.test(trimmed) && typeof clientSize === 'number' && Number.isSafeInteger(clientSize) && clientSize > 0) {
+    return clientSize;
+  }
+  return null;
+}
 
 const ARABIC_TO_PERSIAN_TITLE_CHARS: Record<string, string> = {
   'ي': 'ی',
@@ -49,11 +83,17 @@ function normalizeIncomingDiscountFields(data: Record<string, any>) {
 
 function validProduct(data: any): boolean {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  for (const key of ['title_fa', 'title_en', 'description_fa', 'description_en', 'image_url', 'category', 'category_slug', 'color', 'material']) {
+  for (const key of ['title_fa', 'title_en', 'description_fa', 'description_en', 'image_url', 'glb_file_url', 'category', 'category_slug', 'color', 'material']) {
     if (key in data && data[key] !== null && (typeof data[key] !== 'string' || data[key].length > 4000)) return false;
   }
   for (const key of ['title_fa', 'title_en', 'category', 'color', 'material']) if (key in data && (typeof data[key] !== 'string' || !data[key].trim())) return false;
   if ('image_url' in data && (!data.image_url || /^(data|blob):/i.test(data.image_url))) return false;
+  if ('glb_file_url' in data && data.glb_file_url !== null) {
+    if (typeof data.glb_file_url !== 'string' || /^(data|blob):/i.test(data.glb_file_url)) return false;
+    const g = data.glb_file_url.trim();
+    if (g && !SAFE_MEDIA_GLB_RE.test(g) && !SAFE_PUBLIC_GLB_RE.test(g) && !/^https:\/\//i.test(g)) return false;
+  }
+  if ('glb_file_size_bytes' in data && data.glb_file_size_bytes !== null && (!Number.isSafeInteger(data.glb_file_size_bytes) || data.glb_file_size_bytes < 0 || data.glb_file_size_bytes > 100 * 1024 * 1024)) return false;
   if ('price' in data && data.price !== null && (!Number.isSafeInteger(data.price) || data.price < 0)) return false;
   if ('tags' in data && (!Array.isArray(data.tags) || data.tags.length > 100 || data.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 100))) return false;
   if ('stock_status' in data && !['in_stock', 'out_of_stock_renewable', 'out_of_stock_permanent'].includes(data.stock_status)) return false;
@@ -98,7 +138,7 @@ async function checkCollection(client: PoolClient, collectionId: unknown, seller
 async function checkCategory(client: PoolClient, slug: string, base: string) {
   const result = await client.query('SELECT base_type, is_active FROM public.categories WHERE slug = $1', [slug]);
   if (result.rowCount) return result.rows[0].is_active && result.rows[0].base_type === base;
-  return ['rug', 'table-rug', 'floor-covering', 'wall-covering'].includes(slug) && slug === base;
+  return ['rug', 'table-rug', 'sculpture'].includes(slug) && slug === base;
 }
 
 function categoryAllowed(profile: any, slug: string) {
@@ -190,9 +230,57 @@ export function localCatalogRouter(pool: Pool) {
       const user = await client.query('SELECT * FROM public.users WHERE uid = $1 FOR UPDATE', [owner]);
       if (!user.rowCount || !['seller', 'admin'].includes(user.rows[0].role)) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Invalid product owner.' }); }
       const profile = user.rows[0];
+      const isSculpture = data.category === 'sculpture';
+      if (isSculpture) {
+        if (!data.glb_file_url || !String(data.glb_file_url).trim()) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'برای ثبت مجسمه واقعیت افزوده، فایل استاندارد GLB الزامی است.' });
+        }
+        const computedBytes = await resolveAuthoritativeGlbSizeBytes(data.glb_file_url, data.glb_file_size_bytes);
+        if (computedBytes == null) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'فایل GLB انتخابی یافت نشد یا معتبر نیست.' });
+        }
+        data.glb_file_size_bytes = computedBytes;
+      } else {
+        data.glb_file_url = null;
+        data.glb_file_size_bytes = null;
+      }
       if (actor.role === 'seller') {
-        const count = await client.query('SELECT count(*)::int AS count FROM public.products WHERE seller_id = $1', [owner]);
-        if ((profile.membership_expires_at && Number(profile.membership_expires_at) < Date.now()) || count.rows[0].count >= profile.upload_limit || !categoryAllowed(profile, data.category_slug || data.category) || (data.image_url.startsWith('/media/') && !data.image_url.startsWith(`/media/${actor.uid}/`))) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Product permission or limit exceeded.' }); }
+        if (profile.membership_expires_at && Number(profile.membership_expires_at) < Date.now()) {
+          await client.query('ROLLBACK');
+          return res.status(403).json({ error: 'اعتبار عضویت گالری شما به پایان رسیده است.' });
+        }
+        if (data.image_url.startsWith('/media/') && !data.image_url.startsWith(`/media/${actor.uid}/`)) {
+          await client.query('ROLLBACK');
+          return res.status(403).json({ error: 'مسیر فایل تصویر با حساب شما مطابقت ندارد.' });
+        }
+        if (data.glb_file_url && String(data.glb_file_url).startsWith('/media/') && !String(data.glb_file_url).startsWith(`/media/${actor.uid}/`)) {
+          await client.query('ROLLBACK');
+          return res.status(403).json({ error: 'مسیر فایل GLB با حساب شما مطابقت ندارد.' });
+        }
+        if (isSculpture) {
+          const limit = Number(profile.sculpture_ar_limit || 0);
+          if (!profile.sculpture_ar_enabled || limit <= 0) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: 'قابلیت آپلود مجسمه واقعیت افزوده (GLB) برای حساب شما فعال نشده است.' });
+          }
+          const sculptureCountRes = await client.query("SELECT count(*)::int AS count FROM public.products WHERE seller_id = $1 AND category = 'sculpture'", [owner]);
+          if (sculptureCountRes.rows[0].count >= limit) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: `سقف مجاز ثبت مجسمه سه‌بعدی شما (${limit} اثر) تکمیل شده است.` });
+          }
+        } else {
+          if (!categoryAllowed(profile, data.category_slug || data.category)) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: 'دسترسی ثبت اثر در این دسته‌بندی برای گالری شما فعال نیست.' });
+          }
+          const regularCountRes = await client.query("SELECT count(*)::int AS count FROM public.products WHERE seller_id = $1 AND category <> 'sculpture'", [owner]);
+          if (regularCountRes.rows[0].count >= profile.upload_limit) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: `سقف مجاز ثبت آثار گالری شما (${profile.upload_limit} اثر) تکمیل شده است.` });
+          }
+        }
       }
       const nextFaKey = normalizeProductTitleKey(data.title_fa);
       const nextEnKey = normalizeProductTitleKey(data.title_en);
@@ -260,6 +348,25 @@ export function localCatalogRouter(pool: Pool) {
       const category = data.category ?? product.category;
       const categorySlug = data.category_slug ?? product.category_slug ?? category;
       if (('category' in data || 'category_slug' in data) && !await checkCategory(client, categorySlug, category)) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Invalid category.' }); }
+      const nextIsSculpture = category === 'sculpture';
+      if (nextIsSculpture) {
+        const nextGlbUrl = 'glb_file_url' in data ? data.glb_file_url : product.glb_file_url;
+        if (!nextGlbUrl || !String(nextGlbUrl).trim()) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'برای اثر مجسمه، وجود فایل سه‌بعدی GLB الزامی است.' });
+        }
+        if ('glb_file_url' in data) {
+          const computedBytes = await resolveAuthoritativeGlbSizeBytes(nextGlbUrl, data.glb_file_size_bytes);
+          if (computedBytes == null) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'فایل GLB انتخابی یافت نشد یا معتبر نیست.' });
+          }
+          data.glb_file_size_bytes = computedBytes;
+        }
+      } else if ('category' in data) {
+        data.glb_file_url = null;
+        data.glb_file_size_bytes = null;
+      }
       if (data.stock_status === 'in_stock' && product.stock_status !== 'in_stock' && (!('price' in data) || data.price === null)) {
         const catRes = await client.query('SELECT price_inquiry_only FROM public.categories WHERE slug = $1', [categorySlug]);
         const isPriceInquiryCategory = Boolean(catRes.rows[0]?.price_inquiry_only);
@@ -269,8 +376,28 @@ export function localCatalogRouter(pool: Pool) {
         }
       }
       if (actor.role === 'seller') {
-        const owner = await client.query('SELECT allowed_categories, custom_menu_config, membership_expires_at FROM public.users WHERE uid = $1', [actor.uid]);
-        if ((owner.rows[0].membership_expires_at && Number(owner.rows[0].membership_expires_at) < Date.now()) || (('category' in data || 'category_slug' in data) && !categoryAllowed(owner.rows[0], categorySlug)) || (product.approved && data.image_url && data.image_url !== product.image_url) || (data.image_url?.startsWith('/media/') && !data.image_url.startsWith(`/media/${actor.uid}/`))) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Product update is not permitted.' }); }
+        const owner = await client.query('SELECT allowed_categories, custom_menu_config, membership_expires_at, upload_limit, sculpture_ar_enabled, sculpture_ar_limit FROM public.users WHERE uid = $1', [actor.uid]);
+        const ownerRow = owner.rows[0];
+        if ((ownerRow.membership_expires_at && Number(ownerRow.membership_expires_at) < Date.now()) || (!nextIsSculpture && ('category' in data || 'category_slug' in data) && !categoryAllowed(ownerRow, categorySlug)) || (product.approved && data.image_url && data.image_url !== product.image_url) || (product.approved && data.glb_file_url && data.glb_file_url !== product.glb_file_url) || (data.image_url?.startsWith('/media/') && !data.image_url.startsWith(`/media/${actor.uid}/`)) || (data.glb_file_url && String(data.glb_file_url).startsWith('/media/') && !String(data.glb_file_url).startsWith(`/media/${actor.uid}/`))) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Product update is not permitted.' }); }
+        if (nextIsSculpture && product.category !== 'sculpture') {
+          const limit = Number(ownerRow.sculpture_ar_limit || 0);
+          if (!ownerRow.sculpture_ar_enabled || limit <= 0) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: 'قابلیت آپلود مجسمه واقعیت افزوده (GLB) برای حساب شما فعال نیست.' });
+          }
+          const sculptureCountRes = await client.query("SELECT count(*)::int AS count FROM public.products WHERE seller_id = $1 AND category = 'sculpture' AND id <> $2", [actor.uid, req.params.id]);
+          if (sculptureCountRes.rows[0].count >= limit) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: `سقف مجاز ثبت مجسمه سه‌بعدی شما (${limit} اثر) تکمیل شده است.` });
+          }
+        } else if (!nextIsSculpture && product.category === 'sculpture') {
+          const regularLimit = Number(ownerRow.upload_limit ?? 10);
+          const regularCountRes = await client.query("SELECT count(*)::int AS count FROM public.products WHERE seller_id = $1 AND category <> 'sculpture' AND id <> $2", [actor.uid, req.params.id]);
+          if (regularCountRes.rows[0].count >= regularLimit) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: `سقف مجاز ثبت آثار عادی شما (${regularLimit} اثر) تکمیل شده است.` });
+          }
+        }
       }
       if ('collection_id' in data && !await checkCollection(client, data.collection_id, product.seller_id)) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Invalid collection owner.' }); }
       if (approved !== undefined) data.approved = approved;

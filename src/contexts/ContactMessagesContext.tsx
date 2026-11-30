@@ -642,8 +642,8 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
     imageUrl?: string;
   }): Promise<boolean> => {
     if (!user || user.isSuspended) return false;
-    const text = `درخواست استعلام قیمت برای محصول «${product.title}» (${
-      product.sellerName ? `فروشگاه ${product.sellerName}` : 'کد کالا: ' + product.id
+    const text = `درخواست استعلام اصالت و قیمت برای اثر «${product.title}» (${
+      product.sellerName ? `نگارخانه ${product.sellerName}` : 'شناسه اثر: ' + product.id
     })`;
 
     const routeToSeller = canSellerDirectChat(product.sellerId);
@@ -662,9 +662,9 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
         const inquiryContactMsg: ContactMessage = {
           id: `inquiry-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
           userId: user?.uid || baseUserId,
-          userName: user?.displayName || 'کاربر خریدار',
+          userName: user?.displayName || 'مجموعه‌دار',
           userEmail: user?.email || 'inquiry@dotvisionx.com',
-          senderName: user?.displayName || 'کاربر خریدار',
+          senderName: user?.displayName || 'مجموعه‌دار',
           senderPhone: '',
           senderEmail: user?.email || '',
           message: text,
@@ -707,7 +707,7 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
           threadId,
           text: replyText,
           attachmentUrl,
-          adminName: user?.displayName || 'مدیریت و پشتیبانی dotVisionX',
+          adminName: user?.displayName || 'کیوریتور و پشتیبانی گالری dotVisionX',
         }),
       });
 
@@ -746,7 +746,7 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
         userName: (targetUserName || 'کاربر').trim(),
         userEmail: (targetUserEmail || '').trim(),
         senderRole: 'admin',
-        senderName: user.displayName || 'مدیریت و پشتیبانی dotVisionX',
+        senderName: user.displayName || 'کیوریتور و پشتیبانی گالری dotVisionX',
         targetRole: 'admin',
         text: text.trim().slice(0, 4000),
         type: 'chat',
@@ -803,7 +803,7 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
           text: text.trim(),
           targetUserName,
           targetUserEmail,
-          adminName: user?.displayName || 'مدیریت و پشتیبانی dotVisionX',
+          adminName: user?.displayName || 'کیوریتور و پشتیبانی گالری dotVisionX',
         }),
       });
       if (res.ok) {
@@ -838,7 +838,7 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
           title: title?.trim() || undefined,
           text: text.trim(),
           adminId: user?.uid,
-          adminName: user?.displayName || 'مدیریت و پشتیبانی dotVisionX',
+          adminName: user?.displayName || 'کیوریتور و پشتیبانی گالری dotVisionX',
         }),
       });
       if (res.ok) {
@@ -882,7 +882,7 @@ export const ContactMessagesProvider: React.FC<{ children: React.ReactNode }> = 
           text: replyText,
           attachmentUrl,
           sellerId: user.uid,
-          sellerName: user.displayName || 'فروشنده همکار',
+          sellerName: user.displayName || 'نگارخانه / هنرمند همکار',
           sellerAllowDirectChat: Boolean(user.allowDirectChat),
         }),
       });

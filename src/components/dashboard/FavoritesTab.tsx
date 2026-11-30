@@ -30,10 +30,10 @@ export function FavoritesTab({
       className="space-y-6"
     >
       <div className="space-y-1">
-        <h3 className="text-base font-black">
-          {isFa ? 'آثاری نشان شده شما' : 'Your Bookmarked Designs'}
+        <h3 className="text-base font-black text-[#1C1B18]">
+          {isFa ? 'آثار نشان‌شده شما' : 'Your Bookmarked Artworks'}
         </h3>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#6E675F]">
           {isFa ? 'دسترسی سریع به آثار هنری مورد علاقه برای مشاهده و مقایسه.' : 'Quick access to your favorite artworks.'}
         </p>
       </div>
@@ -52,9 +52,9 @@ export function FavoritesTab({
           ))
         ) : (
           <div className="col-span-full py-12 text-center space-y-3">
-            <Heart className="w-12 h-12 text-slate-600 mx-auto" />
-            <p className="text-sm text-slate-500">
-              {isFa ? 'لیست علاقه‌مندی‌های شما در حال حاضر خالی است.' : 'No bookmarked items in your lists.'}
+            <Heart className="w-12 h-12 text-[#8A8177] mx-auto" />
+            <p className="text-sm text-[#6E675F]">
+              {isFa ? 'فهرست علاقه‌مندی‌های شما در حال حاضر خالی است.' : 'No bookmarked artworks in your list yet.'}
             </p>
           </div>
         )}

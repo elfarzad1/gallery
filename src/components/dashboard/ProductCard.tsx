@@ -40,15 +40,15 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
       whileHover={{ y: -4 }}
       className={`p-3 sm:p-4 rounded-[22px] border transition-all flex flex-col justify-between ${
         isLight
-          ? 'bg-white border-[#dce4db] hover:border-[#304b3d] text-[#25332d] shadow-xs'
-          : 'bg-white/[0.03] border-white/10 hover:border-[#91ad98] text-slate-100'
+          ? 'bg-white border-[#E2DBD0] hover:border-[#9C7A54] text-[#1C1B18] shadow-xs'
+          : 'bg-[#181614] border-[#2E2924] hover:border-[#C4A47C] text-[#F7F4EE]'
       }`}
     >
       <div className="space-y-3.5">
         {/* Visual Showcase */}
         <div
           className={`relative aspect-square rounded-xl overflow-hidden border flex items-center justify-center ${
-            isLight ? 'bg-[#f7f6f2] border-[#dce4db]' : 'bg-slate-950 border-white/5'
+            isLight ? 'bg-[#F7F4EE] border-[#E2DBD0]' : 'bg-[#141210] border-[#2E2924]'
           }`}
         >
           {product.imageUrl ? (
@@ -61,7 +61,7 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
               className="w-full h-full object-cover"
             />
           ) : (
-            <ImageIcon className={`w-8 h-8 ${isLight ? 'text-[#9aa8a0]' : 'text-slate-700'}`} />
+            <ImageIcon className={`w-8 h-8 ${isLight ? 'text-[#8A8177]' : 'text-[#6E675F]'}`} />
           )}
 
           {/* Action Heart button */}
@@ -72,10 +72,10 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
             aria-pressed={isFav}
             className={`absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full backdrop-blur-md border transition-all cursor-pointer ${
               isFav
-                ? 'bg-rose-500/20 border-rose-500 text-rose-500'
+                ? 'bg-[#9E3333]/20 border-[#9E3333] text-[#9E3333]'
                 : isLight
-                  ? 'bg-white/85 border-[#dce4db] text-[#4c5e56] hover:text-[#25332d]'
-                  : 'bg-black/40 border-white/15 text-slate-300 hover:text-white'
+                  ? 'bg-white/90 border-[#E2DBD0] text-[#6E675F] hover:text-[#1C1B18]'
+                  : 'bg-[#141210]/70 border-[#2E2924] text-[#D6CEC1] hover:text-[#F7F4EE]'
             }`}
           >
             <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
@@ -85,8 +85,8 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
           <div
             className={`absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-bold border ${
               isLight
-                ? 'bg-white/90 border-[#dce4db] text-[#304b3d]'
-                : 'bg-black/65 border-white/10 text-cyan-300'
+                ? 'bg-white/95 border-[#E2DBD0] text-[#2B2623]'
+                : 'bg-[#141210]/85 border-[#2E2924] text-[#C4A47C]'
             }`}
           >
             {catDef ? (isFa ? catDef.nameFa : catDef.nameEn) : product.category}
@@ -96,16 +96,16 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
         {/* Title and Seller details */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <h4 className={`text-sm font-black truncate ${isLight ? 'text-[#25332d]' : 'text-slate-100'}`}>
+            <h4 className={`text-sm font-black truncate ${isLight ? 'text-[#1C1B18]' : 'text-[#F7F4EE]'}`}>
               {isFa ? product.titleFa : product.titleEn}
             </h4>
           </div>
-          <div className={`flex items-center gap-1 text-[11px] ${isLight ? 'text-[#64756d]' : 'text-slate-400'}`}>
-            <span className="font-bold">{isFa ? 'هنرمند:' : 'Partner:'}</span>
+          <div className={`flex items-center gap-1 text-[11px] ${isLight ? 'text-[#6E675F]' : 'text-[#D6CEC1]'}`}>
+            <span className="font-bold">{isFa ? 'هنرمند / نگارخانه:' : 'Artist / Gallery:'}</span>
             <span className="truncate">{product.sellerName}</span>
           </div>
           {product.price != null && (
-            <p className={`pt-1 text-xs font-bold tabular-nums ${isLight ? 'text-[#304b3d]' : 'text-slate-200'}`}>
+            <p className={`pt-1 text-xs font-bold tabular-nums ${isLight ? 'text-[#2B2623]' : 'text-[#C4A47C]'}`}>
               {Number(product.price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'tomans'}
             </p>
           )}
@@ -118,8 +118,8 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
               key={idx}
               className={`text-[10px] px-1.5 py-0.5 rounded border ${
                 isLight
-                  ? 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db]'
-                  : 'bg-white/5 text-slate-300 border-white/5'
+                  ? 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0]'
+                  : 'bg-[#221F1C] text-[#D6CEC1] border-[#2E2924]'
               }`}
             >
               #{tag}
@@ -132,7 +132,7 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
         type="button"
         disabled={isLoading}
         onClick={handleLaunchClick}
-        className={`w-full mt-4 min-h-11 py-2.5 rounded-xl bg-[#304b3d] hover:bg-[#405f4d] text-[#ffffff] font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+        className={`w-full mt-4 min-h-11 py-2.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
           isLoading ? 'opacity-80 cursor-wait' : ''
         }`}
       >
@@ -144,7 +144,7 @@ export function ProductCard({ product, isFa, onLaunch, onFavToggle, isFav, isLig
         ) : (
           <>
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{isFa ? 'مشاهده و بررسی' : 'View and explore'}</span>
+            <span>{isFa ? 'مشاهده و بررسی اثر' : 'Explore Artwork'}</span>
           </>
         )}
       </button>

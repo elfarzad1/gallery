@@ -59,142 +59,136 @@ interface DepartmentSpec {
   architectureNote: string;
 }
 
-const SLIDE_ACCENT_HEXES = ['#8b5cf6', '#6366f1', '#3b82f6', '#a855f7'];
+const SLIDE_ACCENT_HEXES = ['#9C7A54', '#C4A47C', '#2F684E', '#7D5F3E'];
 
 const DOTKALA_SUBCATEGORIES: DotkalaSubCategory[] = [
   {
     slug: 'rug',
-    title: 'فرش و قالیچه',
-    subtitle: 'دستباف، ماشینی و مدرن',
+    title: 'هنر کف و فرش دستباف',
+    subtitle: 'آثار نفیس دستباف، کلاسیک و معاصر',
     path: '/dotgallery/dotvisionx/rug',
   },
   {
-    slug: 'floor-covering',
-    title: 'کف‌پوش',
-    subtitle: 'پارکت، لمینت و سرامیک',
-    path: '/dotgallery/dotvisionx/floor-covering',
-  },
-  {
-    slug: 'wall-covering',
-    title: 'دیوارپوش',
-    subtitle: 'کاغذدیواری، سنگ و پنل',
-    path: '/dotgallery/dotvisionx/wall-covering',
-  },
-  {
     slug: 'table-rug',
-    title: 'تابلوفرش و دیوارکوب',
-    subtitle: 'آثار یکپارچه و قابی',
+    title: 'تابلوهای کلکسیونی و قابی',
+    subtitle: 'آثار یکتا، مینیاتور و دیوارکوب‌های هنری',
     path: '/dotgallery/dotvisionx/table-rug',
+  },
+  {
+    slug: 'sculpture',
+    title: 'مجسمه و آثار حجمی (AR)',
+    subtitle: 'نمایش تعاملی سه‌بعدی GLB و واقعیت افزوده در فضا',
+    path: '/dotgallery/dotvisionx/sculpture',
   },
 ];
 
 const UPCOMING_DEPARTMENTS: DepartmentSpec[] = [
   {
     id: 'sport',
-    name: 'دنیای ورزش',
-    english: 'SPORT',
+    name: 'آتلیه مجسمه و فرم',
+    english: 'SCULPTURE',
     icon: Dumbbell,
-    neonHex: '#10b981',
-    glowRgba: 'rgba(16, 185, 129, 0.24)',
-    borderGlowRgba: 'rgba(52, 211, 153, 0.42)',
+    neonHex: '#2F684E',
+    glowRgba: 'rgba(47, 104, 78, 0.22)',
+    borderGlowRgba: 'rgba(156, 122, 84, 0.45)',
     surfaceGradient:
-      'linear-gradient(105deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.28) 42%, rgba(9, 14, 32, 0.88) 100%)',
-    tagline: 'تجهیزات باشگاهی، کف‌پوش تخصصی و چیدمان فضای تمرین',
+      'linear-gradient(105deg, rgba(47, 104, 78, 0.16) 0%, rgba(43, 38, 35, 0.72) 45%, rgba(24, 22, 20, 0.94) 100%)',
+    tagline: 'آثار حجمی، تندیس‌های معاصر و چیدمان سه بعدی فضا',
     summary:
-      'بررسی دقیق ابعاد تجهیزات بدنسازی و هوازی در متراژ اتاق یا باشگاه به همراه انتخاب کف‌پوش ضربه‌گیر.',
+      'بررسی دقیق تناسبات، مقیاس واقعی و سایه‌روشن مجسمه‌ها در متراژ تالار یا فضای شخصی پیش از انتخاب.',
     subPages: [
-      { title: 'دستگاه‌های تمرینی ۳D', detail: 'جانمایی ابعاد واقعی در پلان اتاق' },
-      { title: 'کف‌پوش و تاتامی ورزشی', detail: 'مقایسه متریال، ضخامت و رنگ‌بندی' },
-      { title: 'ست‌های تمرین خانگی', detail: 'پکیج‌های متناسب با فضاهای کوچک' },
-      { title: 'مشاوره تجهیز باشگاه', detail: 'کاتالوگ مستقیم و مشخصات فنی' },
+      { title: 'آثار حجمی سه‌بعدی', detail: 'جانمایی ابعاد واقعی در فضای گالری' },
+      { title: 'متریال سنگ، برنز و چوب', detail: 'مقایسه بافت، پتینه و نورپردازی' },
+      { title: 'چیدمان‌های اختصاصی فضا', detail: 'پکیج‌های کیوریشن‌شده برای لابی و سالن' },
+      { title: 'گفت‌وگو با مجسمه‌سازان', detail: 'شناسنامه اثر و مشخصات فنی' },
     ],
-    architectureNote: 'دپارتمان مستقل · پایگاه‌داده مجزا',
+    architectureNote: 'بخش مستقل · آرشیو تخصصی آثار حجمی',
   },
   {
     id: 'mobile',
-    name: 'دنیای موبایل',
-    english: 'MOBILE',
+    name: 'عکاسی هنری و پرینت فاین‌آرت',
+    english: 'FINE ART PHOTOGRAPHY',
     icon: Smartphone,
-    neonHex: '#f59e0b',
-    glowRgba: 'rgba(245, 158, 11, 0.22)',
-    borderGlowRgba: 'rgba(251, 191, 36, 0.42)',
+    neonHex: '#9C7A54',
+    glowRgba: 'rgba(156, 122, 84, 0.22)',
+    borderGlowRgba: 'rgba(196, 164, 124, 0.45)',
     surfaceGradient:
-      'linear-gradient(105deg, rgba(245, 158, 11, 0.22) 0%, rgba(120, 53, 15, 0.28) 42%, rgba(9, 14, 32, 0.88) 100%)',
-    tagline: 'مقایسه ابعادی پرچم‌داران، رنگ واقعی بدنه و لوازم جانبی',
+      'linear-gradient(105deg, rgba(156, 122, 84, 0.18) 0%, rgba(43, 38, 35, 0.72) 45%, rgba(24, 22, 20, 0.94) 100%)',
+    tagline: 'ادیشن‌های محدود عکاسی هنری با گواهی اصالت و شبیه‌ساز قاب',
     summary:
-      'مشاهده ظرافت فریم، ماژول دوربین و مقایسه هم‌زمان ابعاد گوشی‌ها پیش از خرید با گارانتی معتبر.',
+      'مشاهده ظرافت بافت کاغذ آرشیوی، مقایسه ابعاد فریم‌ها و بررسی هارمونی اثر روی دیوار پیش از ثبت سفارش.',
     subPages: [
-      { title: 'مقایسه ابعادی کنار هم', detail: 'بررسی تفاوت اندازه و ضخامت واقعی' },
-      { title: 'گالری رنگ و متریال بدنه', detail: 'نمایش بازتاب تیتانیوم و شیشه مات' },
-      { title: 'پرو قاب و محافظ صفحه', detail: 'پیش‌نمایش اکسسوری روی مدل دستگاه' },
-      { title: 'فروشگاه‌های تخصصی موبایل', detail: 'کاتالوگ فنی و استعلام قیمت لحظه‌ای' },
+      { title: 'مقایسه ابعادی در مقیاس واقعی', detail: 'بررسی اندازه اثر در فضای دیوار' },
+      { title: 'گالری کاغذ و متریال چاپ', detail: 'نمایش بازتاب نور روی شیشه موزه و مت' },
+      { title: 'پرو قاب و پاسپارتو', detail: 'پیش‌نمایش انواع قاب چوبی و فلزی' },
+      { title: 'آتلیه‌های تاییدشده عکاسی', detail: 'ادیشن محدود با امضای هنرمند' },
     ],
-    architectureNote: 'دپارتمان مستقل · کاتالوگ تخصصی',
+    architectureNote: 'بخش مستقل · کاتالوگ ادیشن محدود',
   },
   {
     id: 'mobile-service',
-    name: 'تعمیرات موبایل',
-    english: 'MOBILE SERVICE',
+    name: 'مرمت و شناسنامه‌گذاری',
+    english: 'CONSERVATION',
     icon: Wrench,
-    neonHex: '#0ea5e9',
-    glowRgba: 'rgba(14, 165, 233, 0.24)',
-    borderGlowRgba: 'rgba(56, 189, 248, 0.45)',
+    neonHex: '#C4A47C',
+    glowRgba: 'rgba(196, 164, 124, 0.2)',
+    borderGlowRgba: 'rgba(196, 164, 124, 0.45)',
     surfaceGradient:
-      'linear-gradient(105deg, rgba(14, 165, 233, 0.24) 0%, rgba(12, 74, 110, 0.30) 42%, rgba(9, 14, 32, 0.88) 100%)',
-    tagline: 'عیب‌یابی تصویری قطعات، برآورد شفاف اجرت و پیگیری تعمیر',
+      'linear-gradient(105deg, rgba(156, 122, 84, 0.14) 0%, rgba(43, 38, 35, 0.75) 45%, rgba(24, 22, 20, 0.94) 100%)',
+    tagline: 'ارزیابی تخصصی، مرمت آثار کلکسیونی و صدور شناسنامه دیجیتال',
     summary:
-      'انتخاب دقیق قطعه معیوب روی نمای شماتیک دستگاه، مشاهده تعرفه شفاف و ثبت پذیرش غیرحضوری.',
+      'ثبت وضعیت دقیق اثر، برآورد شفاف مراحل مرمت موزه-گرید و پیگیری مرحله‌به‌مرحله در آتلیه تخصصی.',
     subPages: [
-      { title: 'نقشه قطعات و نمای انفجاری', detail: 'انتخاب دقیق نمایشگر، باتری یا برد' },
-      { title: 'استعلام آنلاین هزینه تعمیر', detail: 'تفکیک قیمت قطعه اصلی و اجرت' },
-      { title: 'ثبت درخواست و پیک ایمن', detail: 'زمان‌بندی دریافت و ارسال دستگاه' },
-      { title: 'پیگیری مرحله‌ای پذیرش', detail: 'گزارش وضعیت تست و کنترل کیفیت' },
+      { title: 'مستندنگاری بصری اثر', detail: 'ثبت جزئیات بوم، رنگ‌دانه و چهارچوب' },
+      { title: 'استعلام تخصصی مرمت', detail: 'برآورد شفاف متریال و زمان اجرا' },
+      { title: 'بسته‌بندی و حمل ایمن آثار', detail: 'زمان‌بندی دریافت و تحویل موزه-گرید' },
+      { title: 'پیگیری مرحله‌ای کارگاه', detail: 'گزارش تصویری وضعیت حفاظت و بازسازی' },
     ],
-    architectureNote: 'دپارتمان مستقل · پنل متخصص تعمیرات',
+    architectureNote: 'بخش مستقل · آتلیه مرمت و حفاظت',
   },
   {
     id: 'ar-jewelry',
-    name: 'جواهرات AR',
-    english: 'AR JEWELRY',
+    name: 'آرایه‌ها و جواهرات هنری',
+    english: 'ART JEWELRY AR',
     icon: Gem,
-    neonHex: '#ec4899',
-    glowRgba: 'rgba(236, 72, 153, 0.24)',
-    borderGlowRgba: 'rgba(244, 114, 182, 0.44)',
+    neonHex: '#B8946B',
+    glowRgba: 'rgba(184, 148, 107, 0.22)',
+    borderGlowRgba: 'rgba(196, 164, 124, 0.45)',
     surfaceGradient:
-      'linear-gradient(105deg, rgba(236, 72, 153, 0.22) 0%, rgba(131, 24, 67, 0.30) 42%, rgba(9, 14, 32, 0.88) 100%)',
-    tagline: 'پرو واقعیت افزوده زیورآلات با شبیه‌سازی نور فلز و سنگ',
+      'linear-gradient(105deg, rgba(184, 148, 107, 0.16) 0%, rgba(43, 38, 35, 0.75) 45%, rgba(24, 22, 20, 0.94) 100%)',
+    tagline: 'پیش‌نمایش واقعیت افزوده زیورآلات دست‌ساز با شبیه‌سازی نور فلز و سنگ',
     summary:
-      'آزمایش آنلاین انگشتر، دستبند و ساعت روی دست، تغییر آلیاژ طلا و محاسبه دقیق سایز.',
+      'آزمایش آنلاین آثار دست‌ساز طلا، نقره و سنگ‌های قیمتی، تغییر آلیاژ و بررسی ظرافت ساخت.',
     subPages: [
-      { title: 'پرو واقعیت افزوده روی دست', detail: 'تطبیق مقیاس واقعی با دوربین' },
-      { title: 'تغییر آلیاژ طلا و سنگ', detail: 'طلای زرد، سفید، رزگلد و برلیان' },
-      { title: 'سایزیاب دقیق انگشتر', detail: 'کالیبراسیون آنلاین پیش از سفارش' },
-      { title: 'گالری‌های تاییدشده جواهر', detail: 'شناسنامه اصالت و فاکتور معتبر' },
+      { title: 'پرو واقعیت افزوده با دوربین', detail: 'تطبیق مقیاس واقعی و بازتاب نور' },
+      { title: 'تغییر آلیاژ و سنگ‌های قیمتی', detail: 'طلای زرد، نقره، برنز و سنگ طبیعی' },
+      { title: 'تنظیم دقیق اندازه', detail: 'کالیبراسیون آنلاین پیش از سفارش' },
+      { title: 'نگارخانه‌های تاییدشده زیورآلات', detail: 'شناسنامه اصالت و امضای طراح' },
     ],
-    architectureNote: 'دپارتمان مستقل · غرفه‌های تاییدشده',
+    architectureNote: 'بخش مستقل · نگارخانه‌های تاییدشده',
   },
 ];
 
 const EXTRA_ART_DEPARTMENT: DepartmentSpec = {
   id: 'art-gallery',
-  name: 'گالری هنر',
-  english: 'ART GALLERY',
+  name: 'گالری هنرهای تجسمی',
+  english: 'FINE ART GALLERY',
   icon: Palette,
-  neonHex: '#a855f7',
-  glowRgba: 'rgba(168, 85, 247, 0.24)',
-  borderGlowRgba: 'rgba(192, 132, 252, 0.45)',
+  neonHex: '#9C7A54',
+  glowRgba: 'rgba(156, 122, 84, 0.24)',
+  borderGlowRgba: 'rgba(196, 164, 124, 0.48)',
   surfaceGradient:
-    'linear-gradient(105deg, rgba(168, 85, 247, 0.22) 0%, rgba(88, 28, 135, 0.28) 42%, rgba(9, 14, 32, 0.88) 100%)',
+    'linear-gradient(105deg, rgba(156, 122, 84, 0.20) 0%, rgba(43, 38, 35, 0.78) 45%, rgba(24, 22, 20, 0.94) 100%)',
   tagline: 'نمایش آثار نقاشی، مجسمه و کلکسیون با شبیه‌ساز نور گالری',
   summary:
-    'بررسی مقیاس واقعی اثر روی دیوار منزل، انتخاب قاب و پاسپارتو و خرید مستقیم از گالری هنرمندان.',
+    'بررسی مقیاس واقعی اثر روی دیوار فضا، انتخاب قاب و پاسپارتو و ارتباط مستقیم با هنرمندان و نگارخانه‌ها.',
   subPages: [
-    { title: 'پرو تابلو روی دیوار خانه', detail: 'تنظیم فاصله، ارتفاع و تناسب مبل' },
-    { title: 'شبیه‌ساز قاب و پاسپارتو', detail: 'انواع قاب چوبی، فلزی و مینیمال' },
-    { title: 'آثار حجمی و مجسمه‌ها', detail: 'نمایش زاویه‌دار در نورپردازی گالری' },
-    { title: 'غرفه‌های اختصاصی هنرمندان', detail: 'گواهی اصالت دیجیتال هر اثر' },
+    { title: 'پرو تابلو روی دیوار فضا', detail: 'تنظیم فاصله، ارتفاع و تناسب چیدمان' },
+    { title: 'شبیه‌ساز قاب و پاسپارتو', detail: 'انواع قاب چوبی، برنزی و مینیمال' },
+    { title: 'آثار حجمی و مجسمه‌ها', detail: 'نمایش زاویه‌دار در نورپردازی موزه' },
+    { title: 'آتلیه‌های اختصاصی هنرمندان', detail: 'گواهی اصالت دیجیتال هر اثر' },
   ],
-  architectureNote: 'دپارتمان مستقل · پنل نمایشگاه‌دار',
+  architectureNote: 'بخش مستقل · پنل کیوریشن و گالری',
 };
 
 function BrandEmblemMark({ className = 'h-10 w-10' }: { className?: string }) {
@@ -210,7 +204,7 @@ function BrandEmblemMark({ className = 'h-10 w-10' }: { className?: string }) {
         cy="266.23"
         r="80.24"
         fill="none"
-        stroke="#8b5cf6"
+        stroke="#9C7A54"
         strokeWidth="34"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -218,7 +212,7 @@ function BrandEmblemMark({ className = 'h-10 w-10' }: { className?: string }) {
       <polyline
         points="314.09 461.93 461.97 376.56 461.97 154.3 333.11 81.11"
         fill="none"
-        stroke="#f8fafc"
+        stroke="#F7F4EE"
         strokeWidth="40"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -226,7 +220,7 @@ function BrandEmblemMark({ className = 'h-10 w-10' }: { className?: string }) {
       <polyline
         points="251.3 46.55 71.03 150.63 71.03 309.85"
         fill="none"
-        stroke="#f8fafc"
+        stroke="#F7F4EE"
         strokeWidth="33"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -237,7 +231,7 @@ function BrandEmblemMark({ className = 'h-10 w-10' }: { className?: string }) {
         x2="235.05"
         y2="472.81"
         fill="none"
-        stroke="#60a5fa"
+        stroke="#C4A47C"
         strokeWidth="32"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -353,7 +347,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
+                <h3 className="text-base sm:text-lg font-black text-[#F7F4EE] tracking-tight">
                   {dept.name}
                 </h3>
                 <span aria-hidden="true" className="text-white/25">
@@ -361,7 +355,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                 </span>
                 <span
                   dir="ltr"
-                  className="text-[11px] font-bold tracking-[0.18em] text-white/65"
+                  className="text-[11px] font-bold tracking-[0.18em] text-[#D6CEC1]"
                 >
                   {dept.english}
                 </span>
@@ -369,33 +363,24 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                   ·
                 </span>
                 <span
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold"
-                  style={{ color: dept.neonHex }}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C4A47C]"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      backgroundColor: dept.neonHex,
-                      boxShadow: `0 0 8px ${dept.neonHex}`,
-                    }}
-                  />
                   به‌زودی
                 </span>
               </div>
 
-              <p className="truncate text-xs sm:text-[13px] font-medium text-slate-300/85">
+              <p className="truncate text-xs sm:text-[13px] font-medium text-[#D6CEC1]">
                 {dept.tagline}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden md:inline-block text-[11px] font-bold text-white/65">
+            <span className="hidden md:inline-block text-[11px] font-bold text-[#D6CEC1]">
               {isOpen ? 'بستن منو' : 'باز کردن منو'}
             </span>
             <span
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] text-white backdrop-blur-md transition-all duration-200 group-hover:border-white/40 group-hover:bg-white/[0.14]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] text-[#F7F4EE] backdrop-blur-md transition-all duration-200 group-hover:border-[#9C7A54]/60 group-hover:bg-white/[0.14]"
               style={
                 isOpen
                   ? {
@@ -423,35 +408,26 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
               transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
               className="relative z-10 overflow-hidden"
             >
-              <div className="border-t border-white/10 bg-[#050814]/55 px-5 pb-6 pt-5 sm:px-7 space-y-5 backdrop-blur-xl">
+              <div className="border-t border-white/10 bg-[#141210]/75 px-5 pb-6 pt-5 sm:px-7 space-y-5 backdrop-blur-xl">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="max-w-2xl text-xs sm:text-sm leading-7 text-slate-300">
+                  <p className="max-w-2xl text-xs sm:text-sm leading-7 text-[#D6CEC1]">
                     {dept.summary}
                   </p>
-                  <span className="text-[11px] font-bold text-slate-400">
+                  <span className="text-[11px] font-bold text-[#A59B90]">
                     {dept.architectureNote}
                   </span>
                 </div>
-
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {dept.subPages.map((sub, idx) => (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 backdrop-blur-md transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+                      className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 backdrop-blur-md transition-colors hover:border-[#9C7A54]/50 hover:bg-white/[0.07]"
                     >
                       <div className="flex items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: dept.neonHex,
-                            boxShadow: `0 0 10px ${dept.neonHex}`,
-                          }}
-                        />
-                        <h4 className="text-xs font-black text-white">{sub.title}</h4>
+                        <h4 className="text-xs font-black text-[#F7F4EE]">{sub.title}</h4>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-6 text-slate-300/85">
+                      <p className="mt-1.5 text-[11px] leading-6 text-[#D6CEC1]">
                         {sub.detail}
                       </p>
                     </div>
@@ -468,36 +444,32 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
   return (
     <main
       dir="rtl"
-      className="lang-fa relative min-h-screen flex flex-col overflow-x-hidden bg-[#040712] text-slate-100 selection:bg-[#7c3aed]/40 selection:text-white"
+      className="lang-fa relative min-h-screen flex flex-col overflow-x-hidden bg-[#181614] text-[#F7F4EE] selection:bg-[#9C7A54]/40 selection:text-white"
     >
-      {/* Cosmic Neon Ambient Background Layer */}
+      {/* Warm Atelier Ambient Background Layer */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          className="absolute -top-44 right-[-10%] h-[520px] w-[520px] rounded-full opacity-35 blur-[130px]"
-          style={{ background: 'radial-gradient(circle, #6d28d9 0%, transparent 70%)' }}
+          className="absolute -top-44 right-[-10%] h-[520px] w-[520px] rounded-full opacity-25 blur-[130px]"
+          style={{ background: 'radial-gradient(circle, #9C7A54 0%, transparent 70%)' }}
         />
         <div
-          className="absolute top-28 left-[-8%] h-[460px] w-[460px] rounded-full opacity-30 blur-[130px]"
-          style={{ background: 'radial-gradient(circle, #2563eb 0%, transparent 70%)' }}
+          className="absolute top-28 left-[-8%] h-[460px] w-[460px] rounded-full opacity-20 blur-[130px]"
+          style={{ background: 'radial-gradient(circle, #7D5F3E 0%, transparent 70%)' }}
         />
         <div
-          className="absolute bottom-[-12%] left-1/2 h-[420px] w-[680px] -translate-x-1/2 rounded-full opacity-20 blur-[140px]"
-          style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 72%)' }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.06]"
+          className="absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(148,163,184,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.35) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(226,219,208,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,219,208,0.35) 1px, transparent 1px)',
             backgroundSize: '64px 64px',
             maskImage: 'radial-gradient(ellipse at 50% 25%, black 15%, transparent 78%)',
           }}
         />
       </div>
 
-      {/* Top Frosted Glass Navigation Bar — Strictly No Login/Account Controls or Button Clutter */}
+      {/* Top Frosted Glass Navigation Bar */}
       <header
-        className={`sticky top-0 z-30 w-full border-b border-white/10 bg-[#050814]/80 backdrop-blur-2xl ${getScrollHeaderClass(isHeaderVisible)}`}
+        className={`sticky top-0 z-30 w-full border-b border-white/10 bg-[#181614]/85 backdrop-blur-2xl ${getScrollHeaderClass(isHeaderVisible)}`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
           <a
@@ -509,25 +481,32 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
             <BrandEmblemMark className="h-9 w-9 shrink-0" />
             <span
               dir="ltr"
-              className="text-sm sm:text-base font-bold tracking-wider text-white"
+              className="text-sm sm:text-base font-bold tracking-wider text-[#F7F4EE]"
               style={{ fontFamily: "'Anta', sans-serif" }}
             >
-              <span className="text-[#a855f7]">DOT</span>VISIONX
+              <span className="text-[#C4A47C]">DOT</span>VISIONX
             </span>
           </a>
 
-          <p className="hidden md:flex items-center gap-2 text-xs font-medium text-slate-300">
-            <Compass className="h-4 w-4 text-[#8b5cf6]" aria-hidden="true" />
-            <span>پلتفرم چنددپارتمانی نمایش و تجربه واقعی پیش از خرید</span>
+          <p className="hidden md:flex items-center gap-2 text-xs font-medium text-[#D6CEC1]">
+            <Compass className="h-4 w-4 text-[#9C7A54]" aria-hidden="true" />
+            <span>پلتفرم نمایشگاه‌های آنلاین هنر و تجربه واقعی در فضا پیش از انتخاب</span>
           </p>
 
-          <nav aria-label="لینک‌های اصلی" className="flex items-center gap-5 text-xs font-bold text-slate-300">
+          <nav aria-label="لینک‌های اصلی" className="flex items-center gap-5 text-xs font-bold text-[#D6CEC1]">
+            <a
+              href="/dotgallery/artists"
+              onClick={(e) => handleLinkClick('/dotgallery/artists', e)}
+              className="hidden sm:inline-flex min-h-9 items-center hover:text-white transition-colors whitespace-nowrap"
+            >
+              هنرمندان
+            </a>
             <a
               href="/blog"
               onClick={(e) => handleLinkClick('/blog', e)}
               className="min-h-9 inline-flex items-center hover:text-white transition-colors whitespace-nowrap"
             >
-              مجله
+              مجله هنر
             </a>
             <a
               href="/about"
@@ -549,20 +528,15 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 sm:py-10 space-y-8">
-        {/* Section 1: Frosted Glass & Neon Showcase Hero — Only "ورود به دات‌گالری" Button */}
+        {/* Section 1: Atelier Showcase Hero */}
         <section
-          aria-label="پورتال اصلی DOTKALA و DOTVISIONX"
-          className="relative overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.03] backdrop-blur-2xl shadow-[0_32px_90px_-30px_rgba(109,40,217,0.55),inset_0_1px_0_rgba(255,255,255,0.16)]"
+          aria-label="پورتال اصلی گالری هنر DOTVISIONX"
+          className="relative overflow-hidden rounded-[32px] border border-white/15 bg-[#2B2623]/55 backdrop-blur-2xl shadow-[0_32px_90px_-30px_rgba(156,122,84,0.35),inset_0_1px_0_rgba(255,255,255,0.14)]"
         >
-          {/* Neon Horizon Glows */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-12 h-72 w-72 rounded-full opacity-35 blur-3xl transition-colors duration-500"
+            className="pointer-events-none absolute -top-24 left-12 h-72 w-72 rounded-full opacity-25 blur-3xl transition-colors duration-500"
             style={{ backgroundColor: activeAccentHex }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 right-8 h-64 w-64 rounded-full bg-[#3b82f6]/25 blur-3xl"
           />
 
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-12">
@@ -571,35 +545,35 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
               <div>
                 <div
                   dir="ltr"
-                  className="inline-flex items-baseline gap-1 text-3xl sm:text-4xl font-black tracking-tight"
+                  className="inline-flex items-baseline gap-1.5 text-3xl sm:text-4xl font-black tracking-tight"
                   style={{ fontFamily: "'Anta', sans-serif" }}
                 >
-                  <span className="text-white">DOT</span>
-                  <span className="bg-gradient-to-r from-[#a855f7] via-[#8b5cf6] to-[#60a5fa] bg-clip-text text-transparent">
-                    KALA
+                  <span className="text-[#F7F4EE]">DOT</span>
+                  <span className="text-[#C4A47C]">
+                    GALLERY
                   </span>
                 </div>
                 <span
                   dir="ltr"
-                  className="mt-1 block text-[11px] font-bold tracking-[0.28em] text-slate-400"
+                  className="mt-1 block text-[11px] font-bold tracking-[0.28em] text-[#A59B90]"
                 >
-                  HOME &amp; DECOR · DOTVISIONX
+                  ART &amp; SPATIAL CURATION · DOTVISIONX
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-[32px] font-black leading-[1.45] text-white [text-wrap:balance]">
-                انتخاب هوشمندانه، پیش‌نمایش واقعی در فضای شما
+              <h1 className="text-2xl sm:text-[32px] font-black leading-[1.45] text-[#F7F4EE] [text-wrap:balance]">
+                انتخاب هنرمندانه، پیش‌نمایش واقعی در فضای شما
               </h1>
 
-              <p className="text-sm leading-7 text-slate-300/90">
-                دپارتمان <strong className="font-black text-white">دات‌گالری</strong> هم‌اکنون فعال است؛ منوی هر زیرشاخه در پایین صفحه باز می‌شود تا بخش‌ها و امکانات آن را پیش از ورود ببینید.
+              <p className="text-sm leading-7 text-[#D6CEC1]">
+                تالار اصلی <strong className="font-black text-[#F7F4EE]">دات‌گالری</strong> هم‌اکنون فعال است؛ منوی هر زیرشاخه در پایین صفحه باز می‌شود تا تالارها و امکانات نمایشگاهی آن را پیش از ورود ببینید.
               </p>
 
               <div className="pt-1">
                 <button
                   type="button"
                   onClick={onEnterStore}
-                  className="min-h-12 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-[#7c3aed] via-[#6366f1] to-[#3b82f6] px-7 py-3 text-sm font-black text-white shadow-[0_12px_32px_-8px_rgba(124,58,237,0.85)] transition-all hover:brightness-110 active:scale-[0.99] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-12 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#9C7A54] px-7 py-3 text-sm font-black text-[#F7F4EE] shadow-[0_12px_32px_-8px_rgba(156,122,84,0.6)] transition-all hover:bg-[#7D5F3E] active:scale-[0.99] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>ورود به دات‌گالری</span>
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -607,44 +581,36 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
               </div>
             </div>
 
-            {/* Left Column in RTL: Non-Interactive Layered Glass Showcase Powered by Admin DotKala Hero Images */}
+            {/* Left Column in RTL: Non-Interactive Layered Showcase */}
             <div className="lg:col-span-7">
               <div className="relative mx-auto max-w-2xl">
-                {/* Glowing neon podium ellipse under the showcase */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-4 left-1/2 h-14 w-[88%] -translate-x-1/2 rounded-full opacity-75 blur-xl transition-colors duration-500"
+                  className="pointer-events-none absolute -bottom-4 left-1/2 h-14 w-[88%] -translate-x-1/2 rounded-full opacity-55 blur-xl transition-colors duration-500"
                   style={{
-                    background: `radial-gradient(ellipse at center, ${activeAccentHex} 0%, rgba(56, 189, 248, 0.35) 55%, transparent 75%)`,
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2 left-1/2 h-6 w-[84%] -translate-x-1/2 rounded-full border border-white/25 opacity-60"
-                  style={{
-                    boxShadow: `0 0 28px 2px ${activeAccentHex}`,
+                    background: `radial-gradient(ellipse at center, ${activeAccentHex} 0%, rgba(196, 164, 124, 0.25) 55%, transparent 75%)`,
                   }}
                 />
 
-                {/* Flanking Visual Glass Cards + Central Main Glass Frame (Non-Interactive Showcase) */}
                 <div className="relative grid grid-cols-12 items-center gap-3 py-3">
-                  {/* Side Glass Visual Frame 1 */}
+                  {/* Side Visual Frame 1 */}
                   <div className="relative col-span-3 hidden sm:block overflow-hidden rounded-2xl border border-white/15 bg-white/[0.04] p-1.5 backdrop-blur-xl shadow-lg">
                     <div className="aspect-[3/4] overflow-hidden rounded-xl">
                       <img
                         src={leftImageSrc}
                         alt={leftSlide.label || leftSlide.title || 'پیش‌نمایش دات‌گالری'}
+                        referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />
                     </div>
                   </div>
 
-                  {/* Center Main Neon-Glass Visual Frame */}
+                  {/* Center Main Visual Frame */}
                   <div className="col-span-12 sm:col-span-6">
                     <div
-                      className="relative overflow-hidden rounded-[24px] border border-white/25 bg-[#080d20]/75 p-2 backdrop-blur-2xl"
+                      className="relative overflow-hidden rounded-[24px] border border-[#9C7A54]/45 bg-[#181614]/85 p-2 backdrop-blur-2xl"
                       style={{
-                        boxShadow: `0 22px 60px -18px ${activeAccentHex}, inset 0 1px 0 rgba(255,255,255,0.28)`,
+                        boxShadow: `0 22px 60px -18px ${activeAccentHex}, inset 0 1px 0 rgba(255,255,255,0.22)`,
                       }}
                     >
                       <div className="relative aspect-[16/11] overflow-hidden rounded-[18px]">
@@ -653,6 +619,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                             key={currentSlide.id + currentImageSrc}
                             src={currentImageSrc}
                             alt={currentSlide.title || currentSlide.label || 'نمای دات‌گالری'}
+                            referrerPolicy="no-referrer"
                             initial={reducedMotion ? { opacity: 1 } : { opacity: 0.35, scale: 1.03 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={reducedMotion ? { opacity: 1 } : { opacity: 0.35 }}
@@ -663,15 +630,15 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
 
                         <div
                           aria-hidden="true"
-                          className="absolute inset-0 bg-gradient-to-t from-[#040712]/90 via-[#040712]/20 to-transparent"
+                          className="absolute inset-0 bg-gradient-to-t from-[#181614]/90 via-[#181614]/20 to-transparent"
                         />
 
                         <div className="absolute inset-x-3 bottom-3 min-w-0">
-                          <span className="block truncate text-xs sm:text-sm font-black text-white">
+                          <span className="block truncate text-xs sm:text-sm font-black text-[#F7F4EE]">
                             {currentSlide.title || currentSlide.label}
                           </span>
                           {currentSlide.description && (
-                            <span className="mt-0.5 block truncate text-[11px] text-slate-300">
+                            <span className="mt-0.5 block truncate text-[11px] text-[#D6CEC1]">
                               {currentSlide.description}
                             </span>
                           )}
@@ -680,19 +647,19 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                     </div>
                   </div>
 
-                  {/* Side Glass Visual Frame 2 */}
+                  {/* Side Visual Frame 2 */}
                   <div className="relative col-span-3 hidden sm:block overflow-hidden rounded-2xl border border-white/15 bg-white/[0.04] p-1.5 backdrop-blur-xl shadow-lg">
                     <div className="aspect-[3/4] overflow-hidden rounded-xl">
                       <img
                         src={rightImageSrc}
                         alt={rightSlide.label || rightSlide.title || 'پیش‌نمایش دات‌گالری'}
+                        referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Passive Slide Progress Indicators (Non-Buttons) */}
                 {slides.length > 1 && (
                   <div className="mt-3 flex items-center justify-center gap-2" aria-hidden="true">
                     {slides.map((slide, idx) => {
@@ -700,9 +667,9 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                       return (
                         <span
                           key={slide.id}
-                          className={`h-2 rounded-full transition-all duration-300 ${
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
                             isActive
-                              ? 'w-7 bg-gradient-to-l from-[#a855f7] to-[#60a5fa] shadow-[0_0_12px_rgba(168,85,247,0.85)]'
+                              ? 'w-7 bg-[#C4A47C]'
                               : 'w-2 bg-white/25'
                           }`}
                         />
@@ -715,55 +682,56 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
           </div>
         </section>
 
-        {/* Section 2: Stacked Glass & Neon Expandable Department Portals */}
+        {/* Section 2: Stacked Atelier Expandable Gallery Portals */}
         <section aria-labelledby="departments-portal-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <div>
-              <h2 id="departments-portal-heading" className="text-sm font-black text-white">
-                دپارتمان‌ها و منوی بازدید صفحات
+              <h2 id="departments-portal-heading" className="text-sm font-black text-[#F7F4EE]">
+                بخش‌های تخصصی و منوی بازدید تالارها
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                روی هر ردیف کلیک کنید تا منوی اختصاصی و مسیرهای بازدید آن صفحه باز شود ({openCount} بخش باز)
+              <p className="mt-1 text-xs text-[#A59B90]">
+                روی هر ردیف کلیک کنید تا منوی اختصاصی و مسیرهای بازدید آن بخش باز شود ({openCount} بخش باز)
               </p>
             </div>
           </div>
 
-          {/* Row 1 (Primary Active Portal): DotKala — Home & Decor */}
+          {/* Row 1 (Primary Active Portal): DotGallery */}
           <article
             className="relative overflow-hidden rounded-3xl border backdrop-blur-2xl transition-all duration-300"
             style={{
               background:
-                'linear-gradient(105deg, rgba(124, 58, 237, 0.28) 0%, rgba(49, 46, 129, 0.34) 45%, rgba(9, 14, 32, 0.90) 100%)',
+                'linear-gradient(105deg, rgba(156, 122, 84, 0.24) 0%, rgba(43, 38, 35, 0.85) 45%, rgba(24, 22, 20, 0.96) 100%)',
               borderColor: dotkalaExpanded
-                ? 'rgba(167, 139, 250, 0.55)'
+                ? 'rgba(196, 164, 124, 0.55)'
                 : 'rgba(255, 255, 255, 0.16)',
               boxShadow: dotkalaExpanded
-                ? '0 24px 64px -22px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22)'
-                : '0 14px 36px -22px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                ? '0 24px 64px -22px rgba(156, 122, 84, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
+                : '0 14px 36px -22px rgba(156, 122, 84, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
             }}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-14 top-0 h-52 w-80 rounded-full bg-[#8b5cf6]/30 blur-3xl"
+              className="pointer-events-none absolute -right-14 top-0 h-52 w-80 rounded-full bg-[#9C7A54]/20 blur-3xl"
             />
 
-            {/* Header Bar of DotKala Row */}
+            {/* Header Bar of DotGallery Row */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
               <button
                 type="button"
                 onClick={() => setDotkalaExpanded((v) => !v)}
                 aria-expanded={dotkalaExpanded}
-                className="flex min-w-0 flex-1 items-center gap-4 text-right cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+                className="flex min-w-0 flex-1 items-center gap-4 text-right cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C4A47C]"
               >
-                <div className="relative h-14 w-14 sm:h-16 sm:w-20 shrink-0 overflow-hidden rounded-2xl border border-white/25 shadow-[0_0_26px_-6px_rgba(139,92,246,0.75)]">
+                <div className="relative h-14 w-14 sm:h-16 sm:w-20 shrink-0 overflow-hidden rounded-2xl border border-white/25 shadow-md">
                   <img
                     src={dotkalaThumbSrc}
                     alt="دات‌گالری"
+                    referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#040712]/65 via-transparent to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#181614]/65 via-transparent to-transparent"
                   />
                   <House
                     className="absolute bottom-1.5 right-1.5 h-4 w-4 text-white drop-shadow"
@@ -773,23 +741,18 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
 
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-base sm:text-xl font-black text-white">
-                      دات‌گالری · پاساژ دکوراسیون داخلی
+                    <h3 className="text-base sm:text-xl font-black text-[#F7F4EE]">
+                      دات‌گالری · گالری هنر و معماری فضا
                     </h3>
                     <span aria-hidden="true" className="text-white/25">
                       ·
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#34d399]">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[#34d399]"
-                        style={{ boxShadow: '0 0 10px #34d399' }}
-                      />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#95C7AC]">
                       فعال · آماده بازدید
                     </span>
                   </div>
-                  <p className="text-xs sm:text-[13px] font-medium text-slate-200/85">
-                    مشاهده و مقایسه صدها طرح فرش، کف‌پوش و دیوارپوش با آزمایش زنده در فضای شما
+                  <p className="text-xs sm:text-[13px] font-medium text-[#D6CEC1]">
+                    مشاهده و مقایسه صدها اثر هنری، نقاشی، مجسمه سه‌بعدی و هنر دستباف با آزمایش زنده در فضای شما
                   </p>
                 </div>
               </button>
@@ -798,7 +761,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                 <button
                   type="button"
                   onClick={onEnterStore}
-                  className="min-h-10 inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-[#7c3aed] to-[#4f46e5] px-4 py-2 text-xs font-black text-white shadow-[0_8px_24px_-6px_rgba(124,58,237,0.85)] transition-all hover:brightness-110 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-10 inline-flex items-center gap-2 rounded-xl bg-[#9C7A54] px-4 py-2 text-xs font-black text-[#F7F4EE] shadow-md transition-all hover:bg-[#7D5F3E] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>ورود</span>
                   <ArrowLeft size={14} aria-hidden="true" />
@@ -809,7 +772,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                   onClick={() => setDotkalaExpanded((v) => !v)}
                   aria-expanded={dotkalaExpanded}
                   aria-label={dotkalaExpanded ? 'بستن منوی دات‌گالری' : 'باز کردن منوی دات‌گالری'}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#a855f7]/50 bg-[#7c3aed]/25 text-white backdrop-blur-md shadow-[0_0_20px_-4px_rgba(139,92,246,0.7)] transition-colors hover:bg-[#7c3aed]/45 cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C4A47C]/45 bg-[#9C7A54]/25 text-[#F7F4EE] backdrop-blur-md transition-colors hover:bg-[#9C7A54]/45 cursor-pointer"
                 >
                   <ChevronDown
                     size={18}
@@ -820,7 +783,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
               </div>
             </div>
 
-            {/* Expandable Sub-Menu of DotKala using Admin Hero Slide Images */}
+            {/* Expandable Sub-Menu of DotGallery */}
             <AnimatePresence initial={false}>
               {dotkalaExpanded && (
                 <motion.div
@@ -830,9 +793,8 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                   transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className="relative z-10 overflow-hidden"
                 >
-                  <div className="border-t border-white/12 bg-[#050816]/55 px-5 pb-6 pt-5 sm:px-7 backdrop-blur-xl">
+                  <div className="border-t border-white/12 bg-[#141210]/70 px-5 pb-6 pt-5 sm:px-7 backdrop-blur-xl">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-                      {/* 4 Visual Category Portals with Admin Header Images */}
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-8">
                         {DOTKALA_SUBCATEGORIES.map((cat, idx) => {
                           const slideForTile = slides[idx % slides.length] || currentSlide;
@@ -842,24 +804,25 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                               key={cat.slug}
                               href={cat.path}
                               onClick={(e) => handleLinkClick(cat.path, e)}
-                              className="group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[0.05] p-2 text-right backdrop-blur-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a855f7]/65 hover:bg-white/[0.1] hover:shadow-[0_14px_30px_-14px_rgba(168,85,247,0.7)]"
+                              className="group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[0.05] p-2 text-right backdrop-blur-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C4A47C]/65 hover:bg-white/[0.1]"
                             >
                               <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
                                 <img
                                   src={tileImageSrc}
                                   alt={cat.title}
+                                  referrerPolicy="no-referrer"
                                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 />
                                 <div
                                   aria-hidden="true"
-                                  className="absolute inset-0 bg-gradient-to-t from-[#040712]/70 via-transparent to-transparent"
+                                  className="absolute inset-0 bg-gradient-to-t from-[#181614]/70 via-transparent to-transparent"
                                 />
                               </div>
                               <div className="px-1 pb-1 pt-2.5">
-                                <span className="block text-xs font-black text-white">
+                                <span className="block text-xs font-black text-[#F7F4EE]">
                                   {cat.title}
                                 </span>
-                                <span className="mt-0.5 block truncate text-[11px] text-slate-300/80">
+                                <span className="mt-0.5 block truncate text-[11px] text-[#D6CEC1]">
                                   {cat.subtitle}
                                 </span>
                               </div>
@@ -868,26 +831,25 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                         })}
                       </div>
 
-                      {/* Feature Showcase Panel (Non-Button Static Cards Keeping Their Exact Visual Shape) */}
                       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] p-4 lg:col-span-4">
                         <div className="space-y-1.5">
-                          <span className="flex items-center gap-1.5 text-xs font-black text-[#c4b5fd]">
+                          <span className="flex items-center gap-1.5 text-xs font-black text-[#C4A47C]">
                             <Layers size={14} aria-hidden="true" />
                             امکانات فعال دات‌گالری
                           </span>
-                          <p className="text-xs leading-6 text-slate-300">
-                            پس از ورود به دات‌گالری می‌توانید طرح‌ها را در فضای واقعی و دکور آماده امتحان کنید.
+                          <p className="text-xs leading-6 text-[#D6CEC1]">
+                            پس از ورود به دات‌گالری می‌توانید آثار را در فضای واقعی و چیدمان آماده امتحان کنید.
                           </p>
                         </div>
 
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                          <div className="min-h-10 inline-flex items-center justify-between gap-2 rounded-xl border border-[#8b5cf6]/40 bg-[#7c3aed]/20 px-3.5 py-2 text-xs font-bold text-white whitespace-nowrap">
-                            <span>آتلیه پرو روی عکس اتاق</span>
-                            <Sparkles size={14} className="text-[#c4b5fd] shrink-0" aria-hidden="true" />
+                          <div className="min-h-10 inline-flex items-center justify-between gap-2 rounded-xl border border-[#9C7A54]/45 bg-[#9C7A54]/20 px-3.5 py-2 text-xs font-bold text-[#F7F4EE] whitespace-nowrap">
+                            <span>آتلیه پرو روی عکس فضا</span>
+                            <Sparkles size={14} className="text-[#C4A47C] shrink-0" aria-hidden="true" />
                           </div>
-                          <div className="min-h-10 inline-flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-bold text-slate-200 whitespace-nowrap">
-                            <span>برترین‌های دکوراسیون</span>
-                            <Layers size={14} className="text-slate-300 shrink-0" aria-hidden="true" />
+                          <div className="min-h-10 inline-flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-bold text-[#E2DBD0] whitespace-nowrap">
+                            <span>آثار برگزیده گالری</span>
+                            <Layers size={14} className="text-[#D6CEC1] shrink-0" aria-hidden="true" />
                           </div>
                         </div>
                       </div>
@@ -898,12 +860,11 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
             </AnimatePresence>
           </article>
 
-          {/* Rows 2–5: Full-Width Neon-Glass Upcoming Department Bars */}
+          {/* Rows 2–5 */}
           <div className="space-y-3.5">
             {UPCOMING_DEPARTMENTS.map((dept) => renderDepartmentRow(dept))}
           </div>
 
-          {/* Expandable Extra Departments Drawer */}
           <AnimatePresence initial={false}>
             {showMoreDepartments && (
               <motion.div
@@ -919,7 +880,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                   <a
                     href="/about"
                     onClick={(e) => handleLinkClick('/about', e)}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-[#8b5cf6]/50 hover:text-white"
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-[#E2DBD0] transition-colors hover:border-[#9C7A54]/60 hover:text-white"
                   >
                     <span>درباره پلتفرم DOTVISIONX</span>
                     <ArrowLeft size={14} aria-hidden="true" />
@@ -927,17 +888,17 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                   <a
                     href="/blog"
                     onClick={(e) => handleLinkClick('/blog', e)}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-[#3b82f6]/50 hover:text-white"
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-[#E2DBD0] transition-colors hover:border-[#9C7A54]/60 hover:text-white"
                   >
-                    <span>مجله و راهنمای انتخاب دکور</span>
+                    <span>مجله و کیوریشن فضا</span>
                     <ArrowLeft size={14} aria-hidden="true" />
                   </a>
                   <a
                     href="/contact"
                     onClick={(e) => handleLinkClick('/contact', e)}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-slate-200 transition-colors hover:border-[#10b981]/50 hover:text-white"
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-bold text-[#E2DBD0] transition-colors hover:border-[#9C7A54]/60 hover:text-white"
                   >
-                    <span>ارتباط و همکاری برندها</span>
+                    <span>ارتباط و همکاری هنرمندان</span>
                     <ArrowLeft size={14} aria-hidden="true" />
                   </a>
                 </div>
@@ -949,16 +910,16 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
           <div className="relative flex items-center justify-center pt-3">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#6366f1]/45 to-transparent"
+              className="pointer-events-none absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#9C7A54]/45 to-transparent"
             />
             <button
               type="button"
               onClick={() => setShowMoreDepartments((v) => !v)}
               aria-expanded={showMoreDepartments}
-              className="relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/18 bg-[#080d20]/90 px-6 py-2 text-xs font-bold text-slate-200 backdrop-blur-xl shadow-[0_0_28px_-8px_rgba(99,102,241,0.55)] transition-all hover:border-[#8b5cf6]/60 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/18 bg-[#2B2623]/90 px-6 py-2 text-xs font-bold text-[#E2DBD0] backdrop-blur-xl transition-all hover:border-[#C4A47C]/60 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>
-                {showMoreDepartments ? 'بستن بخش‌های بیشتر' : 'و دپارتمان‌های بیشتر...'}
+                {showMoreDepartments ? 'بستن بخش‌های بیشتر' : 'و تالارهای بیشتر...'}
               </span>
               {showMoreDepartments ? (
                 <ChevronUp size={15} aria-hidden="true" />
@@ -970,11 +931,11 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
         </section>
       </div>
 
-      {/* Frosted Dark Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#050814]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-slate-400 sm:px-8">
-          <span className="font-bold text-slate-200" dir="ltr">
-            DOTVISIONX · Multi-Vertical Experience Platform
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-white/10 bg-[#141210]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#A59B90] sm:px-8">
+          <span className="font-bold text-[#E2DBD0]" dir="ltr">
+            DOTVISIONX · Art Gallery &amp; Spatial Exhibition Platform
           </span>
           <nav className="flex flex-wrap items-center gap-5 font-bold">
             <a
@@ -983,9 +944,16 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
                 e.preventDefault();
                 onEnterStore();
               }}
-              className="text-[#a855f7] hover:text-[#c084fc] transition-colors"
+              className="text-[#C4A47C] hover:text-[#F7F4EE] transition-colors"
             >
-              دات‌گالری (پاساژ دکوراسیون)
+              دات‌گالری (گالری هنر)
+            </a>
+            <a
+              href="/dotgallery/artists"
+              onClick={(e) => handleLinkClick('/dotgallery/artists', e)}
+              className="hover:text-white transition-colors"
+            >
+              هنرمندان و نگارخانه‌ها
             </a>
             <a
               href="/about"
@@ -999,7 +967,7 @@ export default function Gateway({ onEnterStore, onNavigate }: GatewayProps) {
               onClick={(e) => handleLinkClick('/blog', e)}
               className="hover:text-white transition-colors"
             >
-              مجله و راهنمای خرید
+              مجله هنر
             </a>
             <a
               href="/contact"

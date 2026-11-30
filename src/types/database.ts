@@ -7,23 +7,21 @@ export interface CompanyMenuItemConfig {
 }
 
 export type CompanyMenuKey = 
-  | 'rug'            // کفپوش غیرتکرارپذیر (فرش، گلیم، اسلب بزرگ)
-  | 'table-rug'      // دیوارپوش غیرتکرارپذیر (تابلوفرش، قاب عکس، آینه)
-  | 'floor-covering' // کفپوش تکرارپذیر (پارکت، سرامیک، کاشی)
-  | 'wall-covering'  // دیوارپوش تکرارپذیر (کاغذدیواری، آجرنما)
+  | 'rug'            // هنر کف (فرش، گلیم، اثر مستقل کف)
+  | 'table-rug'      // آثار هنری دیواری (نقاشی، تابلوفرش، قاب گالری)
+  | 'sculpture'      // مجسمه و آثار حجمی (GLB 3D & AR)
   | 'expo'           // نمایشگاه هوشمند مجازی (3D Expo)
   | 'final-test'     // آتلیه و تست انتخاب نهایی (Multi-Product Test)
-  | 'premade-decor'; // دیدن فرش در دکور آماده (Premade Decor Fitting)
+  | 'premade-decor'; // دیدن اثر در دکور آماده (Premade Decor Fitting)
 
 export type CompanyMenuConfig = {
   [key in CompanyMenuKey]?: CompanyMenuItemConfig;
 } & { productCategoryAccess?: ProductType[]; maxImageSizeMb?: number };
 
 export type BaseProductType =
-  | 'rug'            // کفپوش‌های تکرارنشدنی (فرش، گلیم، اسلب بزرگ)
-  | 'floor-covering' // کفپوش‌های تکرارشدنی (سنگ، پارکت، سرامیک)
-  | 'table-rug'      // دیوارپوش‌های تکرارنشدنی (تابلوفرش، قاب عکس، نقاشی)
-  | 'wall-covering'; // دیوارپوش‌های تکرارشدنی (کاغذدیواری، آجرنما، سنگ دیوار)
+  | 'rug'            // هنر کف
+  | 'table-rug'      // آثار هنری دیواری
+  | 'sculpture';     // مجسمه و آثار حجمی (GLB 3D & AR)
 
 export type ProductType = BaseProductType | (string & {});
 
@@ -113,6 +111,8 @@ export interface UserProfile {
   customMenuConfig?: CompanyMenuConfig;
   defaultLanguage?: 'fa' | 'en';
   storeSortOrder?: number;
+  sculptureArEnabled?: boolean;
+  sculptureArLimit?: number;
 }
 
 export type ProductStockStatus =
@@ -148,12 +148,14 @@ export interface ProductItem {
   descriptionFa?: string;
   descriptionEn?: string;
   imageUrl: string; // Cloud storage URL
+  glbFileUrl?: string | null; // Optional GLB 3D model URL for sculpture works
+  glbFileSizeBytes?: number | null; // Authoritative GLB binary byte size
   category: ProductType;
   categorySlug?: string;
   collectionId?: string | null;
   tags: string[]; // AI auto-generated & custom hashtags
   color: string; // e.g., 'red', 'cream', 'blue', 'gray'
-  material: string; // e.g., 'silk', 'wool', 'stone', 'wood'
+  material: string; // e.g., 'silk', 'wool', 'bronze', 'stone'
   createdAt: number;
   approved?: boolean; // Moderation approval status (default is true unless flagged/pending)
   hasNudity?: boolean; // Detected nudity or sexual content status

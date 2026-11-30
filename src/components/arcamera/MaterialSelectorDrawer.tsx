@@ -38,23 +38,23 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <div className={`flex items-center justify-between text-xs font-bold ${isLight ? 'text-slate-500' : 'text-gray-400'}`}>
+      <div className={`flex items-center justify-between text-xs font-bold ${isLight ? 'text-[#6E675F]' : 'text-[#B5AEA4]'}`}>
         <span className="flex items-center gap-1.5">
-          <Layers className="w-4 h-4 text-cyan-500" />
+          <Layers className="w-4 h-4 text-[#9C7A54]" />
           {isFa ? (
-            category === 'rug' ? 'انتخاب طرح فرش یا افزودن طرح سفارشی:' :
-            category === 'table-rug' ? 'انتخاب تابلو فرش یا افزودن طرح سفارشی:' :
-            category === 'wall-covering' ? 'انتخاب طرح دیوارپوش یا افزودن طرح سفارشی:' :
-            'انتخاب طرح کف‌پوش یا افزودن طرح سفارشی:'
+            category === 'rug' ? 'انتخاب فرش دست‌بافت یا افزودن اثر:' :
+            category === 'table-rug' ? 'انتخاب تابلو یا اثر هنری سفارشی:' :
+            category === 'sculpture' ? 'انتخاب مجسمه سه‌بعدی:' :
+            'انتخاب اثر کف یا افزودن نمونه:'
           ) : (
-            category === 'rug' ? 'Select Rug or Upload Custom Pattern:' :
-            category === 'table-rug' ? 'Select Table Rug or Upload Custom Pattern:' :
-            category === 'wall-covering' ? 'Select Wall Covering or Upload Custom Pattern:' :
-            'Select Floor Covering or Upload Custom Pattern:'
+            category === 'rug' ? 'Select Rug or Upload Custom Artwork:' :
+            category === 'table-rug' ? 'Select Wall Art or Upload Custom Artwork:' :
+            category === 'sculpture' ? 'Select 3D Sculpture:' :
+            'Select Floor Art or Upload Custom Pattern:'
           )}
         </span>
-        <span className={`text-[10px] px-2 py-0.5 rounded-full ${isLight ? 'bg-slate-100 text-slate-500' : 'bg-white/5 text-gray-500'}`}>
-          {isFa ? `${allMaterials.length} طرح موجود` : `${allMaterials.length} options`}
+        <span className={`text-[10px] px-2 py-0.5 rounded-full ${isLight ? 'bg-[#EFEAE0] text-[#6E675F]' : 'bg-white/5 text-[#B5AEA4]'}`}>
+          {isFa ? `${allMaterials.length} اثر موجود` : `${allMaterials.length} options`}
         </span>
       </div>
 
@@ -64,20 +64,20 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
           onClick={() => fileInputRef.current?.click()}
           className={`flex flex-col items-center justify-center p-3 w-20 h-22 rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer shrink-0 snap-start space-y-2 group ${
             isLight 
-              ? 'border-cyan-500/30 hover:border-cyan-500 bg-cyan-500/5 hover:bg-cyan-500/10 text-cyan-600' 
-              : 'border-cyan-400/30 hover:border-cyan-400 bg-cyan-400/5 hover:bg-cyan-400/10 text-cyan-400'
+              ? 'border-[#9C7A54]/35 hover:border-[#9C7A54] bg-[#EFE5D8]/50 hover:bg-[#EFE5D8] text-[#7D5F3E]' 
+              : 'border-[#C4A47C]/35 hover:border-[#C4A47C] bg-[#C4A47C]/10 hover:bg-[#C4A47C]/15 text-[#C4A47C]'
           }`}
-          title={isFa ? 'آپلود مستقیم عکس از گالری یا دوربین (حداکثر ۵.۵ مگابایت با حفظ رزولوشن و کیفیت کامل)' : 'Upload photo from gallery or camera (max 5.5 MB, full quality preserved)'}
+          title={isFa ? 'بارگذاری تصویر اثر از دستگاه یا دوربین (حداکثر ۵.۵ مگابایت با حفظ کیفیت کامل)' : 'Upload artwork photo from device or camera (max 5.5 MB, full quality preserved)'}
         >
           <div className={`w-8 h-8 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform ${
-            isLight ? 'bg-cyan-100 text-cyan-600' : 'bg-cyan-400/10 text-cyan-400'
+            isLight ? 'bg-[#EFE5D8] text-[#7D5F3E]' : 'bg-[#C4A47C]/15 text-[#C4A47C]'
           }`}>
             <Plus className="w-4.5 h-4.5" />
           </div>
           <span className={`block text-[8.5px] font-black text-center leading-tight ${
-            isLight ? 'text-cyan-600' : 'text-cyan-300'
+            isLight ? 'text-[#7D5F3E]' : 'text-[#C4A47C]'
           }`}>
-            {isFa ? 'افزودن طرح' : 'Add Pattern'}
+            {isFa ? 'افزودن اثر' : 'Add Artwork'}
           </span>
         </button>
 
@@ -91,10 +91,10 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
               className={`flex flex-col items-center justify-between p-2 w-20 h-22 rounded-2xl border transition-all duration-300 relative cursor-pointer shrink-0 snap-start ${
                 isSelected
                   ? isLight 
-                    ? 'bg-cyan-500/10 border-cyan-500 shadow-[0_0_12px_rgba(6,182,212,0.25)] scale-[1.02]'
-                    : 'bg-cyan-500/10 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.15)] scale-[1.02]'
+                    ? 'bg-[#EFE5D8] border-[#9C7A54] shadow-sm scale-[1.02]'
+                    : 'bg-[#C4A47C]/15 border-[#C4A47C] shadow-sm scale-[1.02]'
                   : isLight 
-                    ? 'bg-slate-50 border-slate-200 hover:border-slate-300' 
+                    ? 'bg-[#FAF8F4] border-[#E2DBD0] hover:border-[#D6CEC1]' 
                     : 'bg-white/5 border-white/10 hover:border-white/20'
               }`}
             >
@@ -114,20 +114,20 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
               <div className="text-center w-full">
                 <span className={`block text-[8.5px] font-extrabold truncate ${
                   isSelected 
-                    ? isLight ? 'text-cyan-600' : 'text-cyan-400' 
-                    : isLight ? 'text-slate-800' : 'text-gray-200'
+                    ? isLight ? 'text-[#7D5F3E]' : 'text-[#C4A47C]' 
+                    : isLight ? 'text-[#1C1B18]' : 'text-[#EAE4DB]'
                 }`}>
                   {isFa ? mat.nameFa : mat.nameEn}
                 </span>
                 <span className={`block text-[7px] truncate leading-none mt-0.5 ${
-                  isLight ? 'text-slate-400' : 'text-gray-500'
+                  isLight ? 'text-[#8A8177]' : 'text-[#8A8177]'
                 }`}>
                   {isFa ? mat.nameEn : mat.nameFa}
                 </span>
               </div>
               
               {isSelected && (
-                <div className="absolute top-1 right-1 w-3.5 h-3.5 bg-cyan-500 text-white rounded-full flex items-center justify-center shadow-md">
+                <div className="absolute top-1 right-1 w-3.5 h-3.5 bg-[#9C7A54] text-[#F7F4EE] rounded-full flex items-center justify-center shadow-md">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </div>
               )}
@@ -137,9 +137,9 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
                 <button
                   onClick={(e) => onToggleFavorite(mat.id, e)}
                   className="absolute top-1 left-1 p-1 rounded-full bg-black/45 hover:bg-black/75 transition-all z-10"
-                  title={isFa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to Favorites'}
+                  title={isFa ? 'افزودن به آثار منتخب' : 'Add to Favorites'}
                 >
-                  <Heart className={`w-2.5 h-2.5 ${favorites.includes(mat.id) ? 'fill-red-500 text-red-500' : 'text-slate-300'}`} />
+                  <Heart className={`w-2.5 h-2.5 ${favorites.includes(mat.id) ? 'fill-[#9E3333] text-[#9E3333]' : 'text-[#D6CEC1]'}`} />
                 </button>
               )}
 
@@ -147,8 +147,8 @@ export const MaterialSelectorDrawer: React.FC<MaterialSelectorDrawerProps> = ({
               {mat.id.startsWith('custom_') && (
                 <button
                   onClick={(e) => onDeleteCustomMaterial(mat.id, e)}
-                  className="absolute top-1 left-1 w-4.5 h-4.5 bg-red-500/80 hover:bg-red-500 text-white rounded-full flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 active:scale-90"
-                  title={isFa ? 'حذف طرح' : 'Delete design'}
+                  className="absolute top-1 left-1 w-4.5 h-4.5 bg-[#9E3333]/85 hover:bg-[#9E3333] text-white rounded-full flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 active:scale-90"
+                  title={isFa ? 'حذف اثر' : 'Delete artwork'}
                 >
                   <Trash2 className="w-2.5 h-2.5" />
                 </button>

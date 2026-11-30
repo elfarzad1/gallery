@@ -46,14 +46,14 @@ export interface SEOProps {
 }
 
 const DEFAULT_SEO = {
-  siteNameFa: 'دیوار پوش و کف پوش dotVisionX | شبیه‌ساز سه‌بعدی و واقعیت افزوده',
-  siteNameEn: 'dotVisionX Wall & Floor Coverings | 3D & AR Interior Visualizer',
-  defaultTitleFa: 'دیوار پوش و کف پوش dotVisionX | شبیه‌ساز سه‌بعدی دکوراسیون و واقعیت افزوده',
-  defaultTitleEn: 'dotVisionX Wall & Floor Coverings | 3D & AR Interior Visualizer',
-  defaultDescFa: 'مشاهده سه‌بعدی و واقعیت افزوده (AR) انواع کف‌پوش، دیوارپوش، فرش، تابلوفرش و کاشی. طراحی تخصصی دکوراسیون داخلی با شبیه‌ساز هوشمند dotVisionX.',
-  defaultDescEn: 'Visualize floor coverings, wall coverings, rugs, tableau rugs, and tiles in interactive 3D & Mobile AR. Experience smart interior design with dotVisionX.',
-  defaultKeywordsFa: ['دیوارپوش', 'کفپوش', 'فرش', 'تابلوفرش', 'شبیه‌ساز دکوراسیون', 'واقعیت افزوده', 'طراحی داخلی', 'dotVisionX'],
-  defaultKeywordsEn: ['wall covering', 'floor covering', 'persian rug', 'tableau rug', 'interior visualizer', 'augmented reality', 'AR decor', 'dotVisionX'],
+  siteNameFa: 'گالری هنر dotVisionX | نمایشگاه آثار هنری و واقعیت افزوده',
+  siteNameEn: 'dotVisionX Art Gallery | 3D & AR Exhibition Studio',
+  defaultTitleFa: 'گالری هنر dotVisionX | کشف آثار هنری و تماشا در فضای واقعی',
+  defaultTitleEn: 'dotVisionX Art Gallery | Curated Artworks & 3D/AR Space Preview',
+  defaultDescFa: 'کشف آثار هنری اصیل، آشنایی با هنرمندان و تماشای آنلاین آثار در فضای واقعی با شبیه‌ساز سه‌بعدی و واقعیت افزوده (AR) گالری هنر dotVisionX.',
+  defaultDescEn: 'Discover original artworks, explore artist studios, and preview pieces at true scale in 3D & Mobile AR with dotVisionX Art Gallery.',
+  defaultKeywordsFa: ['گالری هنر', 'آثار هنری', 'هنر دیواری', 'هنر کف', 'نمایشگاه آنلاین', 'واقعیت افزوده', 'استودیو نمایش', 'dotVisionX'],
+  defaultKeywordsEn: ['art gallery', 'wall art', 'floor art', 'original artwork', 'art exhibition', 'augmented reality', 'AR art preview', 'dotVisionX'],
   domainUrl: typeof window !== 'undefined' ? window.location.origin : 'https://dotvisionx.com',
 };
 
@@ -70,12 +70,13 @@ const COMMON_TERMS: Record<string, string> = {
   'فرش': 'rug',
   'قالی': 'carpet',
   'تابلوفرش': 'tableau-rug',
-  'تابلو': 'tablo',
-  'کفپوش': 'flooring',
-  'کف‌پوش': 'flooring',
-  'دیوارپوش': 'wall-covering',
-  'دیوار‌پوش': 'wall-covering',
-  'کاغذدیواری': 'wallpaper',
+  'تابلو': 'artwork',
+  'اثر': 'work',
+  'گالری': 'gallery',
+  'نگارخانه': 'atelier',
+  'مجسمه': 'sculpture',
+  'تندیس': 'sculpture',
+  'حجم': 'sculpture',
   'سنگ': 'stone',
   'سرامیک': 'ceramic',
   'کاشی': 'tile',
@@ -128,68 +129,60 @@ export function createSlug(text: string): string {
 
 export const CATEGORY_SEO_DATA: Record<string, { titleFa: string; titleEn: string; descFa: string; descEn: string; keywordsFa: string[]; keywordsEn: string[] }> = {
   'cart': {
-    titleFa: 'سبد انتخاب و مقایسه طرح‌ها | شبیه‌ساز سه‌بعدی dotVisionX',
-    titleEn: 'Selection & Comparison Basket | dotVisionX 3D Visualizer',
-    descFa: 'بررسی، مقایسه همزمان و شبیه‌سازی سه‌بعدی و واقعیت افزوده کالاهای منتخب شما از غرفه‌های همکار پاساژ dotVisionX.',
-    descEn: 'Review, compare, and simulate your selected rugs, floor tiles, and wall coverings in 3D and Mobile AR.',
-    keywordsFa: ['سبد انتخاب', 'مقایسه فرش', 'پرو همزمان دکوراسیون', 'سبد خرید دکوراسیون'],
-    keywordsEn: ['selection basket', 'decor comparison', 'rug test cart', 'interior visualizer basket']
+    titleFa: 'سبد انتخاب و مقایسه آثار | گالری هنر dotVisionX',
+    titleEn: 'Artwork Selection & Comparison Basket | dotVisionX Art Gallery',
+    descFa: 'بررسی، مقایسه هم‌زمان و پیش‌نمایش سه‌بعدی و واقعیت افزوده آثار منتخب شما از هنرمندان گالری dotVisionX.',
+    descEn: 'Review, compare, and preview your selected artworks in 3D and Mobile AR from dotVisionX artists.',
+    keywordsFa: ['سبد انتخاب آثار', 'مقایسه آثار هنری', 'پیش‌نمایش هم‌زمان', 'خرید اثر هنری'],
+    keywordsEn: ['artwork basket', 'art comparison', 'gallery cart', 'AR art preview']
   },
   'decor': {
-    titleFa: 'پاساژ دکوراسیون داخلی dotVisionX | غرفه‌ها و محصولات همکار',
-    titleEn: 'dotVisionX Decor Marketplace | Partner Boutiques & Showrooms',
-    descFa: 'گردش در پاساژ مجازی دکوراسیون، کشف برندهای همکار و بررسی سه‌بعدی انواع فرش، تابلوفرش، کف‌پوش و دیوارپوش.',
-    descEn: 'Explore partner boutiques, discover interior designs, and experience interactive 3D and AR simulation.',
-    keywordsFa: ['پاساژ دکوراسیون', 'فروشگاه‌های همکار', 'طراحی داخلی', 'شبیه‌ساز دکوراسیون'],
-    keywordsEn: ['decor marketplace', 'partner showrooms', 'interior simulation']
+    titleFa: 'دات‌گالری dotVisionX | هنرمندان و کلکسیون آثار هنری',
+    titleEn: 'Dotgallery by dotVisionX | Artists & Curated Art Collections',
+    descFa: 'گردش در گالری آنلاین هنر، کشف هنرمندان همکار و تماشای سه‌بعدی و واقعیت افزوده انواع آثار هنری دیواری و کف.',
+    descEn: 'Explore partner artists, discover curated art collections, and preview artworks in interactive 3D and AR.',
+    keywordsFa: ['دات‌گالری', 'گالری هنر', 'هنرمندان معاصر', 'آثار هنری', 'شبیه‌ساز گالری'],
+    keywordsEn: ['dotgallery', 'art gallery', 'contemporary artists', 'curated artworks']
   },
-  'wall-covering': {
-    titleFa: 'دیوارپوش‌های لوکس و مدرن | شبیه‌ساز سه‌بعدی dotVisionX',
-    titleEn: 'Luxury & Modern Wall Coverings | dotVisionX 3D Visualizer',
-    descFa: 'مجموعه تخصصی دیوارپوش‌های سنگی، مرمر، بتنی و چوبی. شبیه‌سازی سه‌بعدی آنلاین دیوارپوش بر روی دیوارهای منزلتان قبل از خرید.',
-    descEn: 'Explore premium marble, stone, wood, and concrete wall coverings. Visualize on your walls in real-time 3D.',
-    keywordsFa: ['دیوارپوش', 'دیوارپوش مرمر', 'دیوارپوش بتنی', 'دیوارپوش چوبی', 'دکوراسیون دیوار'],
-    keywordsEn: ['wall covering', 'marble wall', 'stone wall tile', 'modern wall panel', '3D wall visualizer']
-  },
-  'floor-covering': {
-    titleFa: 'کف‌پوش و سنگ‌های دکوراتیو | شبیه‌ساز سه‌بعدی dotVisionX',
-    titleEn: 'Decorative Floor Coverings & Tiles | dotVisionX 3D Visualizer',
-    descFa: 'مشاهده آنلاین انواع کف‌پوش گرانیتی، سنگ، پارکت و کاشی با قابلیت تنظیم بندکشی و چیدمان سه‌بعدی.',
-    descEn: 'Discover luxury granite, marble, wood parquet, and floor tiles with custom grout and tile patterns.',
-    keywordsFa: ['کفپوش', 'سنگ کف', 'کاشی کف', 'پارکت', 'بندکشی کاشی', 'شبیه‌ساز کفپوش'],
-    keywordsEn: ['floor covering', 'floor tiles', 'granite flooring', 'parquet flooring', 'grout patterns']
+  'sculpture': {
+    titleFa: 'مجسمه و آثار حجمی | نمایش سه‌بعدی GLB و واقعیت افزوده',
+    titleEn: 'Sculpture & 3D Works | Interactive GLB & Live AR',
+    descFa: 'مشاهده سه‌بعدی ۳۶۰ درجه و واقعیت افزوده مجسمه‌ها و آثار حجمی معاصر در ابعاد واقعی درون فضای شما.',
+    descEn: 'Explore contemporary sculptures and 3D works in interactive GLB 360° and true-scale Augmented Reality.',
+    keywordsFa: ['مجسمه', 'آثار حجمی', 'تندیس معاصر', 'واقعیت افزوده مجسمه', 'مدل GLB'],
+    keywordsEn: ['sculpture', '3D artwork', 'GLB sculpture', 'AR sculpture preview', 'contemporary art']
   },
   'rug': {
-    titleFa: 'فرش دستباف و ماشینی ایرانی | نمایش سه‌بعدی و واقعیت افزوده',
-    titleEn: 'Persian Rugs & Carpets | 3D & Augmented Reality Visualizer',
-    descFa: 'شبیه‌سازی سه‌بعدی و واقعیت افزوده فرش‌های نفیس تبریز، اصفهان، کاشان و قم در پذیرایی و اتاق شما.',
-    descEn: 'View handcrafted and machine-woven Persian rugs in high-fidelity 3D and Mobile Augmented Reality.',
-    keywordsFa: ['فرش', 'فرش تبریز', 'فرش دستباف', 'فرش ابریشم', 'واقعیت افزوده فرش', 'پرو آنلاین فرش'],
-    keywordsEn: ['persian rug', 'handcrafted rug', 'tabriz silk carpet', 'AR rug visualizer', '3D rug simulator']
+    titleFa: 'هنر کف و بافت‌های دست‌ساز | نمایش سه‌بعدی و واقعیت افزوده',
+    titleEn: 'Floor Art & Textile Works | 3D & Augmented Reality Preview',
+    descFa: 'تماشای سه‌بعدی و واقعیت افزوده آثار هنر کف و دست‌بافت‌های اصیل در ابعاد واقعی درون فضای شما.',
+    descEn: 'View handcrafted floor art and textile pieces in high-fidelity 3D and Mobile Augmented Reality.',
+    keywordsFa: ['هنر کف', 'اثر دست‌ساز', 'بافت هنری', 'واقعیت افزوده هنر', 'پیش‌نمایش در فضا'],
+    keywordsEn: ['floor art', 'handcrafted textile', 'fiber art', 'AR art visualizer', '3D space preview']
   },
   'table-rug': {
-    titleFa: 'تابلوفرش‌های نفیس و هنری | شبیه‌ساز سه‌بعدی قاب و دیوار',
-    titleEn: 'Exquisite Tableau Rugs | 3D Frame & Wall Visualizer',
-    descFa: 'مشاهده تابلوفرش‌های ابریشمی و استادباف با قاب‌های کلاسیک و مدرن روی دیوار خانه.',
-    descEn: 'Exquisite silk tableau rugs and framed woven artworks rendered in lifelike 3D interior environments.',
-    keywordsFa: ['تابلوفرش', 'تابلو فرش ابریشم', 'قاب تابلوفرش', 'تابلوفرش استادباف'],
-    keywordsEn: ['tableau rug', 'woven artwork', 'framed silk rug', 'persian rug art']
+    titleFa: 'آثار هنری دیواری و قاب‌شده | شبیه‌ساز سه‌بعدی قاب و دیوار',
+    titleEn: 'Wall Art & Framed Pieces | 3D Frame & Wall Preview',
+    descFa: 'مشاهده آثار هنری دیواری، نقاشی، نگارگری و تابلوهای دست‌ساز با قاب‌های گالری روی دیوار منزل شما.',
+    descEn: 'Explore wall paintings, miniatures, and framed textile artworks rendered in lifelike 3D gallery spaces.',
+    keywordsFa: ['آثار هنری دیواری', 'تابلوی هنری', 'قاب گالری', 'نگارگری و نقاشی'],
+    keywordsEn: ['wall art', 'framed artwork', 'gallery painting', '3D wall preview']
   },
   'rug-expo': {
-    titleFa: 'نمایشگاه مجازی و گالری هوشمند | dotVisionX AR Expo',
-    titleEn: 'Smart Virtual Exhibition & Gallery | dotVisionX AR Expo',
-    descFa: 'تجربه بازدید از گالری‌های مجلل فرش و محصولات دکوراسیون در فضای واقعیت افزوده و سه بعدی.',
-    descEn: 'Virtual 3D exhibition halls and mobile AR galleries for luxury rug collections.',
-    keywordsFa: ['نمایشگاه آنلاین فرش', 'گالری مجازی', 'واقعیت افزوده دکوراسیون', 'dotVisionX Expo'],
-    keywordsEn: ['virtual rug expo', 'AR gallery', '3D exhibition hall', 'dotVisionX expo']
+    titleFa: 'نمایشگاه مجازی و تالار سه‌بعدی آثار | dotVisionX Expo',
+    titleEn: 'Virtual Exhibition Hall | dotVisionX AR Expo',
+    descFa: 'تجربه بازدید از تالار نمایشگاهی سه‌بعدی آثار هنری در فضای واقعیت افزوده و نمایش آنلاین.',
+    descEn: 'Virtual 3D exhibition halls and mobile AR galleries for curated art collections.',
+    keywordsFa: ['نمایشگاه مجازی هنر', 'تالار گالری', 'واقعیت افزوده آثار', 'dotVisionX Expo'],
+    keywordsEn: ['virtual art expo', 'AR exhibition', '3D gallery hall', 'dotVisionX expo']
   },
   'final-selection-test': {
-    titleFa: 'آزمایشگاه چیدمان و مقایسه هوشمند محصولات | dotVisionX Visual Test',
-    titleEn: 'Multi-Product Comparison & Layout Visualizer | dotVisionX Test',
-    descFa: 'مقایسه همزمان چند طرح فرش و پوشش در یک محیط و انتخاب بهترین گزینه برای دکوراسیون شما.',
-    descEn: 'Compare multiple rugs and surface materials simultaneously in an interactive 3D scene.',
-    keywordsFa: ['تست چیدمان', 'مقایسه فرش', 'چیدمان چندتایی', 'تست دکوراسیون'],
-    keywordsEn: ['multi product visualizer', 'rug comparison', 'interior testing']
+    titleFa: 'آتلیه مقایسه و چیدمان چند اثر | dotVisionX Visual Studio',
+    titleEn: 'Multi-Artwork Comparison & Space Studio | dotVisionX',
+    descFa: 'مقایسه هم‌زمان چند اثر هنری در یک فضای گالری یا منزل و انتخاب بهترین ترکیب برای کلکسیون شما.',
+    descEn: 'Compare multiple artworks simultaneously in an interactive 3D space.',
+    keywordsFa: ['مقایسه آثار هنری', 'چیدمان گالری', 'انتخاب اثر', 'آتلیه نمایش'],
+    keywordsEn: ['artwork comparison', 'gallery curation', 'multi art preview']
   }
 };
 
@@ -211,7 +204,7 @@ export function updateDynamicMetaTags(props: SEOProps) {
       title = `${prodName} | ${siteName}`;
     } else if (props.categoryDef) {
       const catName = isFa ? props.categoryDef.nameFa : props.categoryDef.nameEn;
-      title = `${catName} | ${isFa ? 'شبیه‌ساز دکوراسیون dotVisionX' : 'dotVisionX 3D Visualizer'}`;
+      title = `${catName} | ${isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery'}`;
     } else if (props.category && CATEGORY_SEO_DATA[props.category]) {
       title = isFa ? CATEGORY_SEO_DATA[props.category].titleFa : CATEGORY_SEO_DATA[props.category].titleEn;
     } else {
@@ -225,7 +218,7 @@ export function updateDynamicMetaTags(props: SEOProps) {
     if (props.product) {
       const prodDesc = isFa ? props.product.descriptionFa : props.product.descriptionEn;
       const prodName = isFa ? props.product.nameFa : props.product.nameEn;
-      description = prodDesc || `${isFa ? 'مشاهده سه‌بعدی و واقعیت افزوده' : 'Interactive 3D & AR visualizer for'} ${prodName}. ${isFa ? 'بررسی کیفیت و چیدمان قبل از خرید با dotVisionX' : 'Test texture and scale before buying with dotVisionX.'}`;
+      description = prodDesc || `${isFa ? 'مشاهده سه‌بعدی و واقعیت افزوده' : 'Interactive 3D & AR preview for'} ${prodName}. ${isFa ? 'بررسی مقیاس و نورپردازی اثر در فضای شما با گالری هنر dotVisionX' : 'Preview scale and lighting in your space with dotVisionX Art Gallery.'}`;
     } else if (props.categoryDef) {
       description =
         (isFa ? props.categoryDef.descriptionFa : props.categoryDef.descriptionEn) ||
@@ -352,7 +345,7 @@ function updateSchemaJsonLd(
     '@context': 'https://schema.org',
     '@type': 'Organization',
     'name': 'dotVisionX',
-    'alternateName': 'دیوار پوش و کف پوش dotVisionX',
+    'alternateName': 'گالری هنر dotVisionX',
     'url': siteUrl,
     'logo': `${DEFAULT_SEO.domainUrl}/favicon.svg`,
     'description': DEFAULT_SEO.defaultDescFa,

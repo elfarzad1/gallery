@@ -150,7 +150,7 @@ export const TouchScrollContainer: React.FC<TouchScrollContainerProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount('right')}
-          className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg shrink-0 z-10 border border-amber-200 font-black transition-all cursor-pointer hover:scale-105 active:scale-90 ${arrowClassName}`}
+          className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] shadow-lg shrink-0 z-10 border border-[#C4A47C]/40 font-black transition-all cursor-pointer hover:scale-105 active:scale-90 ${arrowClassName}`}
           title="Scroll Right"
         >
           <ChevronRight className="w-4 h-4 stroke-[2.5]" />
@@ -169,7 +169,7 @@ export const TouchScrollContainer: React.FC<TouchScrollContainerProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount('left')}
-          className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg shrink-0 z-10 border border-amber-200 font-black transition-all cursor-pointer hover:scale-105 active:scale-90 ${arrowClassName}`}
+          className={`flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] shadow-lg shrink-0 z-10 border border-[#C4A47C]/40 font-black transition-all cursor-pointer hover:scale-105 active:scale-90 ${arrowClassName}`}
           title="Scroll Left"
         >
           <ChevronLeft className="w-4 h-4 stroke-[2.5]" />

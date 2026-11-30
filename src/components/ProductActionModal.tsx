@@ -59,20 +59,18 @@ export default function ProductActionModal({
   );
 
   const sellerLogo = sellerProfile?.companyLogo || product.sellerLogo;
-  const sellerName = product.sellerName || product.seller_name || sellerProfile?.displayName || (isFa ? 'پاساژ دیجیتال dotVisionX' : 'dotVisionX Digital Mall');
+  const sellerName = product.sellerName || product.seller_name || sellerProfile?.displayName || (isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery');
 
   const getCategoryTitle = (cat?: string) => {
     switch (cat) {
       case 'rug':
-        return isFa ? 'کفپوش غیرتکرارپذیر (فرش و گلیم)' : 'Non-repeatable Rug';
+        return isFa ? 'آثار کف و بافت‌های دست‌ساز' : 'Handwoven Rugs & Floor Art';
       case 'table-rug':
-        return isFa ? 'دیوارپوش غیرتکرارپذیر (تابلوفرش و نقاشی)' : 'Pictorial Tapestry & Wall Art';
-      case 'floor-covering':
-        return isFa ? 'کفپوش تکرارپذیر (پارکت و سنگ کف)' : 'Repeatable Flooring';
-      case 'wall-covering':
-        return isFa ? 'دیوارپوش تکرارپذیر (کاغذ دیواری)' : 'Repeatable Wall Covering';
+        return isFa ? 'تابلو، نقاشی و قاب‌های هنری' : 'Paintings & Wall Artworks';
+      case 'sculpture':
+        return isFa ? 'مجسمه و آثار حجمی (۳بعدی و AR)' : 'Sculptures & 3D Works';
       default:
-        return isFa ? 'کالای دکوراتیو' : 'Decor Item';
+        return isFa ? 'اثر هنری' : 'Artwork';
     }
   };
 
@@ -83,7 +81,7 @@ export default function ProductActionModal({
       navigator.clipboard.writeText(url.toString());
       showAppToast({
         type: 'success',
-        title: isFa ? 'لینک مستقیم محصول کپی شد' : 'Product link copied!',
+        title: isFa ? 'پیوند مستقیم اثر کپی شد' : 'Artwork link copied!',
       });
     }
   };
@@ -107,27 +105,27 @@ export default function ProductActionModal({
           exit={{ opacity: 0, scale: 0.94, y: 20 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className={`relative w-full max-w-4xl max-h-[92vh] rounded-3xl border shadow-2xl overflow-hidden flex flex-col z-10 ${
-            isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-[#0d0d12] border-white/10 text-white'
+            isLight ? 'bg-[#F7F4EE] border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#181614] border-[#2B2623] text-[#F7F4EE]'
           }`}
           dir={isFa ? 'rtl' : 'ltr'}
         >
           {/* Header */}
           <div className={`p-4 sm:p-5 border-b flex items-center justify-between gap-3 ${
-            isLight ? 'border-slate-100 bg-slate-50/70' : 'border-white/5 bg-black/20'
+            isLight ? 'border-[#E2DBD0] bg-[#FAF8F4]' : 'border-[#2B2623] bg-[#141210]'
           }`}>
             <div className="flex items-center gap-3">
               {sellerLogo ? (
-                <div className="h-10 min-w-[40px] max-w-[120px] px-2 py-1 rounded-xl bg-white border border-amber-500/20 shadow-sm flex items-center justify-center overflow-hidden">
-                  <img src={sellerLogo} alt={sellerName} className="max-h-full max-w-full object-contain" />
+                <div className="h-10 min-w-[40px] max-w-[120px] px-2 py-1 rounded-xl bg-white border border-[#9C7A54]/30 shadow-sm flex items-center justify-center overflow-hidden">
+                  <img src={sellerLogo} alt={sellerName} referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain" />
                 </div>
               ) : (
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#EFE5D8] text-[#9C7A54] flex items-center justify-center font-bold">
                   <Building2 className="w-5 h-5" />
                 </div>
               )}
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase text-amber-500 tracking-wider">
+                  <span className="text-[10px] font-black uppercase text-[#9C7A54] tracking-wider">
                     {getCategoryTitle(product.category)}
                   </span>
                 </div>
@@ -139,9 +137,9 @@ export default function ProductActionModal({
               <button
                 onClick={handleCopyLink}
                 className={`p-2 rounded-xl border transition active:scale-95 cursor-pointer ${
-                  isLight ? 'border-slate-200 hover:bg-slate-100 text-slate-600' : 'border-white/10 hover:bg-white/5 text-gray-300'
+                  isLight ? 'border-[#E2DBD0] hover:bg-[#EFEAE0] text-[#6E675F]' : 'border-[#2B2623] hover:bg-[#2B2623] text-[#C4A47C]'
                 }`}
-                title={isFa ? 'کپی لینک مستقیم' : 'Copy link'}
+                title={isFa ? 'کپی پیوند مستقیم اثر' : 'Copy link'}
               >
                 <Share2 className="w-4 h-4" />
               </button>
@@ -152,17 +150,17 @@ export default function ProductActionModal({
                 }}
                 className={`p-2 rounded-xl border transition active:scale-95 cursor-pointer ${
                   isFavorited
-                    ? 'border-red-500/30 bg-red-500/10 text-red-500'
-                    : isLight ? 'border-slate-200 hover:bg-slate-100 text-slate-600' : 'border-white/10 hover:bg-white/5 text-gray-300'
+                    ? 'border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333]'
+                    : isLight ? 'border-[#E2DBD0] hover:bg-[#EFEAE0] text-[#6E675F]' : 'border-[#2B2623] hover:bg-[#2B2623] text-[#C4A47C]'
                 }`}
-                title={isFa ? 'افزودن به علاقه‌مندی‌ها' : 'Favorite'}
+                title={isFa ? 'افزودن به آثار نشان‌شده' : 'Favorite'}
               >
-                <Heart className={`w-4 h-4 ${isFavorited ? 'fill-red-500' : ''}`} />
+                <Heart className={`w-4 h-4 ${isFavorited ? 'fill-[#9E3333]' : ''}`} />
               </button>
               <button
                 onClick={onClose}
                 className={`p-2 rounded-xl border transition active:scale-95 cursor-pointer ${
-                  isLight ? 'border-slate-200 hover:bg-slate-100 text-slate-600' : 'border-white/10 hover:bg-white/5 text-gray-300'
+                  isLight ? 'border-[#E2DBD0] hover:bg-[#EFEAE0] text-[#6E675F]' : 'border-[#2B2623] hover:bg-[#2B2623] text-[#C4A47C]'
                 }`}
               >
                 <X className="w-4 h-4" />
@@ -177,7 +175,7 @@ export default function ProductActionModal({
               {/* Product Photo & Badges (5 cols) */}
               <div className="md:col-span-5 space-y-3">
                 <div className={`relative aspect-square rounded-2xl overflow-hidden border shadow-inner ${
-                  isLight ? 'border-slate-200 bg-slate-100' : 'border-white/10 bg-black/40'
+                  isLight ? 'border-[#E2DBD0] bg-[#EFEAE0]' : 'border-[#2B2623] bg-[#141210]'
                 }`}>
                   <img
                     src={product.customTextureUrl || product.imageUrl}
@@ -188,14 +186,14 @@ export default function ProductActionModal({
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
                   
                   {/* Floating Badges */}
-                  <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-white text-[11px] font-bold">
-                    {product.width && product.height && <span className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10">
-                      <Ruler className="w-3.5 h-3.5 text-amber-400" />
+                  <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-[#F7F4EE] text-[11px] font-bold">
+                    {product.width && product.height && <span className="flex items-center gap-1.5 bg-black/65 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10">
+                      <Ruler className="w-3.5 h-3.5 text-[#C4A47C]" />
                       <span>{product.width} × {product.height} {isFa ? 'سانتی‌متر' : 'cm'}</span>
                     </span>}
                     {product.material && (
-                      <span className="flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10">
-                        <Tag className="w-3 h-3 text-sky-400" />
+                      <span className="flex items-center gap-1 bg-black/65 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10">
+                        <Tag className="w-3 h-3 text-[#C4A47C]" />
                         <span>{product.material}</span>
                       </span>
                     )}
@@ -210,12 +208,12 @@ export default function ProductActionModal({
                     }}
                     className={`w-full py-2.5 px-4 rounded-xl text-xs font-black border transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${
                       isLight 
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 hover:bg-amber-500/20' 
-                        : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+                        ? 'bg-[#EFE5D8] border-[#9C7A54]/30 text-[#7D5F3E] hover:bg-[#E2DBD0]' 
+                        : 'bg-[#9C7A54]/15 border-[#9C7A54]/30 text-[#C4A47C] hover:bg-[#9C7A54]/25'
                     }`}
                   >
                     <Building2 className="w-4 h-4" />
-                    <span>{isFa ? `ورود به غرفه اختصاصی ${sellerName} (کاتالوگ برند)` : `Visit ${sellerName} Boutique`}</span>
+                    <span>{isFa ? `مشاهده مجموعه آثار ${sellerName}` : `Visit ${sellerName} Gallery`}</span>
                   </button>
                 )}
               </div>
@@ -227,17 +225,17 @@ export default function ProductActionModal({
                     {isFa ? (product.titleFa || product.title) : (product.titleEn || product.titleFa || product.title)}
                   </h2>
                   {product.descriptionFa && (
-                    <p className="text-xs text-gray-400 leading-relaxed mt-2 font-medium">
+                    <p className={`text-xs leading-relaxed mt-2 font-medium ${isLight ? 'text-[#6E675F]' : 'text-[#A89F94]'}`}>
                       {isFa ? product.descriptionFa : (product.descriptionEn || product.descriptionFa)}
                     </p>
                   )}
                 </div>
 
-                {/* THE 4 GOLDEN SIMULATION ACTION TRIGGERS */}
+                {/* THE 4 SIMULATION ACTION TRIGGERS */}
                 <div className="space-y-2.5 pt-2">
-                  <div className="flex items-center gap-2 text-xs font-black text-amber-500 uppercase tracking-wider">
-                    <Sparkles className="w-4 h-4 animate-pulse" />
-                    <span>{isFa ? 'انتخاب حالت پرو و تست اختصاصی (۴ شیوه نمایش هوشمند):' : 'Select Visualization Mode (4 Smart Modes):'}</span>
+                  <div className="flex items-center gap-2 text-xs font-black text-[#9C7A54] uppercase tracking-wider">
+                    <Sparkles className="w-4 h-4" />
+                    <span>{isFa ? 'انتخاب حالت نمایش اثر در فضای واقعی (۴ شیوه هوشمند):' : 'Select Artwork Preview Mode (4 Smart Modes):'}</span>
                   </div>
 
                   {/* ACTION 1: AR CAMERA */}
@@ -246,23 +244,23 @@ export default function ProductActionModal({
                       onClose();
                       onLaunchAR(product);
                     }}
-                    className="group w-full p-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white shadow-lg shadow-blue-500/20 border border-blue-400/30 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
+                    className="group w-full p-4 rounded-2xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] shadow-md border border-[#9C7A54]/30 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                        <Camera className="w-6 h-6 text-white" />
+                      <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 shadow-inner">
+                        <Camera className="w-6 h-6 text-[#EFE5D8]" />
                       </div>
                       <div>
                         <div className="text-sm font-black flex items-center gap-2">
-                          <span>{isFa ? 'پرو آنلاین با دوربین واقعی (AR Camera)' : 'Live Mobile AR Camera'}</span>
-                          <span className="px-1.5 py-0.2 rounded bg-white/20 text-[9px] font-black uppercase">
+                          <span>{isFa ? 'نمایش زنده با دوربین واقعی (AR Camera)' : 'Live Mobile AR Camera'}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-white/15 text-[9px] font-black uppercase">
                             {isFa ? 'پیشنهادی' : 'Instant'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-blue-100 font-medium mt-0.5 opacity-90">
+                        <p className="text-[11px] text-[#E2DBD0] font-medium mt-0.5">
                           {isFa 
-                            ? 'جانمایی زنده و خودکار ابعاد روی کف یا دیوار واقعی منزل شما با دوربین موبایل' 
-                            : 'Project live onto your floor/wall using mobile WebAR'}
+                            ? 'جانمایی زنده و خودکار ابعاد اثر روی دیوار یا کف فضای واقعی شما با دوربین موبایل' 
+                            : 'Project live onto your wall/floor using mobile WebAR'}
                         </p>
                       </div>
                     </div>
@@ -275,20 +273,20 @@ export default function ProductActionModal({
                       onClose();
                       onLaunchDecor(product);
                     }}
-                    className="group w-full p-4 rounded-2xl bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 hover:from-amber-500 hover:to-yellow-500 text-white shadow-lg shadow-amber-500/20 border border-amber-400/30 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
+                    className="group w-full p-4 rounded-2xl bg-[#9C7A54] hover:bg-[#7D5F3E] text-white shadow-md border border-white/10 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
+                      <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 shadow-inner">
                         <Palette className="w-6 h-6 text-white" />
                       </div>
                       <div>
                         <div className="text-sm font-black">
-                          {isFa ? 'مشاهده در دکور آماده مبله (سالن پذیرایی)' : 'View in 3D Furnished Living Room'}
+                          {isFa ? 'مشاهده اثر در تالار و دکور آماده' : 'View in 3D Curated Gallery Room'}
                         </div>
-                        <p className="text-[11px] text-amber-100 font-medium mt-0.5 opacity-90">
+                        <p className="text-[11px] text-[#EFE5D8] font-medium mt-0.5">
                           {isFa 
-                            ? 'تست در دکور سه‌بعدی سالن و اتاق با قابلیت تغییر رنگ مبل و نور محیط' 
-                            : 'Simulate with luxury sofas, coffee tables & room lighting'}
+                            ? 'نمایش اثر در چیدمان سه‌بعدی فضا با امکان تنظیم نور و رنگ محیط' 
+                            : 'Simulate inside furnished gallery lighting scenes'}
                         </p>
                       </div>
                     </div>
@@ -301,20 +299,20 @@ export default function ProductActionModal({
                       onClose();
                       onLaunchAtelier(product);
                     }}
-                    className="group w-full p-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-purple-700 hover:from-purple-500 hover:to-fuchsia-500 text-white shadow-lg shadow-purple-500/20 border border-purple-400/30 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
+                    className="group w-full p-4 rounded-2xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] shadow-md border border-white/10 transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 transition-transform">
-                        <Layers className="w-6 h-6 text-white" />
+                      <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 shadow-inner">
+                        <Layers className="w-6 h-6 text-[#C4A47C]" />
                       </div>
                       <div>
                         <div className="text-sm font-black">
-                          {isFa ? 'آتلیه انتخاب نهایی و مقایسه چندتایی (انیمیشن ۵ ثانیه‌ای)' : 'Multi-Product Atelier Sequencer'}
+                          {isFa ? 'آتلیه مقایسه چند اثر همزمان (چرخه ۵ ثانیه‌ای)' : 'Multi-Artwork Atelier Sequencer'}
                         </div>
-                        <p className="text-[11px] text-purple-100 font-medium mt-0.5 opacity-90">
+                        <p className="text-[11px] text-[#E2DBD0] font-medium mt-0.5">
                           {isFa 
-                            ? 'مقایسه این طرح با سایر طرح‌های گالری به صورت ترانزیشن متحرک سه‌بعدی' 
-                            : 'Cross-fade animation comparison with up to 5 items'}
+                            ? 'مقایسه این اثر با سایر آثار گالری در چیدمان متحرک سه‌بعدی' 
+                            : 'Cross-fade animation comparison with up to 5 artworks'}
                         </p>
                       </div>
                     </div>
@@ -329,26 +327,26 @@ export default function ProductActionModal({
                     }}
                     className={`group w-full p-3.5 rounded-2xl border transition-all active:scale-[0.98] text-right flex items-center justify-between cursor-pointer ${
                       isLight 
-                        ? 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-800' 
-                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-200'
+                        ? 'bg-white hover:bg-[#EFEAE0] border-[#E2DBD0] text-[#1C1B18]' 
+                        : 'bg-white/5 hover:bg-white/10 border-[#2B2623] text-[#F7F4EE]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        isLight ? 'bg-white text-slate-700 shadow-sm' : 'bg-black/40 text-gray-300'
+                        isLight ? 'bg-[#EFEAE0] text-[#2B2623]' : 'bg-black/40 text-[#C4A47C]'
                       }`}>
                         <Maximize2 className="w-4.5 h-4.5" />
                       </div>
                       <div>
                         <div className="text-xs font-black">
-                          {isFa ? 'شبیه‌ساز سه‌بعدی ابعاد با خط‌کش هوشمند' : 'Interactive 3D Dimensional Studio'}
+                          {isFa ? 'استودیو سه‌بعدی ابعاد با خط‌کش هوشمند' : 'Interactive 3D Dimensional Studio'}
                         </div>
-                        <p className="text-[10px] text-gray-400 font-medium">
-                          {isFa ? 'بررسی بافت در نور روز، غروب و شب و تنظیم دستی سایز به سانتی‌متر' : 'Inspect fine woven textures under custom day/sunset/night lighting'}
+                        <p className={`text-[10px] font-medium ${isLight ? 'text-[#6E675F]' : 'text-[#A89F94]'}`}>
+                          {isFa ? 'بررسی بافت و جزئیات اثر در نور روز، غروب و شب و تنظیم ابعاد به سانتی‌متر' : 'Inspect artwork fine details under custom day/sunset/night lighting'}
                         </p>
                       </div>
                     </div>
-                    {isFa ? <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-amber-500 transition-transform group-hover:-translate-x-1" /> : <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-amber-500 transition-transform group-hover:translate-x-1" />}
+                    {isFa ? <ChevronLeft className="w-4 h-4 text-[#8A8177] group-hover:text-[#9C7A54] transition-transform group-hover:-translate-x-1" /> : <ChevronRight className="w-4 h-4 text-[#8A8177] group-hover:text-[#9C7A54] transition-transform group-hover:translate-x-1" />}
                   </button>
                 </div>
               </div>

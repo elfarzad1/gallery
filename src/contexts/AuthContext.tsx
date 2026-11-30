@@ -18,6 +18,8 @@ import decorRoomCream from '../assets/images/decor_room_cream.webp';
 import decorRoomIvory from '../assets/images/decor_room_ivory.webp';
 import decorRoomRed from '../assets/images/decor_room_red.webp';
 import decorRoomTeal from '../assets/images/decor_room_teal.webp';
+import bronzeHorizonSculptureImg from '../assets/images/bronze_horizon_sculpture_1795951186967.jpg';
+import travertineTotemSculptureImg from '../assets/images/travertine_totem_sculpture_1795951186801.jpg';
 import { BUILTIN_MATERIALS } from '../data';
 import { generateAutoTags } from '../utils/aiTagging';
 import { deleteImageFromStorage } from '../utils/storageUploader';
@@ -25,6 +27,7 @@ import { logServerEvent } from '../utils/serverLogger';
 import { getAuthHeaders } from '../utils/authHeaders';
 import { secureGetItem, secureSetItem, purgeSensitiveClientStorage } from '../utils/secureStorage';
 import { createSlug } from '../utils/seo';
+import { isKnownNonBrandPath } from '../utils/productPath';
 import { DEFAULT_HERO_SLIDES } from '../utils/heroSlides';
 import {
   RENEWAL_WINDOW_MS,
@@ -152,6 +155,7 @@ interface AuthContextType {
   updateUserProfileAdmin: (targetUid: string, updates: Partial<UserProfile>) => Promise<void>;
   loadInteractions: (force?: boolean) => Promise<void>;
   refreshProducts: () => Promise<void>;
+  refreshCurrentUser: () => Promise<void>;
   refreshMagazineArticles: () => Promise<void>;
   magazineArticles: MagazineArticle[];
   addMagazineArticle: (article: MagazineArticle) => void;
@@ -162,53 +166,53 @@ interface AuthContextType {
 export const INITIAL_MAGAZINE_ARTICLES: MagazineArticle[] = [
   {
     id: 'art-1',
-    titleFa: 'راهنمای کامل انتخاب کاغذدیواری و پارکت با واقعیت افزوده (AR)',
-    titleEn: 'Complete Guide to Wallpapers & Parquet with AR',
-    slug: 'guide-wallpaper-parquet-ar',
-    categoryFa: 'راهنمای چیدمان',
+    titleFa: 'راهنمای کامل پیش‌نمایش آثار هنری روی دیوار و کف با واقعیت افزوده (AR)',
+    titleEn: 'Complete Guide to Artworks & Wall Pieces in AR',
+    slug: 'guide-artwork-spatial-ar',
+    categoryFa: 'کیوریشن و چیدمان هنر',
     readTimeFa: '۵ دقیقه مطالعه',
-    targetKeywords: ['واقعیت افزوده دکوراسیون', 'تست آنلاین کاغذ دیواری', 'خط‌کش هوشمند AR', 'خرید پارکت پذیرایی'],
+    targetKeywords: ['واقعیت افزوده هنر', 'پیش‌نمایش تابلو روی دیوار', 'مقیاس واقعی اثر هنری', 'گالری آنلاین dotVisionX'],
     seoScore: 99,
     estimatedMonthlyTraffic: 4200,
-    summaryFa: 'چگونه قبل از خرید کاغذدیواری و پارکت، با دوربین گوشی طرح و بافت دقیق آن را روی دیوار و کف خانه شبیه‌سازی کنیم؟',
-    contentFa: `انتخاب پوشش مناسب برای دیوار و کف یکی از حساس‌ترین مراحل دکوراسیون داخلی است. با توسعه فناوری واقعیت افزوده (AR) و شبیه‌ساز سه‌بعدی dotVisionX، دیگر نیازی به حدس زدن نتیجه یا نگرانی از عدم هماهنگی رنگ‌ها نیست.\n\n### ۱. اندازه‌گیری دقیق ابعاد با خط‌کش هوشمند AR\nشبیه‌ساز dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر محصول را به سانتی‌متر تنظیم کنید و بافت کاغذدیواری یا کاشی را با بندکشی دقیق مشاهده نمایید.\n\n### ۲. تست نورپردازی روز، غروب و شب\nیکی از برتری‌های پلاتفرم dotVisionX، امکان تغییر نورپردازی محیط از روز به غروب و شب است تا تاثیر نور محیط روی جلوه بافت مشخص شود.\n\n### ۳. پرو آنلاین با دوربین موبایل\nبا کلیک روی گزینه AR، می‌توانید طرح مورد نظر را مستقیماً روی دیوار واقعی منزل خود قرار داده و تصویر آن را با دوستان و طراح دکوراسیون به اشتراک بگذارید.`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'چگونه پیش از انتخاب اثر هنری یا دیوارکوب، ابعاد دقیق، نورپردازی و بافت آن را با دوربین موبایل در فضای خودتان ببینید؟',
+    contentFa: `انتخاب یک اثر هنری برای فضای زندگی یا کار نیازمند دیدن تناسب ابعاد، رنگ و نور در محیط واقعی است. با فناوری واقعیت افزوده (AR) و استودیوی سه‌بعدی dotVisionX، بدون حدس زدن نتیجه می‌توانید اثر را در فضای خود تجربه کنید.\n\n### ۱. سنجش دقیق ابعاد با مقیاس سانتی‌متری\nاستودیوی نمایش dotVisionX به شما اجازه می‌دهد ابعاد فیزیکی هر تابلو یا اثر بافت‌دار را با دقت میلی‌متری در فضا بسنجید.\n\n### ۲. آزمایش نور گالری در روز، غروب و شب\nیکی از قابلیت‌های منحصربه‌فرد dotVisionX، تغییر نورپردازی نمایشگاهی از روشنایی روز به غروب و شب است تا بازتاب رنگ‌دانه‌ها و بافت اثر به‌درستی دیده شود.\n\n### ۳. پیش‌نمایش زنده با دوربین موبایل\nبا انتخاب گزینه نمایش در فضا (AR)، می‌توانید اثر مورد نظر را مستقیماً روی دیوار یا کف محیط خود قرار داده و تصویر نهایی را با دوستان یا معماران به اشتراک بگذارید.`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۱۵',
-    coverImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1577720643272-265f09367456?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   },
   {
     id: 'art-2',
-    titleFa: 'چگونه فرش مناسب دکوراسیون پذیرایی را آنلاین پرو کنیم؟',
-    titleEn: 'How to Online Try-On the Perfect Rug for Living Room',
-    slug: 'try-on-rug-living-room',
-    categoryFa: 'خرید هوشمند فرش',
+    titleFa: 'چگونه آثار هنر کف و تابلوهای دست‌بافت را برای فضای معاصر انتخاب کنیم؟',
+    titleEn: 'Curating Contemporary Floor Art and Handwoven Tapestries',
+    slug: 'curating-floor-art-contemporary-space',
+    categoryFa: 'مجموعه‌داری و هنر',
     readTimeFa: '۴ دقیقه مطالعه',
-    targetKeywords: ['شبیه‌ساز آنلاین فرش', 'پرو فرش دستباف', 'چیدمان پذیرایی', 'تست زیر پایه مبلمان'],
+    targetKeywords: ['هنر کف معاصر', 'تابلو هنری دست‌بافت', 'چیدمان گالری در خانه', 'انتخاب اثر کلکسیونی'],
     seoScore: 97,
     estimatedMonthlyTraffic: 3800,
-    summaryFa: 'تکنیک‌های سنجش ابعاد و رنگ فرش دستباف و ماشینی در سالن پذیرایی با شبیه‌ساز سه‌بعدی.',
-    contentFa: `فرش به عنوان نقطه عطف دکوراسیون خانه‌های ایرانی محسوب می‌شود. تناسب ابعاد فرش با مبلمان و رنگ کف‌پوش اهمیت فوق‌العاده‌ای دارد.\n\n### تکنیک‌های کلیدی:\n• رعایت فاصله حداقل ۳۰ سانتی‌متری فرش از پایه‌های مبل جهت ایجاد تعادل بصری.\n• تست طرح‌های افشان و ترنج‌دار: فرش‌های ترنج‌دار مرکزیت بصری ایجاد می‌کنند و فرش‌های افشان محیط را بزرگتر نشان می‌دهند.\n• استفاده از پرو هوشمند dotVisionX: بدون جابجا کردن وسایل، فرش مورد نظر را زیر پایه مبلمان شبیه‌سازی کنید.`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'اصول کیوریشن، تناسب رنگ و انتخاب ابعاد آثار هنری کف و دیواری در فضاهای مینیمال و مدرن.',
+    contentFa: `آثار هنر کف و بافت‌های دست‌ساز نقطه کانونی هر معماری معاصر هستند. هماهنگی پالت رنگی اثر با مبلمان و نور محیط، جان تازه‌ای به فضا می‌بخشد.\n\n### نکات کیوریتورهای گالری:\n• ایجاد حاشیه تنفس بصری در پیرامون اثر برای دیده‌شدن قاب و نقوش مرکزی.\n• انتخاب میان آثار ترنج‌محور برای تمرکز فضا یا آثار انتزاعی و افشان برای وسعت‌بخشی بصری.\n• استفاده از مقایسه آتلیه‌ای dotVisionX برای سنجش هم‌زمان چند اثر از هنرمندان مختلف پیش از تصمیم نهایی.`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۱۸',
-    coverImage: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   },
   {
     id: 'art-3',
-    titleFa: 'مزایای دیوارپوش بتن اکسپوز و سنگ اسلب در دکوراسیون مدرن',
-    titleEn: 'Exposed Concrete & Slab Stone Wall Panels Benefits',
-    slug: 'exposed-concrete-stone-slabs',
-    categoryFa: 'معماری مدرن',
+    titleFa: 'نقش دیوارنگاره‌ها و آثار میکس‌مدیا در هویت‌بخشی به معماری داخلی',
+    titleEn: 'Murals & Mixed-Media Artworks in Modern Architecture',
+    slug: 'murals-mixed-media-architecture',
+    categoryFa: 'هنر و معماری',
     readTimeFa: '۶ دقیقه مطالعه',
-    targetKeywords: ['دیوارپوش بتن اکسپوز', 'سنگ اسلب مرمر', 'دکوراسیون لوکس مدرن', 'شبیه‌ساز آتلیه dotVisionX'],
+    targetKeywords: ['دیوارنگاره هنری', 'تابلو میکس مدیا', 'گالری هنر مدرن', 'استودیو سه بعدی dotVisionX'],
     seoScore: 96,
     estimatedMonthlyTraffic: 2900,
-    summaryFa: 'بررسی مقاومت، انعکاس نور و نحوه اجرای دیوارپوش‌های سنگی و بتنی با شبیه‌ساز سه بعدی.',
-    contentFa: `دیوارپوش‌های بتن اکسپوز و اسلب‌های مرمر بزرگ، حس لوکس و مدرن به فضاهای اداری و مسکونی می‌بخشند.\n\n### ویژگی‌های برجسته:\n• طول عمر بالا و نگهداری آسان\n• قابلیت شبیه‌سازی رگه‌های سنگ و جلاپذیری صیقلی در آتلیه dotVisionX\n• قابلیت بندکشی اختصاصی و چیدمان پترن‌های متنوع`,
-    author: 'تیم تحریریه dotVisionX',
+    summaryFa: 'بررسی تاثیر بافت‌های برجسته، سنگ‌نگاره و آثار دیواری معاصر در فضاهای گالری و مسکونی.',
+    contentFa: `دیوارنگاره‌ها و آثار میکس‌مدیا با ترکیب بافت، عمق و نور، دیوارهای ساده را به روایت‌های زنده هنری تبدیل می‌کنند.\n\n### ویژگی‌های کلیدی:\n• اصالت بافت و جزئیات لمس‌پذیر در مقیاس بزرگ\n• شبیه‌سازی بازتاب نور روی سطوح مات و برنز در استودیوی dotVisionX\n• قابلیت مشاهده ابعاد واقعی و هماهنگی با سایر آثار کلکسیون`,
+    author: 'تیم تحریریه گالری dotVisionX',
     publishedAt: '۱۴۰۳/۰۵/۲۰',
-    coverImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop',
+    coverImage: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?q=80&w=1200&auto=format&fit=crop',
     isAiGenerated: false
   }
 ];
@@ -253,6 +257,13 @@ const mapDbToUserProfile = (data: any): UserProfile => {
         : undefined) ??
       data.custom_menu_config?.productCategoryAccess ??
       undefined,
+    sculptureArEnabled: Boolean(
+      data.sculpture_ar_enabled ?? data.custom_menu_config?.sculptureArEnabled ?? false
+    ),
+    sculptureArLimit:
+      data.sculpture_ar_limit != null
+        ? Number(data.sculpture_ar_limit)
+        : (data.custom_menu_config?.sculptureArLimit ?? 0),
     maxImageSizeMb:
       data.max_image_size_mb != null
         ? Number(data.max_image_size_mb)
@@ -288,6 +299,8 @@ const mapUserProfileToDb = (profile: Partial<UserProfile>): any => {
   if (profile.favorites !== undefined) data.favorites = profile.favorites;
   if (profile.createdAt !== undefined) data.created_at = profile.createdAt;
   if (profile.allowedCategories !== undefined) data.allowed_categories = profile.allowedCategories;
+  if (profile.sculptureArEnabled !== undefined) data.sculpture_ar_enabled = Boolean(profile.sculptureArEnabled);
+  if (profile.sculptureArLimit !== undefined) data.sculpture_ar_limit = Math.max(0, Math.floor(Number(profile.sculptureArLimit) || 0));
   if (profile.maxImageSizeMb !== undefined) data.max_image_size_mb = profile.maxImageSizeMb;
   if (profile.uploadLimit !== undefined) data.upload_limit = profile.uploadLimit;
   if (profile.maxCollections !== undefined) data.max_collections = profile.maxCollections;
@@ -354,6 +367,8 @@ const mapDbToProductItem = (data: any): ProductItem => {
     descriptionFa: data.description_fa,
     descriptionEn: data.description_en,
     imageUrl: data.image_url,
+    glbFileUrl: data.glb_file_url || undefined,
+    glbFileSizeBytes: data.glb_file_size_bytes != null ? Number(data.glb_file_size_bytes) : undefined,
     category: data.category,
     categorySlug: data.category_slug || data.category,
     collectionId: data.collection_id ?? null,
@@ -443,6 +458,12 @@ const mapProductItemToDb = (product: Partial<ProductItem>): any => {
   if (Object.prototype.hasOwnProperty.call(product, 'maxOrderQty')) {
     data.max_order_qty = product.maxOrderQty ?? null;
   }
+  if (Object.prototype.hasOwnProperty.call(product, 'glbFileUrl')) {
+    data.glb_file_url = product.glbFileUrl ? String(product.glbFileUrl).trim() : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(product, 'glbFileSizeBytes')) {
+    data.glb_file_size_bytes = product.glbFileSizeBytes != null ? Number(product.glbFileSizeBytes) : null;
+  }
   if (Object.prototype.hasOwnProperty.call(product, 'sizeVariants')) {
     data.size_variants = Array.isArray(product.sizeVariants) ? product.sizeVariants : [];
   }
@@ -464,7 +485,7 @@ const mapDbToHeroSlide = (data: any): HeroSlide => ({
   targetValue: String(data.target_value || 'categories'),
   imageUrl: String(data.image_url || 'preset:beige'),
   overlayEnabled: data.overlay_enabled !== false,
-  overlayColor: String(data.overlay_color || '#14271e'),
+  overlayColor: String(data.overlay_color || '#1C1B18'),
   sortOrder: Number(data.sort_order ?? 0),
   isActive: data.is_active !== false,
   createdAt: Number(data.created_at || Date.now()),
@@ -668,17 +689,17 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-1',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'فرش دستباف شاهکار بهشتی طرح افشان سلطنتی',
-    titleEn: 'Beheshti Handcrafted Royal Afshan Rug',
-    descriptionFa: 'دستباف ابریشم طبیعی با رج‌شمار ۶۰، رنگ‌آمیزی گیاهی گرم و نقشه بدون ترنج افشان',
-    descriptionEn: 'Premium pure silk handcrafted rug with 60 raj density and vegetable dyes.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'اثر دست‌بافت کلکسیونی بهشتی — روایت افشان زرین',
+    titleEn: 'Beheshti Collectors Handwoven Floor Piece — Golden Afshan',
+    descriptionFa: 'اثر هنری دست‌بافت ابریشم طبیعی با رج‌شمار ۶۰، رنگ‌آمیزی گیاهی گرم و ترکیب‌بندی افشان اصیل',
+    descriptionEn: 'Museum-grade pure silk handwoven floor artwork with natural botanical dyes.',
     imageUrl: decorRoomBeige,
     category: 'rug',
-    tags: ['collection:کالکشن شاهکار بهشتی', 'دستباف', 'ابریشم', 'افشان', 'کرم'],
+    tags: ['collection:کالکشن برگزیده بهشتی', 'دست‌بافت', 'ابریشم', 'افشان', 'بژ'],
     color: 'cream',
-    material: 'ابریشم خالص',
+    material: 'ابریشم طبیعی و رنگ گیاهی',
     price: 88000000,
     width: 200,
     height: 300,
@@ -688,17 +709,17 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-2',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'فرش دستباف بهشتی لچک و ترنج اصیل کاشان',
-    titleEn: 'Beheshti Kashan Medallion Handwoven Rug',
-    descriptionFa: 'نقشه اصیل لچک و ترنج با چله ابریشم و زمینه کرم، بافته شده توسط استادان کاشان',
-    descriptionEn: 'Authentic Kashan central medallion pattern handwoven with pure silk warp.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'اثر ترنج آیینی کاشان — نسخه محدود گالری',
+    titleEn: 'Kashan Ceremonial Medallion Floor Artwork',
+    descriptionFa: 'اثر فاخر دست‌بافت با چله ابریشم و زمینه عاجی، خلق‌شده در کارگاه استادان کاشان',
+    descriptionEn: 'Limited-edition Kashan medallion floor piece crafted with pure silk warp.',
     imageUrl: decorRoomCream,
     category: 'rug',
-    tags: ['collection:کالکشن شاهکار بهشتی', 'دستباف', 'ترنج', 'کاشان', 'سرمه‌ای'],
+    tags: ['collection:کالکشن برگزیده بهشتی', 'دست‌بافت', 'ترنج', 'کاشان', 'لاجوردی'],
     color: 'navy',
-    material: 'کرک و ابریشم',
+    material: 'کرک و ابریشم طبیعی',
     price: 115000000,
     width: 250,
     height: 350,
@@ -708,15 +729,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-3',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'فرش مدرن نئوکلاسیک بهشتی کد ۹۰۴',
-    titleEn: 'Beheshti Modern Neoclassic Rug 904',
-    descriptionFa: 'طراحی مینیمال با پالت رنگی طوسی و عاجی، سازگار با مبلمان راحتی و فضاهای معاصر',
-    descriptionEn: 'Contemporary minimalist rug with soft ivory and slate palette.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'بافت معاصر مینیمال — سری خاکستری و عاجی ۹۰۴',
+    titleEn: 'Contemporary Minimalist Weave 904',
+    descriptionFa: 'ترکیب‌بندی انتزاعی با پالت خنثی طوسی و عاجی، مناسب فضاهای گالری و معماری معاصر',
+    descriptionEn: 'Contemporary abstract weave with soft ivory and warm stone palette.',
     imageUrl: decorRoomIvory,
     category: 'rug',
-    tags: ['collection:مجموعه مدرن و مینیمال', 'مدرن', 'پشم', 'طوسی', 'مینیمال'],
+    tags: ['collection:سری معاصر و انتزاعی', 'معاصر', 'پشم دست‌ریس', 'عاجی', 'مینیمال'],
     color: 'gray',
     material: 'پشم دست‌ریس',
     price: 46000000,
@@ -728,15 +749,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-4',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'فرش وینتیج بافت پتینه بهشتی کد ۱۰۸',
-    titleEn: 'Beheshti Vintage Patina Rug 108',
-    descriptionFa: 'افکت پتینه‌کاری ابریشم‌نما با تراکم بالا، مناسب اتاق خواب و پذیرایی مدرن',
-    descriptionEn: 'High-density distressed patina weave with silky soft surface.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'اثر پتینه فیروزه‌ای — سری ۱۰۸ آتلیه',
+    titleEn: 'Teal Patina Studio Edition 108',
+    descriptionFa: 'بافت پتینه‌شده با سایه‌روشن ابریشم‌گون و هارمونی آرام فیروزه‌ای',
+    descriptionEn: 'Distressed patina textile artwork with soft mineral teal undertones.',
     imageUrl: decorRoomTeal,
     category: 'rug',
-    tags: ['collection:مجموعه مدرن و مینیمال', 'وینتیج', 'پتینه', 'فیروزه‌ای'],
+    tags: ['collection:سری معاصر و انتزاعی', 'وینتیج', 'پتینه', 'فیروزه‌ای'],
     color: 'teal',
     material: 'پشم و ابریشم مصنوعی',
     price: 39000000,
@@ -748,15 +769,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-5',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'تابلوفرش دستباف بهشتی منظره باغ ایرانی',
-    titleEn: 'Beheshti Persian Garden Handcrafted Tapestry',
-    descriptionFa: 'تابلوفرش چله ابریشم دستباف با قاب چوبی کلاسیک و جزئیات ظریف گل و مرغ',
-    descriptionEn: 'Exquisite silk warp wall tapestry depicting a traditional Persian botanical garden.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'تابلوی نقاشی‌فرش باغ ایرانی — اثر قابی بهشتی',
+    titleEn: 'Persian Botanical Tapestry — Framed Artwork',
+    descriptionFa: 'تابلو دست‌بافت چله ابریشم با قاب چوب گردو و جزئیات ظریف گل و مرغ',
+    descriptionEn: 'Exquisite silk warp framed wall tapestry depicting a Persian botanical garden.',
     imageUrl: decorRoomRed,
     category: 'table-rug',
-    tags: ['collection:تابلوفرش‌های نفیس', 'دستباف', 'تابلوفرش', 'منظره', 'ابریشم'],
+    tags: ['collection:تابلوهای دست‌بافت', 'دست‌بافت', 'تابلوی هنری', 'باغ ایرانی', 'ابریشم'],
     color: 'red',
     material: 'ابریشم و پشم مرینوس',
     price: 36000000,
@@ -768,15 +789,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-6',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'تابلوفرش دستباف بهشتی مینیاتور ضامن آهو',
-    titleEn: 'Beheshti Miniature Tableau Rug Masterpiece',
-    descriptionFa: 'اثر ابریشمی با ظرافت هنری کم‌نظیر برگرفته از آثار استاد فرشچیان با قاب طلاکوب',
-    descriptionEn: 'Masterpiece miniature tableau rug inspired by iconic Persian miniature paintings.',
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'تابلوی مینیاتور ضامن آهو — نسخه امضاشده گالری',
+    titleEn: 'Miniature Tableau — Signed Gallery Edition',
+    descriptionFa: 'اثر ابریشمی ریزبافت الهام‌گرفته از نگارگری کلاسیک ایرانی با قاب برنز مات',
+    descriptionEn: 'Masterpiece miniature wall artwork inspired by classic Persian painting.',
     imageUrl: decorRoomBlack,
     category: 'table-rug',
-    tags: ['collection:تابلوفرش‌های نفیس', 'دستباف', 'تابلوفرش', 'مینیاتور'],
+    tags: ['collection:تابلوهای دست‌بافت', 'دست‌بافت', 'مینیاتور', 'کلکسیونی'],
     color: 'black',
     material: 'چله ابریشم اعلا',
     price: 64000000,
@@ -788,55 +809,59 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-beheshti-7',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'پارکت مهندسی چوب بلوط دودی بهشتی',
-    titleEn: 'Beheshti Smoked Oak Engineered Parquet',
-    descriptionFa: 'کف‌پوش چندلایه چوب طبیعی بلوط با روکش روغنی مات مقاوم در برابر رطوبت و خش',
-    descriptionEn: 'Multi-layer engineered natural smoked oak parquet with matte UV-cured oil finish.',
-    imageUrl: decorRoomBeige,
-    category: 'floor-covering',
-    tags: ['collection:سری کف‌پوش‌های آرشیتکتورال', 'کف‌پوش', 'پارکت', 'چوب بلوط'],
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'مجسمه افق برنزی — تندیس سه‌بعدی معاصر',
+    titleEn: 'Bronze Horizon Contemporary Sculpture',
+    descriptionFa: 'مجسمه دست‌ساز برنز پتینه‌شده روی پایه سنگ تراورتن با قابلیت نمایش سه‌بعدی و واقعیت افزوده در فضای شما',
+    descriptionEn: 'Handcrafted patinated bronze sculpture on honed travertine plinth with interactive 3D and AR viewing.',
+    imageUrl: bronzeHorizonSculptureImg,
+    glbFileUrl: '/models/bronze-horizon-sculpture.glb',
+    glbFileSizeBytes: 144236,
+    category: 'sculpture',
+    tags: ['collection:مجسمه‌های واقعیت افزوده', 'مجسمه', 'برنز', 'سه‌بعدی', 'AR'],
     color: 'brown',
-    material: 'چوب طبیعی بلوط',
-    price: 2450000,
-    width: 120,
-    height: 20,
+    material: 'برنز و سنگ تراورتن',
+    price: 54000000,
+    width: 65,
+    height: 110,
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 4,
     approved: true
   },
   {
     id: 'prod-beheshti-8',
     sellerId: 'seller-beheshti-rug',
-    sellerName: 'فرش بهشتی',
-    sellerNameEn: 'Beheshti Rug',
-    titleFa: 'کاغذدیواری بافت پارچه‌ای متالیک بهشتی',
-    titleEn: 'Beheshti Textured Metallic Wall Covering',
-    descriptionFa: 'دیوارپوش بافت‌دار لوکس ضد آب با الیاف طبیعی و درخشش مخملی ملایم',
-    descriptionEn: 'Washable luxury textured wall covering with organic woven substrate.',
-    imageUrl: decorRoomIvory,
-    category: 'wall-covering',
-    tags: ['collection:سری پوشش‌های دیواری لوکس', 'دیوارپوش', 'کاغذدیواری', 'لوکس'],
+    sellerName: 'نگارخانه بهشتی',
+    sellerNameEn: 'Beheshti Atelier',
+    titleFa: 'تندیس توتم تراورتن — فرم حجمی معماری',
+    titleEn: 'Travertine Totem Architectural Sculpture',
+    descriptionFa: 'اثر حجمی مینیمال تراش‌خورده از سنگ تراورتن طبیعی و دیسک برنزی، آماده جانمایی سه‌بعدی در تالار و فضای زندگی',
+    descriptionEn: 'Minimalist carved travertine totem sculpture with brushed bronze halo for spatial AR placement.',
+    imageUrl: travertineTotemSculptureImg,
+    glbFileUrl: '/models/travertine-totem-sculpture.glb',
+    glbFileSizeBytes: 123664,
+    category: 'sculpture',
+    tags: ['collection:مجسمه‌های واقعیت افزوده', 'مجسمه', 'سنگ تراورتن', 'تندیس', 'AR'],
     color: 'ivory',
-    material: 'الیاف نبافته و وینیل',
-    price: 1850000,
-    width: 53,
-    height: 1000,
+    material: 'سنگ تراورتن طبیعی',
+    price: 42000000,
+    width: 55,
+    height: 125,
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
     approved: true
   },
   {
     id: 'prod-salar-1',
     sellerId: 'seller-salar-tabriz',
-    sellerName: 'فرش سالار تبریز',
-    sellerNameEn: 'Salar Tabriz Rug',
-    titleFa: 'فرش دستباف تبریز سالار طرح گنبد مسجد کبود',
-    titleEn: 'Salar Tabriz Handwoven Blue Mosque Rug',
-    descriptionFa: 'شاهکار بافت تبریز با گره ترکی متراکم، رنگ‌آمیزی سنتی لاجوردی و طرح شمسه‌ای',
-    descriptionEn: 'Tabriz Turkish knot handcrafted rug featuring geometric mosque dome motif.',
+    sellerName: 'آتلیه سالار تبریز',
+    sellerNameEn: 'Salar Tabriz Gallery',
+    titleFa: 'اثر دست‌بافت تبریز — گنبد مسجد کبود',
+    titleEn: 'Salar Tabriz Blue Mosque Artwork',
+    descriptionFa: 'اثر کلکسیونی تبریز با گره متراکم، رنگ‌آمیزی لاجوردی و نقشه هندسی شمسه',
+    descriptionEn: 'Tabriz fine-knot collector piece featuring historic dome geometry.',
     imageUrl: decorRoomTeal,
     category: 'rug',
-    tags: ['collection:شاهکار تبریز', 'دستباف', 'تبریز', 'لاجوردی', 'گره ترکی'],
+    tags: ['collection:گنجینه تبریز', 'دست‌بافت', 'تبریز', 'لاجوردی', 'شمسه'],
     color: 'blue',
     material: 'پشم مرینوس و ابریشم',
     price: 95000000,
@@ -848,15 +873,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-salar-2',
     sellerId: 'seller-salar-tabriz',
-    sellerName: 'فرش سالار تبریز',
-    sellerNameEn: 'Salar Tabriz Rug',
-    titleFa: 'فرش دستباف هریس سالار طرح صمدخانی',
-    titleEn: 'Salar Heris Geometric Handcrafted Rug',
-    descriptionFa: 'فرش اصیل هریس با رنگ‌رزی گیاهی و نقوش هندسی چشم‌نواز با دوام فوق‌العاده',
-    descriptionEn: 'Authentic Heris geometric handwoven rug with high-resilience natural wool.',
+    sellerName: 'آتلیه سالار تبریز',
+    sellerNameEn: 'Salar Tabriz Gallery',
+    titleFa: 'اثر هندسی هریس — روایت رنگ‌رزی گیاهی',
+    titleEn: 'Salar Heris Geometric Folk Artwork',
+    descriptionFa: 'اثر اصیل هریس با رنگ‌رزی طبیعی و فرم‌های هندسی پرقدرت',
+    descriptionEn: 'Authentic Heris geometric textile piece dyed with natural pigments.',
     imageUrl: decorRoomRed,
     category: 'rug',
-    tags: ['collection:شاهکار تبریز', 'دستباف', 'هریس', 'قرمز', 'هندسی'],
+    tags: ['collection:گنجینه تبریز', 'دست‌بافت', 'هریس', 'لاجورد و لاکی', 'هندسی'],
     color: 'red',
     material: 'پشم دست‌ریس گوسفندی',
     price: 78000000,
@@ -868,15 +893,15 @@ const DEFAULT_FALLBACK_PRODUCTS: ProductItem[] = [
   {
     id: 'prod-salar-3',
     sellerId: 'seller-salar-tabriz',
-    sellerName: 'فرش سالار تبریز',
-    sellerNameEn: 'Salar Tabriz Rug',
-    titleFa: 'تابلوفرش دستباف تبریز سالار طرح نوازندگان بازار',
-    titleEn: 'Salar Tabriz Musicians Bazaar Tapestry',
-    descriptionFa: 'تابلوفرش ابریشمی ریزبافت تبریز رج ۷۰ با بیش از ۱۲۰ رنگ متمایز',
-    descriptionEn: '70-raj ultra-fine Tabriz silk tapestry with vibrant 120-color gradation.',
+    sellerName: 'آتلیه سالار تبریز',
+    sellerNameEn: 'Salar Tabriz Gallery',
+    titleFa: 'تابلوی ابریشمی نوازندگان بازار — رج ۷۰ تبریز',
+    titleEn: 'Salar Tabriz Musicians Tableau — 70 Raj',
+    descriptionFa: 'تابلوی دیواری ابریشمی ریزبافت تبریز رج ۷۰ با طیف بیش از ۱۲۰ رنگ طبیعی',
+    descriptionEn: '70-raj ultra-fine Tabriz silk wall artwork with 120 natural hues.',
     imageUrl: decorRoomCream,
     category: 'table-rug',
-    tags: ['collection:کلکسیون مینیاتور تبریز', 'دستباف', 'تابلوفرش', 'ابریشم'],
+    tags: ['collection:کلکسیون نگارگری تبریز', 'دست‌بافت', 'تابلوی دیواری', 'ابریشم'],
     color: 'cream',
     material: 'ابریشم طبیعی خالص',
     price: 49000000,
@@ -894,12 +919,10 @@ const getSeedProducts = (): ProductItem[] => {
   }
   return BUILTIN_MATERIALS.map((mat) => {
     let category: ProductType = 'rug';
-    if (mat.id.includes('wallpaper')) {
-      category = 'wall-covering';
-    } else if (mat.id.includes('tablo')) {
+    if (mat.id.includes('tablo')) {
       category = 'table-rug';
-    } else if (mat.id.includes('marble') || mat.id.includes('granite') || mat.id.includes('stone') || mat.id.includes('floor')) {
-      category = 'floor-covering';
+    } else if (mat.id.includes('sculpture')) {
+      category = 'sculpture';
     }
 
     const tags = generateAutoTags(
@@ -1169,8 +1192,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           displayNameEn: p.sellerNameEn || '',
           role: 'seller',
           companyLogo: p.imageUrl || '',
-          companySlogan: 'فروشگاه رسمی و همکار در پاساژ دکوراسیون dotVisionX',
-          companyDescription: `تولیدکننده و ارائه‌دهنده انواع ${p.titleFa || 'محصولات دکوراسیون'} با کیفیت ممتاز، گارانتی اصالت و خدمات پس از فروش.`,
+          companySlogan: 'هنرمند و نگارخانه همکار در گالری هنر dotVisionX',
+          companyDescription: `خالق و ارائه‌دهنده آثار هنری اصیل (${p.titleFa || 'مجموعه گالری'}) همراه با شناسنامه اصالت و قابلیت پیش‌نمایش در فضا.`,
+          sculptureArEnabled: sId === 'seller-beheshti-rug',
+          sculptureArLimit: sId === 'seller-beheshti-rug' ? 5 : 0,
           favorites: [],
           createdAt: p.createdAt || Date.now(),
         });
@@ -1184,7 +1209,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshProductsForProfile = useCallback(async (_activeProfile: UserProfile | null, _force = false) => {
     if (!localAuthMode) return;
     const response = await fetch('/api/local-catalog/products', { credentials: 'same-origin' });
-    if (!response.ok) throw new Error('خطا در دریافت محصولات از پایگاه داده');
+    if (!response.ok) throw new Error('خطا در دریافت آثار گالری از پایگاه داده');
     const data = await response.json();
     productScopeRef.current = _activeProfile?.role === 'admin' ? 'admin' : _activeProfile?.role === 'seller' ? `seller:${_activeProfile.uid}` : 'public';
     setRawProducts(data.products.map(mapDbToProductItem));
@@ -1193,6 +1218,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshProducts = useCallback(async () => {
     await refreshProductsForProfile(userRef.current, true);
   }, [refreshProductsForProfile]);
+
+  const refreshCurrentUser = useCallback(async () => {
+    if (!localAuthMode) return;
+    try {
+      const result = await localAuthRequest('session');
+      if (result.user) {
+        const profile = mapDbToUserProfile(result.user);
+        if (!isUserBlockedFromSession(profile)) {
+          setUser(profile);
+        }
+      }
+    } catch {
+      // non-fatal background session sync
+    }
+  }, []);
 
   const loadInteractions = useCallback(async (force = false) => {
     const activeUser = userRef.current;
@@ -1230,34 +1270,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       if (typeof window === 'undefined') return null;
       const path = window.location.pathname;
+      if (isKnownNonBrandPath(path)) return null;
       const decoded = decodeURIComponent(path);
       const cleaned = decoded.replace(/^\/+|\/+$/g, '').trim();
-      
-      if (!cleaned || cleaned.toLowerCase() === 'index.html' || cleaned.startsWith('assets/')) {
-        return null;
-      }
-      // If path has multiple segments (e.g. seller/product), do not treat raw path as brand filter string
-      if (cleaned.includes('/')) {
-        return null;
-      }
-      // Ignore standard core categories and system keywords
-      const IGNORED_SYSTEM_ROUTES = [
-        'decor',
-        'rug', 
-        'table-rug', 
-        'wall-covering', 
-        'floor-covering', 
-        'rug-expo', 
-        'premade-decor', 
-        'final-selection-test', 
-        'p', 
-        'api', 
-        'assets'
-      ];
-      if (IGNORED_SYSTEM_ROUTES.includes(cleaned.toLowerCase())) {
-        return null;
-      }
-      return cleaned;
+      return cleaned || null;
     } catch {
       return null;
     }
@@ -1391,7 +1407,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           await loadAllUserProfiles(false, []);
           await refreshProductsForProfile(resolvedProfile && !isUserBlockedFromSession(resolvedProfile) ? resolvedProfile : null, true).catch(() => {
-            showAppToast({ type: 'error', title: 'خطا در اتصال', message: 'دریافت محصولات از پایگاه داده ناموفق بود.' });
+            showAppToast({ type: 'error', title: 'خطا در اتصال', message: 'دریافت آثار گالری از پایگاه داده ناموفق بود.' });
           });
         } catch {
           setServerStatus('offline');
@@ -1406,9 +1422,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
 
       const savedProducts = localStorage.getItem('npv_demo_products');
-      const previewProducts = savedProducts ? JSON.parse(savedProducts) : getSeedProducts();
+      const fallbackSculptures = DEFAULT_FALLBACK_PRODUCTS.filter((p) => p.category === 'sculpture');
+      let previewProducts: ProductItem[] = savedProducts
+        ? (JSON.parse(savedProducts) as ProductItem[]).filter(
+            (p) => (p.category as string) !== 'floor-covering' && (p.category as string) !== 'wall-covering'
+          )
+        : getSeedProducts();
+      if (savedProducts && !previewProducts.some((p) => p.category === 'sculpture')) {
+        previewProducts = [...previewProducts, ...fallbackSculptures];
+      }
       setRawProducts(previewProducts);
-      if (!savedProducts) localStorage.setItem('npv_demo_products', JSON.stringify(previewProducts));
+      if (!savedProducts || previewProducts.some((p) => p.category === 'sculpture')) {
+        localStorage.setItem('npv_demo_products', JSON.stringify(previewProducts));
+      }
 
       const savedInteractions = await secureGetItem<UserInteraction[]>('npv_demo_interactions', []);
       if (savedInteractions.length > 0) {
@@ -1435,14 +1461,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const savedCats = localStorage.getItem('npv_demo_categories');
         if (savedCats) {
-          const parsedCats = JSON.parse(savedCats) as CategoryDefinition[];
-          if (Array.isArray(parsedCats) && parsedCats.length > 0) {
-            setCategories(parsedCats.map(category => ({
+          const parsedCats = (JSON.parse(savedCats) as CategoryDefinition[]).filter(
+            (c) => (c.baseType as string) !== 'floor-covering' && (c.baseType as string) !== 'wall-covering' && c.slug !== 'floor-covering' && c.slug !== 'wall-covering'
+          );
+          const mergedCats = [
+            ...parsedCats.map(category => ({
               ...category,
               ...(category.slug === 'rug' ? { nameFa: 'هنر کف', nameEn: 'Floor Art' } : {}),
               hashtags: displayCategoryHashtags(category.slug, category.hashtags || []),
-            })));
-          }
+            })),
+            ...DEFAULT_CATEGORIES.filter(item => !parsedCats.some(c => c.id === item.id || c.slug === item.slug)),
+          ].sort((a, b) => a.sortOrder - b.sortOrder);
+          setCategories(mergedCats);
+          localStorage.setItem('npv_demo_categories', JSON.stringify(mergedCats));
         } else {
           localStorage.setItem('npv_demo_categories', JSON.stringify(DEFAULT_CATEGORIES));
         }
@@ -1930,7 +1961,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         (en && ((u.displayName || '').trim().toLowerCase() === en || (u.displayNameEn || '').trim().toLowerCase() === en))
       ));
       if (dup) {
-        throw new Error('این نام فروشگاه قبلاً ثبت شده است؛ ابتدا نام کاربر را به یک نام یکتا تغییر دهید.');
+        throw new Error('این نام هنرمند یا نگارخانه قبلاً ثبت شده است؛ ابتدا نام کاربر را به یک نام یکتا تغییر دهید.');
       }
     }
 
@@ -2003,7 +2034,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         (nextEn && ((u.displayName || '').trim().toLowerCase() === nextEn || (u.displayNameEn || '').trim().toLowerCase() === nextEn))
       ));
       if (dup) {
-        throw new Error('این نام فروشگاه قبلاً ثبت شده است؛ لطفاً نام یکتایی انتخاب کنید.');
+        throw new Error('این نام هنرمند یا نگارخانه قبلاً ثبت شده است؛ لطفاً نام یکتایی انتخاب کنید.');
       }
     }
     const updatedList = previewUsers.map(u => {
@@ -2123,7 +2154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // TOGGLE FAVORITE
   const toggleFavorite = async (productId: string) => {
     if (!user) {
-      openAuthModal('برای استفاده از این ویژگی و افزودن کالا به لیست علاقه‌مندی‌ها، لطفاً وارد حساب کاربری خود شوید یا ثبت‌نام کنید.');
+      openAuthModal('برای استفاده از این ویژگی و افزودن اثر به فهرست علاقه‌مندی‌ها، لطفاً وارد حساب کاربری خود شوید یا ثبت‌نام کنید.');
       return;
     }
 
@@ -2302,13 +2333,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const existing = categories.find(c => c.id === id);
     if (!existing) return;
     if (CORE_BASE_TYPES.includes(existing.id as any)) {
-      throw new Error('۴ دسته‌بندی اصلی سیستم قابل حذف نیستند؛ می‌توانید نام، آدرس URL یا وضعیت نمایش آن‌ها را ویرایش کنید.');
+      throw new Error('۳ دسته‌بندی اصلی سیستم قابل حذف نیستند؛ می‌توانید نام، آدرس URL یا وضعیت نمایش آن‌ها را ویرایش کنید.');
     }
     const usedCount = rawProducts.filter(
       p => (p.categorySlug || p.category) === existing.slug
     ).length;
     if (usedCount > 0) {
-      throw new Error(`این دسته‌بندی دارای ${usedCount} محصول است و ابتدا باید محصولات آن منتقل یا حذف شوند یا دسته را غیرفعال کنید.`);
+      throw new Error(`این دسته‌بندی دارای ${usedCount} اثر هنری است و ابتدا باید آثار آن منتقل یا حذف شوند یا دسته را غیرفعال کنید.`);
     }
 
     if (localAuthMode) {
@@ -2408,7 +2439,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logServerEvent({
       category: 'catalog',
       action: 'STORE_COLLECTION_CREATED',
-      message: `ایجاد کالکشن غرفه «${nextCol.nameFa}»`,
+      message: `ایجاد کالکشن نگارخانه «${nextCol.nameFa}»`,
       actorId: user.uid,
       actorName: user.displayName,
       actorRole: user.role,
@@ -2424,7 +2455,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const existing = storeCollections.find(c => c.id === id);
     if (!existing) throw new Error('کالکشن یافت نشد.');
     if (user.role !== 'admin' && existing.sellerId !== user.uid) {
-      throw new Error('شما مجاز به ویرایش کالکشن فروشگاه دیگران نیستید.');
+      throw new Error('شما مجاز به ویرایش کالکشن نگارخانه دیگران نیستید.');
     }
 
     const cleanUpdates: Partial<StoreCollection> = {};
@@ -2485,7 +2516,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const existing = storeCollections.find(c => c.id === id);
     if (!existing) return;
     if (user.role !== 'admin' && existing.sellerId !== user.uid) {
-      throw new Error('شما مجاز به حذف کالکشن فروشگاه دیگران نیستید.');
+      throw new Error('شما مجاز به حذف کالکشن نگارخانه دیگران نیستید.');
     }
 
     if (localAuthMode) {
@@ -2508,7 +2539,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       level: 'warn',
       category: 'catalog',
       action: 'STORE_COLLECTION_DELETED',
-      message: `حذف کالکشن غرفه «${existing.nameFa}»`,
+      message: `حذف کالکشن نگارخانه «${existing.nameFa}»`,
       actorId: user.uid,
       actorName: user.displayName,
       actorRole: user.role,
@@ -2526,24 +2557,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (user && user.role === 'seller') {
       if (!allowedProductCategories(user, categories).includes(normalizedSlug)) {
-        throw new Error('دسترسی ثبت محصول در این دسته برای شما فعال نیست.');
+        throw new Error('دسترسی ثبت اثر در این دسته برای شما فعال نیست.');
       }
       if (user.isSuspended) {
-        throw new Error('حساب کاربری فروشنده شما مسدود یا منقضی شده است. لطفا با مدیریت تماس بگیرید.');
+        throw new Error('حساب کاربری هنرمند/نگارخانه شما مسدود یا منقضی شده است. لطفاً با مدیریت تماس بگیرید.');
       }
       if (user.membershipExpiresAt && user.membershipExpiresAt < Date.now()) {
         throw new Error('زمان عضویت ویژه شما به اتمام رسیده و حساب کاربری مسدود شده است.');
       }
-      
-      const currentUploadCount = rawProducts.filter(p => p.sellerId === user.uid).length;
-      const allowedLimit = user.uploadLimit ?? 10;
-      if (currentUploadCount >= allowedLimit) {
-        throw new Error(`شما به سقف مجاز آپلود (${allowedLimit} محصول) رسیده‌اید. جهت افزایش سقف با مدیریت هماهنگ کنید.`);
+
+      if (normalizedBaseCategory === 'sculpture') {
+        const sculptureLimit = Number(user.sculptureArLimit ?? 0);
+        if (!user.sculptureArEnabled || sculptureLimit <= 0) {
+          throw new Error('مجوز بارگذاری مجسمه سه‌بعدی (AR) هنوز توسط مدیرکل برای حساب شما فعال نشده است.');
+        }
+        const usedSculptures = rawProducts.filter(
+          (p) => p.sellerId === user.uid && resolveBaseType(p.categorySlug || p.category, categories) === 'sculpture'
+        ).length;
+        if (usedSculptures >= sculptureLimit) {
+          throw new Error(`سقف مجاز ثبت مجسمه سه‌بعدی شما (${sculptureLimit} اثر) تکمیل شده است.`);
+        }
+      } else {
+        const currentRegularUploadCount = rawProducts.filter(
+          (p) => p.sellerId === user.uid && resolveBaseType(p.categorySlug || p.category, categories) !== 'sculpture'
+        ).length;
+        const allowedLimit = user.uploadLimit ?? 10;
+        if (currentRegularUploadCount >= allowedLimit) {
+          throw new Error(`شما به سقف مجاز ثبت آثار (${allowedLimit} اثر) رسیده‌اید. جهت افزایش سقف با مدیریت هماهنگ کنید.`);
+        }
       }
     }
 
     const sellerId = productData.sellerId || user?.uid || 'anonymous-seller';
-    const sellerName = productData.sellerName || user?.displayName || 'فروشنده همکار';
+    const sellerName = productData.sellerName || user?.displayName || 'هنرمند همکار';
     const sellerNameEn = productData.sellerNameEn || user?.displayNameEn || '';
     const trimmedTitleFa = (productData.titleFa || '').trim();
     const trimmedTitleEn = (productData.titleEn || '').trim();
@@ -2552,8 +2598,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (dupAdd) {
       throw new Error(
         dupAdd.field === 'titleFa'
-          ? `محصولی با نام فارسی «${trimmedTitleFa}» قبلاً در این فروشگاه ثبت شده است. لطفاً نام دیگری انتخاب کنید.`
-          : `محصولی با نام انگلیسی «${trimmedTitleEn}» قبلاً در این فروشگاه ثبت شده است. لطفاً نام دیگری انتخاب کنید.`
+          ? `اثری با نام فارسی «${trimmedTitleFa}» قبلاً در این نگارخانه ثبت شده است. لطفاً نام دیگری انتخاب کنید.`
+          : `اثری با نام انگلیسی «${trimmedTitleEn}» قبلاً در این نگارخانه ثبت شده است. لطفاً نام دیگری انتخاب کنید.`
       );
     }
     
@@ -2566,6 +2612,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('ذخیره تصویر به صورت Base64 یا لینک موقت مجاز نیست. تصویر باید مستقیماً در فضای ذخیره‌سازی سرور آپلود شده باشد.');
     }
 
+    const finalGlbFileUrl = productData.glbFileUrl?.trim() || undefined;
+    if (normalizedBaseCategory === 'sculpture' && (!finalGlbFileUrl || finalGlbFileUrl.startsWith('data:') || finalGlbFileUrl.startsWith('blob:'))) {
+      throw new Error('برای ثبت مجسمه سه‌بعدی، آپلود فایل استاندارد .glb الزامی است.');
+    }
+
     const newProduct: ProductItem = {
       ...productData,
       titleFa: trimmedTitleFa,
@@ -2574,6 +2625,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       categorySlug: normalizedSlug,
       collectionId: productData.collectionId ?? null,
       imageUrl: finalImageUrl,
+      glbFileUrl: normalizedBaseCategory === 'sculpture' ? finalGlbFileUrl : undefined,
+      glbFileSizeBytes: normalizedBaseCategory === 'sculpture' ? (productData.glbFileSizeBytes ?? undefined) : undefined,
       id: 'prod-' + Math.random().toString(36).substr(2, 9),
       sellerId,
       sellerName,
@@ -2602,7 +2655,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logServerEvent({
       category: 'catalog',
       action: 'PRODUCT_CREATED',
-      message: `ثبت محصول جدید «${newProduct.titleFa || newProduct.titleEn}» (${newProduct.categorySlug || newProduct.category})`,
+      message: `ثبت اثر هنری جدید «${newProduct.titleFa || newProduct.titleEn}» (${newProduct.categorySlug || newProduct.category})`,
       actorId: user?.uid || sellerId,
       actorName: user?.displayName || sellerName,
       actorRole: user?.role || 'seller',
@@ -2626,7 +2679,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logServerEvent({
       category: 'admin',
       action: 'PRODUCT_APPROVED',
-      message: `تایید و انتشار محصول «${targetProd?.titleFa || productId}»`,
+      message: `تایید و انتشار اثر «${targetProd?.titleFa || productId}»`,
       actorId: user?.uid,
       actorName: user?.displayName,
       actorRole: user?.role,
@@ -2640,6 +2693,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (localAuthMode) await localCatalogRequest(`products/${encodeURIComponent(productId)}`, 'DELETE');
     const productToDelete = rawProducts.find(p => p.id === productId || p.pId === productId);
     const targetImageUrl = productToDelete?.imageUrl;
+    const targetGlbUrl = productToDelete?.glbFileUrl;
 
     const updated = rawProducts.filter(p => p.id !== productId && p.pId !== productId);
     setRawProducts(updated);
@@ -2680,12 +2734,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // storage delete ignored
       }
     }
+    if (targetGlbUrl && targetGlbUrl.startsWith('/media/')) {
+      try {
+        await deleteImageFromStorage(targetGlbUrl);
+      } catch {
+        // glb storage delete ignored
+      }
+    }
 
     logServerEvent({
       level: 'warn',
       category: 'catalog',
       action: 'PRODUCT_DELETED',
-      message: `حذف محصول «${productToDelete?.titleFa || productId}»`,
+      message: `حذف اثر «${productToDelete?.titleFa || productId}»`,
       actorId: user?.uid,
       actorName: user?.displayName,
       actorRole: user?.role,
@@ -2713,8 +2774,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (dupUpdate) {
         throw new Error(
           dupUpdate.field === 'titleFa'
-            ? `محصول دیگری با نام فارسی «${nextFa}» در این فروشگاه وجود دارد. لطفاً نام دیگری انتخاب کنید.`
-            : `محصول دیگری با نام انگلیسی «${nextEn}» در این فروشگاه وجود دارد. لطفاً نام دیگری انتخاب کنید.`
+            ? `اثر دیگری با نام فارسی «${nextFa}» در این نگارخانه وجود دارد. لطفاً نام دیگری انتخاب کنید.`
+            : `اثر دیگری با نام انگلیسی «${nextEn}» در این نگارخانه وجود دارد. لطفاً نام دیگری انتخاب کنید.`
         );
       }
     }
@@ -2723,11 +2784,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const resolvedDef = resolveCategoryDef(nextSlug, categories);
       const effectiveSlug = resolvedDef?.slug || nextSlug;
       const existingEffectiveSlug = existingProduct?.categorySlug || existingProduct?.category;
+      const nextBase = resolveBaseType(effectiveSlug, categories);
       if (user?.role === 'seller' && effectiveSlug !== existingEffectiveSlug && !allowedProductCategories(user, categories).includes(effectiveSlug)) {
-        throw new Error('دسترسی ثبت محصول در این دسته برای شما فعال نیست.');
+        throw new Error('دسترسی ثبت اثر در این دسته برای شما فعال نیست.');
+      }
+      if (
+        user?.role === 'seller' &&
+        nextBase === 'sculpture' &&
+        resolveBaseType(existingEffectiveSlug, categories) !== 'sculpture'
+      ) {
+        const sculptureLimit = Number(user.sculptureArLimit ?? 0);
+        if (!user.sculptureArEnabled || sculptureLimit <= 0) {
+          throw new Error('مجوز ثبت مجسمه سه‌بعدی (AR) برای حساب شما فعال نیست.');
+        }
+        const usedSculptures = rawProducts.filter(
+          (p) => p.id !== productId && p.sellerId === user.uid && resolveBaseType(p.categorySlug || p.category, categories) === 'sculpture'
+        ).length;
+        if (usedSculptures >= sculptureLimit) {
+          throw new Error(`سقف مجاز ثبت مجسمه سه‌بعدی شما (${sculptureLimit} اثر) تکمیل شده است.`);
+        }
+      } else if (
+        user?.role === 'seller' &&
+        nextBase !== 'sculpture' &&
+        resolveBaseType(existingEffectiveSlug, categories) === 'sculpture'
+      ) {
+        const allowedLimit = user.uploadLimit ?? 10;
+        const usedRegular = rawProducts.filter(
+          (p) => p.id !== productId && p.sellerId === user.uid && resolveBaseType(p.categorySlug || p.category, categories) !== 'sculpture'
+        ).length;
+        if (usedRegular >= allowedLimit) {
+          throw new Error(`سقف مجاز ثبت آثار عادی شما (${allowedLimit} اثر) تکمیل شده است.`);
+        }
       }
       finalUpdates.categorySlug = effectiveSlug;
-      finalUpdates.category = resolveBaseType(effectiveSlug, categories);
+      finalUpdates.category = nextBase;
+    }
+
+    const resultingBase =
+      finalUpdates.category ||
+      resolveBaseType(existingProduct?.categorySlug || existingProduct?.category, categories);
+    const resultingGlb = finalUpdates.glbFileUrl !== undefined ? finalUpdates.glbFileUrl : existingProduct?.glbFileUrl;
+    if (resultingBase === 'sculpture' && (!resultingGlb || resultingGlb.startsWith('data:') || resultingGlb.startsWith('blob:'))) {
+      throw new Error('برای مجسمه سه‌بعدی، وجود فایل معتبر .glb الزامی است.');
     }
 
     if (
@@ -2737,7 +2835,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       finalUpdates.imageUrl !== undefined &&
       finalUpdates.imageUrl !== existingProduct.imageUrl
     ) {
-      throw new Error('پس از تایید محصول توسط مدیرکل، تغییر تصویر محصول توسط فروشنده مجاز نیست.');
+      throw new Error('پس از تایید اثر توسط مدیرکل، تغییر تصویر اثر توسط هنرمند مجاز نیست.');
     }
 
     if (finalUpdates.imageUrl !== undefined && (!finalUpdates.imageUrl || finalUpdates.imageUrl.startsWith('data:') || finalUpdates.imageUrl.startsWith('blob:'))) {
@@ -2788,7 +2886,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           Number(confirmedPrice) < 0
         ) {
           throw new Error(
-            'برای بازگرداندن محصول ناموجود به حالت «موجود»، وارد کردن و تایید قیمت جدید معتبر الزامی است.'
+            'برای بازگرداندن اثر ناموجود به حالت «موجود در گالری»، وارد کردن و تایید قیمت جدید معتبر الزامی است.'
           );
         }
         finalUpdates.outOfStockAt = null;
@@ -2818,7 +2916,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Clean up old image from local storage if image URL was changed
+    // Clean up old media files from local storage if URL changed
     if (
       existingProduct?.imageUrl &&
       finalUpdates.imageUrl &&
@@ -2826,6 +2924,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       !existingProduct.imageUrl.startsWith('data:')
     ) {
       deleteImageFromStorage(existingProduct.imageUrl).catch(() => {});
+    }
+    if (
+      existingProduct?.glbFileUrl &&
+      finalUpdates.glbFileUrl !== undefined &&
+      existingProduct.glbFileUrl !== finalUpdates.glbFileUrl &&
+      existingProduct.glbFileUrl.startsWith('/media/')
+    ) {
+      deleteImageFromStorage(existingProduct.glbFileUrl).catch(() => {});
     }
 
     const updated = rawProducts.map(p => (p.pId === productId || p.id === productId ? (syncedProduct || { ...p, ...finalUpdates }) : p));
@@ -2845,10 +2951,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ? 'PRODUCT_PRICE_UPDATED'
         : 'PRODUCT_UPDATED',
       message: isStockChange
-        ? `تغییر وضعیت موجودی محصول «${finalUpdates.titleFa || existingProduct?.titleFa || productId}» به ${finalUpdates.stockStatus}`
+        ? `تغییر وضعیت موجودی اثر «${finalUpdates.titleFa || existingProduct?.titleFa || productId}» به ${finalUpdates.stockStatus}`
         : isPriceOnlyChange
-        ? `ویرایش سریع قیمت محصول «${existingProduct?.titleFa || productId}» به ${finalUpdates.price ?? 'استعلامی'}`
-        : `ویرایش مشخصات محصول «${finalUpdates.titleFa || existingProduct?.titleFa || productId}»`,
+        ? `ویرایش سریع قیمت اثر «${existingProduct?.titleFa || productId}» به ${finalUpdates.price ?? 'استعلامی'}`
+        : `ویرایش مشخصات اثر «${finalUpdates.titleFa || existingProduct?.titleFa || productId}»`,
       actorId: user?.uid,
       actorName: user?.displayName,
       actorRole: user?.role,
@@ -2886,7 +2992,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       targetValue: input.targetValue?.trim() || 'categories',
       imageUrl: input.imageUrl.trim(),
       overlayEnabled: input.overlayEnabled !== false,
-      overlayColor: input.overlayColor?.trim() || '#14271e',
+      overlayColor: input.overlayColor?.trim() || '#1C1B18',
       sortOrder: Number.isFinite(input.sortOrder) ? Number(input.sortOrder) : heroSlides.length + 1,
       isActive: input.isActive !== false,
       createdAt: Date.now(),
@@ -3153,6 +3259,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updateUserProfileAdmin,
       loadInteractions,
       refreshProducts,
+      refreshCurrentUser,
       refreshMagazineArticles,
       magazineArticles,
       addMagazineArticle,

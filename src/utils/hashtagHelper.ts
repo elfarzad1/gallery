@@ -37,18 +37,16 @@ export function getMaterialsForCategory(
         { value: 'carpet', labelFa: 'الیاف و بافت', labelEn: 'Fiber & Weave' },
         { value: 'silk', labelFa: 'ابریشم خالص دوشس', labelEn: 'Pure Duchess Silk' },
       ];
-    case 'floor-covering':
+    case 'sculpture':
       return [
-        { value: 'stone', labelFa: 'سنگ معدنی طبیعی', labelEn: 'Natural Slate Stone' },
-        { value: 'wood', labelFa: 'چوب راش یا بلوط', labelEn: 'Oak Wood' },
-      ];
-    case 'wall-covering':
-      return [
-        { value: 'paper', labelFa: 'الیاف سلولوزی کاغذ دیواری', labelEn: 'Wallpaper Cellulose' },
-        { value: 'stone', labelFa: 'آجرنما یا سنگ آنتیک', labelEn: 'Wall Cladding / Brick' },
+        { value: 'bronze', labelFa: 'برنز', labelEn: 'Bronze' },
+        { value: 'stone', labelFa: 'سنگ طبیعی و تراورتن', labelEn: 'Natural Stone & Travertine' },
+        { value: 'ceramic', labelFa: 'سرامیک و سفال هنری', labelEn: 'Art Ceramic' },
+        { value: 'wood', labelFa: 'چوب دست‌تراش', labelEn: 'Carved Wood' },
+        { value: 'mixed-media', labelFa: 'میکسدمدیا و فلز', labelEn: 'Mixed Media & Metal' },
       ];
     default:
-      return [{ value: 'carpet', labelFa: 'الیاف عمومی', labelEn: 'General Fibers' }];
+      return [{ value: 'carpet', labelFa: 'بافت و متریال هنری', labelEn: 'Artistic Medium' }];
   }
 }
 
@@ -78,9 +76,9 @@ export function getPredefinedTags(
     { en: 'classic', fa: 'کلاسیک' },
     { en: 'traditional', fa: 'سنتی' },
     { en: 'minimal', fa: 'مینیمال' },
-    { en: 'luxury', fa: 'لوکس' },
+    { en: 'luxury', fa: 'کلکسیونی' },
     { en: 'premium', fa: 'نفیس' },
-    { en: 'design', fa: 'طراحی_داخلی' },
+    { en: 'design', fa: 'چیدمان_هنری' },
     { en: 'handcrafted', fa: 'هنر_دست' },
   ];
 
@@ -88,27 +86,27 @@ export function getPredefinedTags(
 
   if (base === 'rug') {
     specificTags = [
-      { en: 'handwoven', fa: 'دست‌بافت' },
+      { en: 'handwoven', fa: 'دست‌ساز' },
       { en: 'persian_art', fa: 'هنر_ایرانی' },
       { en: 'floor_art', fa: 'هنر_کف' },
       { en: 'handmade_art', fa: 'اثر_دست‌ساز' },
       { en: 'original_art', fa: 'اثر_اصیل' },
-      { en: 'antique_look', fa: 'طرح_عتیقه' },
-      { en: 'oriental_decor', fa: 'دکور_شرقی' },
+      { en: 'antique_look', fa: 'الهام_تاریخی' },
+      { en: 'oriental_decor', fa: 'هنر_شرقی' },
       { en: 'collectible_art', fa: 'اثر_کلکسیونی' },
     ];
     if (material === 'silk') {
       specificTags.push(
-        { en: 'pure_silk', fa: 'ابریشم_خالص' },
+        { en: 'pure_silk', fa: 'ابریشم_طبیعی' },
         { en: 'silk_art', fa: 'اثر_ابریشمی' },
-        { en: 'high_knot_density', fa: 'رج‌شمار_بالا' },
-        { en: 'qom_silk', fa: 'ابریشم_قم' },
-        { en: 'duchess_luxury', fa: 'مجلل_دوشس' }
+        { en: 'high_detail', fa: 'جزئیات_ظریف' },
+        { en: 'museum_grade', fa: 'سطح_موزه‌ای' },
+        { en: 'collector_edition', fa: 'نسخه_کلکسیونی' }
       );
     } else {
       specificTags.push(
-        { en: 'wool_art', fa: 'اثر_پشمی' },
-        { en: 'tribal_pattern', fa: 'نقش_عشایری' },
+        { en: 'wool_art', fa: 'بافت_پشمی' },
+        { en: 'tribal_pattern', fa: 'نقش_بومی' },
         { en: 'authentic_weaving', fa: 'بافت_اصیل' }
       );
     }
@@ -116,68 +114,41 @@ export function getPredefinedTags(
     specificTags = [
       { en: 'artwork', fa: 'اثر_هنری' },
       { en: 'wall_art', fa: 'هنر_دیواری' },
-      { en: 'royal_frame', fa: 'قاب_سلطنتی' },
-      { en: 'miniature_art', fa: 'طرح_مینیاتور' },
+      { en: 'gallery_frame', fa: 'قاب_گالری' },
+      { en: 'miniature_art', fa: 'نگارگری' },
       { en: 'persian_miniature', fa: 'نگارگری_ایرانی' },
-      { en: 'masterpiece', fa: 'شاهکار_دیواری' },
-      { en: 'scenery_tapestry', fa: 'طرح_منظره' },
+      { en: 'masterpiece', fa: 'شاهکار_گالری' },
+      { en: 'scenery_art', fa: 'طرح_منظره' },
     ];
     if (material === 'silk') {
       specificTags.push(
         { en: 'silk_wall_art', fa: 'اثر_دیواری_ابریشمی' },
-        { en: 'shimmering_threads', fa: 'تاروپود_براق' },
+        { en: 'shimmering_threads', fa: 'تاروپود_درخشان' },
         { en: 'museum_quality', fa: 'کیفیت_موزه‌ای' }
       );
     } else {
       specificTags.push(
-        { en: 'wool_wall_art', fa: 'اثر_دیواری_پشمی' },
+        { en: 'canvas_wall_art', fa: 'تابلوی_هنری' },
         { en: 'traditional_frame', fa: 'قاب_سنتی' }
       );
     }
-  } else if (base === 'floor-covering') {
+  } else if (base === 'sculpture') {
     specificTags = [
-      { en: 'flooring_repeatable', fa: 'کفپوش_تکرارشدنی' },
-      { en: 'durable_floor', fa: 'کفپوش_مقاوم' },
-      { en: 'interior_flooring', fa: 'کف‌سازی' },
-      { en: 'waterproof_floor', fa: 'کفپوش_ضدآب' },
-      { en: 'seamless_floor', fa: 'کفپوش_یکپارچه' },
+      { en: 'sculpture', fa: 'مجسمه' },
+      { en: '3d_art', fa: 'آثار_حجمی' },
+      { en: 'ar_sculpture', fa: 'واقعیت_افزوده' },
+      { en: 'contemporary_sculpture', fa: 'تندیس_معاصر' },
+      { en: 'collectible_sculpture', fa: 'مجسمه_کلکسیونی' },
     ];
-    if (material === 'stone') {
+    if (material === 'bronze') {
       specificTags.push(
-        { en: 'natural_stone', fa: 'سنگ_طبیعی' },
-        { en: 'marble_luxury', fa: 'سنگ_اسلب' },
-        { en: 'slate_covering', fa: 'پوشش_سنگی' },
-        { en: 'ceramic_tiles', fa: 'سرامیک_لوکس' }
-      );
-    } else if (material === 'wood') {
-      specificTags.push(
-        { en: 'hardwood_parquet', fa: 'پارکت_چوب' },
-        { en: 'oak_wood_floor', fa: 'چوب_بلوط_راش' },
-        { en: 'warm_wood_decor', fa: 'دکوراسیون_گرما‌بخش' },
-        { en: 'engineered_wood', fa: 'مهندسی_چوب' }
-      );
-    }
-  } else if (base === 'wall-covering') {
-    specificTags = [
-      { en: 'wall_covering', fa: 'دیوارپوش' },
-      { en: 'wall_cladding', fa: 'پوشش_دیوار' },
-      { en: 'washable_wall', fa: 'قابل_شستشو' },
-      { en: 'accent_wall', fa: 'دیوار_شاخص' },
-      { en: 'easy_install', fa: 'نصب_سریع_آسان' },
-    ];
-    if (material === 'paper') {
-      specificTags.push(
-        { en: 'wallpaper', fa: 'کاغذدیواری' },
-        { en: 'cellulose_fibers', fa: 'سلولوزی_کاغذدیواری' },
-        { en: 'damask_pattern', fa: 'طرح_داماسک' },
-        { en: 'embossed_texture', fa: 'بافت_برجسته' }
+        { en: 'bronze_sculpture', fa: 'مجسمه_برنزی' },
+        { en: 'patina_finish', fa: 'پتینه_برنز' }
       );
     } else if (material === 'stone') {
       specificTags.push(
-        { en: 'brick_cladding', fa: 'آجرنما_هلندی' },
-        { en: '3d_wall_stone', fa: 'سنگ_آنتیک_دیوار' },
-        { en: 'stone_facade', fa: 'دیوارپوش_سنگی_آجر' },
-        { en: 'exposed_brick', fa: 'آجر_طبیعی' }
+        { en: 'stone_carving', fa: 'سنگ_تراشیده' },
+        { en: 'travertine_art', fa: 'سنگ_طبیعی' }
       );
     }
   }

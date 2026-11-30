@@ -82,8 +82,8 @@ export default function ChatAttachmentImage({
       <div
         className={`mb-2 flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[11px] ${
           inverted
-            ? 'border-white/20 bg-white/10 text-white/85'
-            : 'border-[#dce4db] bg-[#f4f7f2] text-[#5d6e65]'
+            ? 'border-white/20 bg-white/10 text-[#F7F4EE]/85'
+            : 'border-[#E2DBD0] bg-[#FAF8F4] text-[#6E675F]'
         }`}
       >
         <ImageOff className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -156,6 +156,7 @@ export default function ChatAttachmentImage({
           <img
             src={attachmentUrl}
             alt=""
+            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="max-h-48 w-full object-cover rounded-xl transition hover:opacity-95"
           />
@@ -166,7 +167,7 @@ export default function ChatAttachmentImage({
               handleOpenPreview();
             }}
             aria-label={isFa ? 'بزرگ‌نمایی و ذخیره تصویر' : 'Zoom & save image'}
-            className="absolute bottom-2 end-2 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer"
+            className="absolute bottom-2 end-2 flex h-7 w-7 items-center justify-center rounded-lg bg-[#141210]/70 text-[#F7F4EE] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer"
           >
             <Maximize2 size={13} />
           </button>
@@ -174,7 +175,7 @@ export default function ChatAttachmentImage({
 
         <div
           className={`flex items-center gap-1.5 text-[10px] font-medium tabular-nums ${
-            inverted ? 'text-white/80' : 'text-[#64756d]'
+            inverted ? 'text-[#F7F4EE]/80' : 'text-[#6E675F]'
           }`}
         >
           <Clock className="h-3 w-3 shrink-0 opacity-80" />
@@ -202,7 +203,7 @@ export default function ChatAttachmentImage({
                   type="button"
                   onClick={handleSaveImage}
                   disabled={downloading}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#304b3d] px-4 py-2 text-xs font-black text-white shadow-lg hover:bg-[#243b2f] disabled:opacity-60 transition cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#2B2623] px-4 py-2 text-xs font-black text-[#F7F4EE] shadow-lg hover:bg-[#171412] disabled:opacity-60 transition cursor-pointer"
                 >
                   <Download size={15} />
                   <span>
@@ -220,7 +221,7 @@ export default function ChatAttachmentImage({
                   type="button"
                   onClick={() => setLightboxOpen(false)}
                   aria-label={isFa ? 'بستن پیش‌نمایش' : 'Close preview'}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 transition cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-[#F7F4EE] hover:bg-white/30 transition cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -229,6 +230,7 @@ export default function ChatAttachmentImage({
               <img
                 src={attachmentUrl}
                 alt=""
+                referrerPolicy="no-referrer"
                 className="max-h-[80vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl border border-white/10"
               />
             </div>

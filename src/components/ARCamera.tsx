@@ -14,6 +14,7 @@ import { ProductARCategory } from './arcamera/AndroidAREngine';
 import { useAuth } from '../contexts/AuthContext';
 import { uploadImageToStorage, MAX_UPLOAD_FILE_SIZE_BYTES } from '../utils/storageUploader';
 import { createSlug } from '../utils/seo';
+import { productPath } from '../utils/productPath';
 import { isProductPubliclyVisible } from '../utils/productVisibility';
 import { showAppToast } from './common/Toast';
 
@@ -126,8 +127,8 @@ export default function ARCamera({
       })
       .map((p: any) => ({
         id: p.id,
-        nameFa: p.titleFa || p.title || p.nameFa || 'محصول',
-        nameEn: p.titleEn || p.nameEn || 'Product',
+        nameFa: p.titleFa || p.title || p.nameFa || 'اثر هنری',
+        nameEn: p.titleEn || p.nameEn || 'Artwork',
         sellerName: p.sellerName || p.seller_name || '',
         sellerNameEn: p.sellerNameEn || p.seller_name_en || '',
         type: p.material || 'custom',
@@ -240,27 +241,23 @@ export default function ARCamera({
   // Dynamic placement mode: 'floor' (horizontal floor slab) or 'wall' (vertical wallpaper/wall tiles)
   const [placementMode, setPlacementMode] = useState<'floor' | 'wall'>(defaultPlacementMode);
 
-  // Derived 4-category classification for Android AR Engine
+  // Derived category classification for Android AR Engine
   const arCategory: ProductARCategory = React.useMemo(() => {
-    if (category === 'wall-covering') {
-      return isRepeating ? 'wall-repeatable' : 'wall-non-repeatable';
+    if (category === 'sculpture') {
+      return 'sculpture';
     } else if (category === 'table-rug') {
       return 'wall-non-repeatable';
-    } else if (category === 'rug') {
-      return 'floor-non-repeatable';
-    } else {
-      return isRepeating ? 'floor-repeatable' : 'floor-non-repeatable';
     }
-  }, [category, isRepeating]);
+    return 'floor-non-repeatable';
+  }, [category]);
 
-  // Stateful tile customizer parameters (with dimensions, grout, rotation, glossiness, opacity)
+  // Stateful artwork visualizer parameters
   const [params, setParams] = useState<TileParams>(() => {
-    const isWallCovering = category === 'wall-covering';
     const isSingle = defaultPattern === 'single';
     return {
-      width: defaultWidth !== undefined ? defaultWidth : (isSingle ? 150 : (isWallCovering ? 100 : 60)),
-      height: defaultHeight !== undefined ? defaultHeight : (isSingle ? 220 : (isWallCovering ? 100 : 60)),
-      groutWidth: (isSingle || isWallCovering) ? 0 : 3,
+      width: defaultWidth !== undefined ? defaultWidth : (isSingle ? 150 : 100),
+      height: defaultHeight !== undefined ? defaultHeight : (isSingle ? 220 : 150),
+      groutWidth: 0,
       groutColor: '#101012', // Charcoal
       rotation: 0,
       pattern: defaultPattern,
@@ -336,26 +333,28 @@ export default function ARCamera({
     if (typeof window === 'undefined' || !mat) return '';
     const domain = window.location.origin;
 
-    if (mat.id === 'placeholder') return domain;
+    if (mat.id === 'placeholder') return `${domain}/dotgallery`;
 
-    const rawProduct = authContext?.allProducts?.find((p: any) => p.id === mat.id) || 
-                       authContext?.products?.find((p: any) => p.id === mat.id);
-
-    const sellerNameEn = rawProduct?.sellerNameEn || mat.sellerNameEn || '';
-    const sellerNameFa = rawProduct?.sellerName || mat.sellerName || '';
-    const sellerSlug = createSlug(sellerNameEn || sellerNameFa || '');
-
-    const prodTitleEn = rawProduct?.titleEn || mat.nameEn || '';
-    const prodTitleFa = rawProduct?.titleFa || mat.nameFa || '';
-    const prodSlug = createSlug(prodTitleEn || prodTitleFa || mat.id);
-
-    if (sellerSlug && prodSlug) {
-      return `${domain}/${sellerSlug}/${prodSlug}`;
-    } else if (prodSlug) {
-      return `${domain}/${prodSlug}`;
+    const allProds = authContext?.allProducts?.length ? authContext.allProducts : (authContext?.products || []);
+    const rawProduct = allProds.find((p: any) => p.id === mat.id);
+    if (rawProduct) {
+      return `${domain}${productPath(rawProduct, authContext?.allUserProfiles || [], allProds)}`;
     }
-    return `${domain}/?productId=${mat.id}`;
-  }, [authContext]);
+
+    const sellerNameEn = mat.sellerNameEn || '';
+    const sellerNameFa = mat.sellerName || '';
+    const sellerSlug = createSlug(sellerNameEn || sellerNameFa || '') || 'dotvisionx';
+
+    const prodTitleEn = mat.nameEn || '';
+    const prodTitleFa = mat.nameFa || '';
+    const prodSlug = createSlug(prodTitleEn || prodTitleFa || mat.id);
+    const catSlug = encodeURIComponent(category || 'rug');
+
+    if (prodSlug) {
+      return `${domain}/dotgallery/${sellerSlug}/${catSlug}/${prodSlug}`;
+    }
+    return `${domain}/dotgallery/studio?productId=${encodeURIComponent(mat.id)}`;
+  }, [authContext, category]);
 
   // Dynamically sync URL in browser bar to unique product URL
   useEffect(() => {
@@ -403,7 +402,7 @@ export default function ARCamera({
     document.body.removeChild(link);
   };
 
-  // Preload custom texture or preset image safely on the client side with robust fallback for static hosts like Vercel
+  // Preload custom texture or preset image safely on the client side with proxy fallback
   useEffect(() => {
     if (!selectedMaterial) {
       setPreloadedImage(null);
@@ -506,19 +505,19 @@ export default function ARCamera({
       }
       try {
         const url = await uploadImageToStorage(file);
-        const labelFa = category === 'rug' ? 'فرش' : category === 'table-rug' ? 'تابلو فرش' : category === 'wall-covering' ? 'دیوارپوش' : 'کف‌پوش';
-        const labelEn = category === 'rug' ? 'Rug' : category === 'table-rug' ? 'Table Rug' : category === 'wall-covering' ? 'Wall Covering' : 'Floor Covering';
+        const labelFa = category === 'rug' ? 'هنر کف' : category === 'table-rug' ? 'هنر دیواری' : 'اثر هنری';
+        const labelEn = category === 'rug' ? 'Floor Art' : category === 'table-rug' ? 'Wall Art' : 'Artwork';
         const typeVal = category === 'rug' ? 'carpet' : category === 'table-rug' ? 'painting' : 'custom';
         const newMat: FlooringMaterial = {
           id: `custom_${Date.now()}`,
           nameFa: `${labelFa} سفارشی ${customMaterials.length + 1}`,
           nameEn: `Custom ${labelEn} ${customMaterials.length + 1}`,
           type: typeVal,
-          descriptionFa: `طرح آپلود شده ${labelFa} از گالری شما`,
-          descriptionEn: `Your custom uploaded ${labelEn.toLowerCase()} pattern`,
+          descriptionFa: `تصویر انتخاب‌شده ${labelFa} از دستگاه شما`,
+          descriptionEn: `Your custom uploaded ${labelEn.toLowerCase()} artwork`,
           baseColor: '#ffffff',
           accentColor: '#888888',
-          thumbnailGradient: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+          thumbnailGradient: 'linear-gradient(135deg, #2B2623 0%, #181614 100%)',
           customTextureUrl: url,
         };
         setCustomMaterials(prev => [newMat, ...prev]);
@@ -651,7 +650,7 @@ export default function ARCamera({
     // Fallback for Android Google Scene Viewer Intent if WebXR directly inside Chrome iframe or browser fails
     if (gltfUrl) {
       const absoluteUrl = gltfUrl.startsWith('http') ? gltfUrl : `${window.location.origin}${gltfUrl}`;
-      const titleEncoded = encodeURIComponent(selectedMaterial?.nameFa || 'محصول dotVisionX');
+      const titleEncoded = encodeURIComponent(selectedMaterial?.nameFa || 'اثر هنری dotVisionX');
       const mode = placementMode === 'wall' ? 'vertical' : 'ar_only';
       const intentUrl = `intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(
         absoluteUrl
@@ -667,7 +666,7 @@ export default function ARCamera({
   const isLight = theme === 'light';
 
   return (
-    <div dir={isFa ? 'rtl' : 'ltr'} className={`w-full h-[100dvh] flex flex-col ${isLight ? 'bg-[#f7f6f2] text-[#25332d]' : 'bg-[#101813] text-white'} font-sans overflow-hidden relative`}>
+    <div dir={isFa ? 'rtl' : 'ltr'} className={`w-full h-[100dvh] flex flex-col ${isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'} font-sans overflow-hidden relative`}>
       {/* Offscreen Canvas Generator */}
       <canvas ref={generatorCanvasRef} className="hidden" />
       <input 
@@ -679,40 +678,40 @@ export default function ARCamera({
       />
 
       {/* 1. MINIMALIST HEADER */}
-      <header className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-3 sm:px-6 ${isLight ? 'border-[#e3e9e1] bg-[#f7f6f2]' : 'border-white/10 bg-[#17231b]'}`}>
+      <header className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-3 sm:px-6 ${isLight ? 'border-[#E2DBD0] bg-[#FAF8F4]' : 'border-white/10 bg-[#181614]'}`}>
         <div className="flex min-w-0 items-center gap-3">
-          <button type="button" onClick={onBackToMenu} aria-label={isFa ? 'بازگشت' : 'Back'} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${isLight ? 'border-[#dce4db] bg-white text-[#304b3d]' : 'border-white/10 bg-white/5 text-white'}`}>{isFa ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}</button>
-          <div className="min-w-0"><p className={`text-[10px] font-bold ${isLight ? 'text-[#87978c]' : 'text-[#a9b9ae]'}`}>{isFa ? 'نمایش در فضای شما' : 'View in your space'}</p><h1 className="mt-1 truncate text-sm font-black">{selectedMaterial?.id !== 'placeholder' ? (isFa ? selectedMaterial?.nameFa : selectedMaterial?.nameEn) : (isFa ? 'پیش‌نمایش محصول' : 'Product preview')}</h1></div>
+          <button type="button" onClick={onBackToMenu} aria-label={isFa ? 'بازگشت' : 'Back'} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border cursor-pointer ${isLight ? 'border-[#E2DBD0] bg-white text-[#1C1B18]' : 'border-white/10 bg-white/5 text-[#F7F4EE]'}`}>{isFa ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}</button>
+          <div className="min-w-0"><p className={`text-[10px] font-bold ${isLight ? 'text-[#8A8177]' : 'text-[#B5AEA4]'}`}>{isFa ? 'نمایش در فضای شما' : 'View in your space'}</p><h1 className="mt-1 truncate text-sm font-black">{selectedMaterial?.id !== 'placeholder' ? (isFa ? selectedMaterial?.nameFa : selectedMaterial?.nameEn) : (isFa ? 'پیش‌نمایش اثر هنری' : 'Artwork preview')}</h1></div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={() => setIsQrModalOpen(true)} aria-label={isFa ? 'نمایش کد QR' : 'Show QR code'} title={isFa ? 'نمایش کد QR' : 'Show QR code'} className={`flex h-11 w-11 items-center justify-center rounded-full border ${isLight ? 'border-[#dce4db] bg-white' : 'border-white/10 bg-white/5'}`}><QrCode size={17} /></button>
-          <button type="button" onClick={handleCopyLink} aria-label={copied ? (isFa ? 'لینک کپی شد' : 'Link copied') : (isFa ? 'کپی لینک' : 'Copy link')} title={isFa ? 'کپی لینک' : 'Copy link'} className={`flex h-11 w-11 items-center justify-center rounded-full border ${isLight ? 'border-[#dce4db] bg-white' : 'border-white/10 bg-white/5'}`}>{copied ? <Check size={17} /> : <Share2 size={17} />}</button>
-          <button type="button" onClick={toggleLanguage} aria-label={isFa ? 'Switch to English' : 'تغییر به فارسی'} className={`flex h-11 min-w-11 items-center justify-center rounded-full border px-2 text-xs font-bold ${isLight ? 'border-[#dce4db] bg-white' : 'border-white/10 bg-white/5'}`}>{isFa ? 'EN' : 'فا'}</button>
+          <button type="button" onClick={() => setIsQrModalOpen(true)} aria-label={isFa ? 'نمایش کد QR' : 'Show QR code'} title={isFa ? 'نمایش کد QR' : 'Show QR code'} className={`flex h-11 w-11 items-center justify-center rounded-full border cursor-pointer ${isLight ? 'border-[#E2DBD0] bg-white text-[#1C1B18]' : 'border-white/10 bg-white/5 text-[#F7F4EE]'}`}><QrCode size={17} /></button>
+          <button type="button" onClick={handleCopyLink} aria-label={copied ? (isFa ? 'لینک کپی شد' : 'Link copied') : (isFa ? 'کپی لینک' : 'Copy link')} title={isFa ? 'کپی لینک' : 'Copy link'} className={`flex h-11 w-11 items-center justify-center rounded-full border cursor-pointer ${isLight ? 'border-[#E2DBD0] bg-white text-[#1C1B18]' : 'border-white/10 bg-white/5 text-[#F7F4EE]'}`}>{copied ? <Check size={17} /> : <Share2 size={17} />}</button>
+          <button type="button" onClick={toggleLanguage} aria-label={isFa ? 'Switch to English' : 'تغییر به فارسی'} className={`flex h-11 min-w-11 items-center justify-center rounded-full border px-2 text-xs font-bold cursor-pointer ${isLight ? 'border-[#E2DBD0] bg-white text-[#1C1B18]' : 'border-white/10 bg-white/5 text-[#F7F4EE]'}`}>{isFa ? 'EN' : 'فا'}</button>
         </div>
       </header>
 
       {/* 2. LIVE INTERACTIVE 3D PLATFORM */}
       <div className={`flex-1 min-h-0 relative w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-300 ${
         isLight 
-          ? 'bg-[#e9eee7]' 
-          : 'bg-[#101813]'
+          ? 'bg-[#EFEAE0]' 
+          : 'bg-[#141210]'
       }`}>
         
         {/* Iframe Sandbox Helper: Displays URL copy tools if loaded inside AI Studio sandbox */}
         {isInIframe && (
           <div className={`absolute top-4 left-4 right-4 p-3.5 rounded-2xl backdrop-blur-xl text-center z-20 space-y-2.5 max-w-sm mx-auto shadow-2xl border ${
             isLight 
-              ? 'bg-amber-50/90 border-amber-300 text-amber-900 shadow-md' 
-              : 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+              ? 'bg-[#FAF1E2]/95 border-[#A66E24]/30 text-[#1C1B18] shadow-md' 
+              : 'bg-[#2B2623]/90 border-[#C4A47C]/30 text-[#EAE4DB]'
           }`}>
             <p className="text-[11px] leading-relaxed font-bold">
               {isFa 
-                ? '⚠️ برای باز شدن دوربین و اجرای واقعیت افزوده روی سطح اتاق، لطفاً برنامه را در مرورگر مستقل گوشی باز کنید.'
-                : '⚠️ Camera access is sandboxed inside the iframe. Please open this app directly in a mobile web browser.'}
+                ? 'برای باز شدن دوربین و اجرای واقعیت افزوده روی سطح اتاق، لطفاً برنامه را در مرورگر مستقل گوشی باز کنید.'
+                : 'Camera access is sandboxed inside the iframe. Please open this app directly in a mobile web browser.'}
             </p>
             <button
               onClick={handleCopyLink}
-              className="w-full py-1.5 px-3 bg-amber-400 hover:bg-amber-500 text-black text-[10px] font-black rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-lg"
+              className="w-full py-1.5 px-3 bg-[#9C7A54] hover:bg-[#7D5F3E] text-[#F7F4EE] text-[10px] font-black rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{copied ? (isFa ? 'کپی شد!' : 'Link Copied!') : (isFa ? 'کپی لینک مستقیم برنامه برای موبایل' : 'Copy Direct Mobile Link')}</span>
@@ -740,7 +739,7 @@ export default function ARCamera({
           setIsSettingsOpen={setIsSettingsOpen}
           setPlacementMode={setPlacementMode}
           dimensions={{ widthMeters: (params.width || 100) / 100, heightMeters: (params.height || 100) / 100 }}
-          productTitle={selectedMaterial?.nameFa || selectedMaterial?.name || 'محصول dotVisionX'}
+          productTitle={selectedMaterial?.nameFa || selectedMaterial?.name || 'اثر هنری dotVisionX'}
         />
 
         {/* UNIFIED COLLAPSIBLE SETTINGS & COLOR CALIBRATION PANEL OVERLAY */}
@@ -782,8 +781,8 @@ export default function ARCamera({
       {/* 3. CORE BOTTOM NAVIGATION PANEL (COMPACT & HIGHLY ACCESSIBLE) */}
       <div className={`px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 shrink-0 z-[999] transition-all duration-300 border-t ${
         isLight 
-          ? 'bg-[#f7f6f2] border-[#dce4db] shadow-[0_-8px_30px_rgba(0,0,0,0.05)] text-[#25332d]' 
-          : 'bg-[#17231b] border-white/10 text-white'
+          ? 'bg-[#FAF8F4] border-[#E2DBD0] shadow-[0_-8px_30px_rgba(28,27,24,0.06)] text-[#1C1B18]' 
+          : 'bg-[#181614] border-white/10 text-[#F7F4EE]'
       }`}>
         
         {/* Toggle Collapse Bar */}
@@ -793,8 +792,8 @@ export default function ARCamera({
           aria-controls="ar-display-options"
           className={`w-full min-h-11 mb-3 active:scale-[0.99] rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition cursor-pointer select-none ${
             isLight 
-              ? 'bg-white hover:bg-[#edf2ea] border-[#dce4db] text-[#40574b]' 
-              : 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-300'
+              ? 'bg-white hover:bg-[#EFEAE0] border-[#E2DBD0] text-[#1C1B18]' 
+              : 'bg-white/5 hover:bg-white/10 border-white/10 text-[#EAE4DB]'
           }`}
         >
           {isBottomPanelExpanded ? (
@@ -829,12 +828,12 @@ export default function ARCamera({
 
         {/* COMPACT INTUITIVE SCAN & CPU PERFORMANCE CONFIG */}
         <div className={`p-3 rounded-xl space-y-2 border transition-colors duration-300 ${
-          isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111114] border border-white/5'
+          isLight ? 'bg-[#F7F4EE] border-[#E2DBD0]' : 'bg-[#141210] border border-white/10'
         }`}>
           
-          <div className={`flex items-center justify-between text-[10px] ${isLight ? 'text-slate-500 font-bold' : 'text-gray-400'}`}>
+          <div className={`flex items-center justify-between text-[10px] ${isLight ? 'text-[#6E675F] font-bold' : 'text-[#B5AEA4]'}`}>
             <span className="flex items-center gap-1 font-bold">
-              <Gauge className="w-3.5 h-3.5 text-cyan-500" />
+              <Gauge className="w-3.5 h-3.5 text-[#9C7A54]" />
               {isFa ? 'تنظیم اندازه و کیفیت نمایش' : 'Display size and quality'}
             </span>
           </div>
@@ -843,14 +842,14 @@ export default function ARCamera({
             
             {/* 1. Slab Coverage size (Adjusts physical grid coverage) */}
             <div className="space-y-1">
-              <div className={`flex justify-between items-center text-[9px] ${isLight ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`flex justify-between items-center text-[9px] ${isLight ? 'text-[#6E675F]' : 'text-[#8A8177]'}`}>
                 <span>{isFa ? 'پوشش کل سطح فضا:' : 'Total Space Coverage:'}</span>
-                <span className={`font-mono font-extrabold ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`}>{slabSize}m</span>
+                <span className={`font-mono font-extrabold ${isLight ? 'text-[#7D5F3E]' : 'text-[#C4A47C]'}`}>{slabSize}m</span>
               </div>
               <div className="grid grid-cols-3 gap-1">
                 {[2.5, 5.0, 8.0].map((size) => {
                   const isSizeSelected = slabSize === size;
-                  let sizeLabel = size === 2.5 ? (isFa ? 'کوچک' : 'Spot') : size === 5.0 ? (isFa ? 'متوسط' : 'Room') : (isFa ? 'کل خانه' : 'Whole');
+                  let sizeLabel = size === 2.5 ? (isFa ? 'کوچک' : 'Spot') : size === 5.0 ? (isFa ? 'متوسط' : 'Room') : (isFa ? 'کل فضا' : 'Whole');
                   return (
                     <button
                       key={size}
@@ -858,11 +857,11 @@ export default function ARCamera({
                       className={`min-h-10 text-xs font-bold rounded-md border transition cursor-pointer text-center ${
                         isSizeSelected 
                           ? isLight 
-                            ? 'bg-cyan-500 text-white border-cyan-500' 
-                            : 'bg-cyan-400 text-black border-cyan-400' 
+                            ? 'bg-[#2B2623] text-[#F7F4EE] border-[#2B2623]' 
+                            : 'bg-[#C4A47C] text-[#141210] border-[#C4A47C]' 
                           : isLight 
-                            ? 'bg-white text-slate-700 border-slate-200 hover:border-slate-300' 
-                            : 'bg-white/5 text-gray-300 border-white/5 hover:border-white/15'
+                            ? 'bg-white text-[#1C1B18] border-[#E2DBD0] hover:border-[#D6CEC1]' 
+                            : 'bg-white/5 text-[#EAE4DB] border-white/10 hover:border-white/20'
                       }`}
                     >
                       {sizeLabel}
@@ -874,10 +873,10 @@ export default function ARCamera({
 
             {/* 2. CPU load resolution (Smooth/Quality) */}
             <div className="space-y-1">
-              <div className="flex justify-between items-center text-[9px] text-gray-500">
+              <div className="flex justify-between items-center text-[9px] text-[#8A8177]">
                 <span>{isFa ? 'پردازش پردازنده موبایل:' : 'Mobile Processor Load:'}</span>
-                <span className={`font-semibold text-[8px] ${textureSize === 512 ? 'text-emerald-500' : 'text-cyan-500'}`}>
-                  {textureSize === 512 ? (isFa ? '⚡ بسیار روان' : '⚡ Light CPU') : (isFa ? '💎 کیفیت عالی' : '💎 Ultra HD')}
+                <span className={`font-semibold text-[8px] ${textureSize === 512 ? 'text-[#2F684E]' : 'text-[#9C7A54]'}`}>
+                  {textureSize === 512 ? (isFa ? 'بسیار روان' : 'Light CPU') : (isFa ? 'کیفیت عالی' : 'Ultra HD')}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1">
@@ -885,10 +884,10 @@ export default function ARCamera({
                   onClick={() => setTextureSize(512)}
                   className={`min-h-10 text-xs font-bold rounded-md border transition cursor-pointer text-center ${
                     textureSize === 512 
-                      ? 'bg-emerald-500 text-white border-emerald-500' 
+                      ? 'bg-[#2F684E] text-[#F7F4EE] border-[#2F684E]' 
                       : isLight
-                        ? 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                        : 'bg-white/5 text-gray-300 border-white/5 hover:border-white/15'
+                        ? 'bg-white text-[#1C1B18] border-[#E2DBD0] hover:border-[#D6CEC1]'
+                        : 'bg-white/5 text-[#EAE4DB] border-white/10 hover:border-white/20'
                   }`}
                 >
                   {isFa ? 'روان (سبک)' : 'Light (512px)'}
@@ -897,12 +896,12 @@ export default function ARCamera({
                   onClick={() => setTextureSize(1024)}
                   className={`min-h-10 text-xs font-bold rounded-md border transition cursor-pointer text-center ${
                     textureSize === 1024 
-                      ? isLight
-                        ? 'bg-cyan-500 text-white border-cyan-500'
-                        : 'bg-cyan-400 text-black border-cyan-400' 
+                      ? isLight 
+                        ? 'bg-[#2B2623] text-[#F7F4EE] border-[#2B2623]' 
+                        : 'bg-[#C4A47C] text-[#141210] border-[#C4A47C]' 
                       : isLight
-                        ? 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                        : 'bg-white/5 text-gray-300 border-white/5 hover:border-white/15'
+                        ? 'bg-white text-[#1C1B18] border-[#E2DBD0] hover:border-[#D6CEC1]'
+                        : 'bg-white/5 text-[#EAE4DB] border-white/10 hover:border-white/20'
                   }`}
                 >
                   {isFa ? 'کیفیت بالا' : 'HD (1024px)'}
@@ -912,7 +911,7 @@ export default function ARCamera({
 
           </div>
 
-          <p className="text-[8px] text-gray-500 leading-tight text-center">
+          <p className="text-[8px] text-[#8A8177] leading-tight text-center">
             {isFa 
               ? `محل نمایش: ${placementMode === 'floor' ? 'روی زمین' : 'روی دیوار'}.`
               : `Placement: ${placementMode === 'floor' ? 'Floor' : 'Wall'}.`}
@@ -926,11 +925,11 @@ export default function ARCamera({
         <div className="pt-1">
           <button
             onClick={startARSession}
-            className="w-full min-h-14 rounded-2xl bg-[#304b3d] hover:bg-[#263c35] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-3 font-black tracking-tight text-sm text-white cursor-pointer group"
+            className="w-full min-h-14 rounded-2xl bg-[#2B2623] hover:bg-[#171412] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-3 font-black tracking-tight text-sm text-[#F7F4EE] cursor-pointer group"
           >
-            <Camera className="w-5 h-5 transition-transform" />
+            <Camera className="w-5 h-5 text-[#C4A47C] transition-transform" />
             <span className="font-extrabold">
-              {isFa ? 'دیدن در فضای من با دوربین' : 'View in my space'}
+              {isFa ? 'دیدن اثر در فضای من با دوربین' : 'View artwork in my space'}
             </span>
           </button>
         </div>
@@ -941,48 +940,50 @@ export default function ARCamera({
       {isQrModalOpen && (
         <div className="fixed inset-0 z-[1000] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className={`relative w-full max-w-sm rounded-3xl p-6 border shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200 ${
-            isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-slate-900 border-white/10 text-white'
+            isLight ? 'bg-white border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#181614] border-white/10 text-[#F7F4EE]'
           }`}>
             {/* Close Button */}
             <button
               onClick={() => setIsQrModalOpen(false)}
-              className="absolute top-4 left-4 p-2 rounded-full bg-black/10 hover:bg-black/20 text-slate-400 hover:text-slate-100 transition cursor-pointer"
+              aria-label={isFa ? 'بستن' : 'Close'}
+              className="absolute top-4 left-4 p-2 rounded-full bg-black/10 hover:bg-black/20 text-[#8A8177] hover:text-[#1C1B18] transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Header Info */}
             <div className="text-center space-y-1.5 pt-1">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EFE5D8] border border-[#9C7A54]/30 flex items-center justify-center text-[#9C7A54]">
                 <QrCode className="w-6 h-6" />
               </div>
               <h3 className="text-base font-extrabold leading-tight">
                 {isFa ? 'اسکن با دوربین گوشی برای واقعیت افزوده (AR)' : 'Scan with Phone for AR Experience'}
               </h3>
-              <p className="text-xs text-slate-400 font-medium leading-relaxed">
+              <p className="text-xs text-[#6E675F] font-medium leading-relaxed">
                 {isFa
-                  ? 'برای مشاهده مستقیم این محصول با دوربین گوشی روی سطح اتاق، کد زیر را اسکن کنید:'
-                  : 'Scan this QR code with your smartphone camera to view this item directly in AR:'}
+                  ? 'برای مشاهده مستقیم این اثر هنری با دوربین گوشی در فضای خود، کد زیر را اسکن کنید:'
+                  : 'Scan this QR code with your smartphone camera to view this artwork directly in AR:'}
               </p>
             </div>
 
             {/* Product Summary Tag */}
             {selectedMaterial && (
               <div className={`p-2.5 rounded-xl border flex items-center gap-3 ${
-                isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/60 border-white/5'
+                isLight ? 'bg-[#FAF8F4] border-[#E2DBD0]' : 'bg-[#141210] border-white/10'
               }`}>
                 {(selectedMaterial.imageUrl || selectedMaterial.customTextureUrl) && (
                   <img 
                     src={selectedMaterial.customTextureUrl || selectedMaterial.imageUrl} 
                     alt={selectedMaterial.nameFa}
-                    className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-lg object-cover border border-[#E2DBD0] shrink-0"
                   />
                 )}
                 <div className="flex-1 min-w-0">
                   <h4 className="text-xs font-bold truncate">
                     {isFa ? selectedMaterial.nameFa : selectedMaterial.nameEn}
                   </h4>
-                  <p className="text-[10px] text-cyan-400 font-mono truncate dir-ltr text-right">
+                  <p className="text-[10px] text-[#9C7A54] font-mono truncate dir-ltr text-right">
                     {getProductUniqueUrl(selectedMaterial)}
                   </p>
                 </div>
@@ -990,38 +991,38 @@ export default function ARCamera({
             )}
 
             {/* QR Code Canvas/SVG */}
-            <div className="flex flex-col items-center justify-center bg-white p-5 rounded-2xl border border-slate-200 shadow-inner">
+            <div className="flex flex-col items-center justify-center bg-white p-5 rounded-2xl border border-[#E2DBD0] shadow-inner">
               <QRCodeSVG 
                 value={getProductUniqueUrl(selectedMaterial) || (typeof window !== 'undefined' ? window.location.href : '')} 
                 size={200}
                 level="M"
                 includeMargin={true}
               />
-              <span className="text-[9px] text-slate-500 font-mono mt-2 font-bold tracking-tight">
+              <span className="text-[9px] text-[#8A8177] font-mono mt-2 font-bold tracking-tight">
                 DOTVISIONX SMART AR LINK
               </span>
             </div>
 
             {/* Instruction Steps */}
-            <div className="space-y-1.5 text-[10px] text-slate-400 font-medium">
+            <div className="space-y-1.5 text-[10px] text-[#6E675F] font-medium">
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-400 font-black flex items-center justify-center text-[9px] shrink-0">1</span>
+                <span className="w-4 h-4 rounded-full bg-[#EFE5D8] text-[#7D5F3E] font-black flex items-center justify-center text-[9px] shrink-0">1</span>
                 <span>{isFa ? 'دوربین گوشی (یا نرم‌افزار اسکن QR) را باز کنید' : 'Open smartphone camera app'}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-400 font-black flex items-center justify-center text-[9px] shrink-0">2</span>
+                <span className="w-4 h-4 rounded-full bg-[#EFE5D8] text-[#7D5F3E] font-black flex items-center justify-center text-[9px] shrink-0">2</span>
                 <span>{isFa ? 'کد بالا را اسکن کرده و روی لینک کلیک کنید' : 'Scan code and open link'}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-400 font-black flex items-center justify-center text-[9px] shrink-0">3</span>
-                <span>{isFa ? 'محصول مستقیماً با دوربین روی زمین یا دیوار اجرا می‌شود' : 'Product opens directly in AR camera'}</span>
+                <span className="w-4 h-4 rounded-full bg-[#EFE5D8] text-[#7D5F3E] font-black flex items-center justify-center text-[9px] shrink-0">3</span>
+                <span>{isFa ? 'اثر مستقیماً با دوربین روی زمین یا دیوار اجرا می‌شود' : 'Artwork opens directly in AR camera'}</span>
               </div>
             </div>
 
             {/* Copy link button */}
             <button
               onClick={handleCopyLink}
-              className="w-full py-2.5 px-4 bg-cyan-400 hover:bg-cyan-300 text-black font-extrabold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+              className="w-full py-2.5 px-4 bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-extrabold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <Copy className="w-4 h-4" />
               <span>{copied ? (isFa ? 'لینک کپی شد!' : 'Link Copied!') : (isFa ? 'کپی لینک مستقیم برای ارسال به گوشی' : 'Copy Direct Link for Mobile')}</span>

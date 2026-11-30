@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAuth } from '../contexts/AuthContext';
-import { RUG_MATERIALS, TABLO_RUG_MATERIALS, FLOOR_MATERIALS, WALL_MATERIALS } from '../data';
+import { RUG_MATERIALS, TABLO_RUG_MATERIALS, SCULPTURE_MATERIALS } from '../data';
 import { preloadImage } from '../utils/imageCompressor';
 import { TouchScrollContainer } from './common/TouchScrollContainer';
 import { createSlug } from '../utils/seo';
@@ -104,16 +104,16 @@ export default function CompanyProductsScreen({
     || activeBrandProfile?.displayName 
     || activeBrandProfile?.displayNameEn 
     || brandFilter 
-    || (isFa ? 'شرکت و آتلیه اختصاصی dotVisionX' : 'dotVisionX Luxury Atelier');
-  const activeCompanySlogan = activeBrandProfile?.companySlogan || (isFa ? 'نمایشگاه هوشمند آنلاین و آتلیه طراحی AR' : 'Official Online Catalog & AR Atelier');
+    || (isFa ? 'نگارخانه و آتلیه اختصاصی dotVisionX' : 'dotVisionX Art Atelier');
+  const activeCompanySlogan = activeBrandProfile?.companySlogan || (isFa ? 'نمایشگاه آنلاین و آتلیه نمایش سه‌بعدی آثار هنری' : 'Official Online Exhibition & AR Art Atelier');
 
   // URL / Website path string
   const currentDomain = typeof window !== 'undefined' ? window.location.host : 'www.dotvisionx.com';
-  const brandSlug = (activeBrandProfile?.displayNameEn || activeBrandProfile?.displayName || brandFilter || 'dotvisionx-company')
+  const brandSlug = (activeBrandProfile?.displayNameEn || activeBrandProfile?.displayName || brandFilter || 'dotvisionx-gallery')
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-');
-  const companyWebsiteUrl = `${currentDomain}/${brandSlug}`;
+  const companyWebsiteUrl = `${currentDomain}/dotgallery/${brandSlug}`;
 
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [activeTab, setActiveTab] = useState<'company-all' | 'favorites'>('company-all');
@@ -198,10 +198,9 @@ export default function CompanyProductsScreen({
     // Only add presets if brandFilter is NOT set (public main catalog)
     const presetRugs = !brandFilter ? RUG_MATERIALS.map(item => ({ ...item, category: 'rug', sellerName: 'dotVisionX Presets' })) : [];
     const presetTablos = !brandFilter ? TABLO_RUG_MATERIALS.map(item => ({ ...item, category: 'table-rug', sellerName: 'dotVisionX Presets' })) : [];
-    const presetFloors = !brandFilter ? FLOOR_MATERIALS.map(item => ({ ...item, category: 'floor-covering', sellerName: 'dotVisionX Presets' })) : [];
-    const presetWalls = !brandFilter ? WALL_MATERIALS.map(item => ({ ...item, category: 'wall-covering', sellerName: 'dotVisionX Presets' })) : [];
+    const presetSculptures = !brandFilter ? SCULPTURE_MATERIALS.map(item => ({ ...item, category: 'sculpture', sellerName: 'dotVisionX Presets' })) : [];
 
-    const combined = [...items, ...customRugs, ...presetRugs, ...presetTablos, ...presetFloors, ...presetWalls];
+    const combined = [...items, ...customRugs, ...presetRugs, ...presetTablos, ...presetSculptures];
     
     // Deduplicate by ID
     const map = new Map();
@@ -345,8 +344,8 @@ export default function CompanyProductsScreen({
       if (selectedItems.length >= 5) {
         showAppToast({
           type: 'warning',
-          title: isFa ? 'حداکثر ۵ محصول قابل انتخاب است' : 'Maximum 5 items',
-          message: isFa ? 'حداکثر ۵ محصول می‌توانید برای شبیه‌سازی همزمان انتخاب کنید.' : 'Up to 5 items allowed.',
+          title: isFa ? 'حداکثر ۵ اثر هنری قابل انتخاب است' : 'Maximum 5 artworks',
+          message: isFa ? 'حداکثر ۵ اثر می‌توانید برای نمایش و مقایسه هم‌زمان انتخاب کنید.' : 'Up to 5 artworks allowed.',
         });
         return;
       }
@@ -387,19 +386,19 @@ export default function CompanyProductsScreen({
 
   return (
     <div className={`w-full min-h-screen flex flex-col justify-between relative ${
-      isLight ? 'bg-[#f7f6f2] text-[#25332d]' : 'bg-[#101813] text-white'
+      isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'
     }`} dir={isFa ? 'rtl' : 'ltr'}>
 
-      {/* TOP HEADER & COMPANY URL BAR */}
+      {/* TOP HEADER & GALLERY URL BAR */}
       <header className={`px-4 py-3 border-b flex flex-col gap-3 sticky top-0 z-40 backdrop-blur-xl ${
-        isLight ? 'border-[#e3e9e1] bg-[#f7f6f2]/95' : 'border-white/10 bg-[#17231b]/95'
+        isLight ? 'border-[#E2DBD0] bg-[#F7F4EE]/95' : 'border-white/10 bg-[#181614]/95'
       }`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={onBackHome}
               className={`h-11 w-11 flex items-center justify-center rounded-full cursor-pointer transition active:scale-90 ${
-                isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/5 text-gray-400'
+                isLight ? 'hover:bg-[#EFEAE0] text-[#1C1B18]' : 'hover:bg-white/5 text-[#F7F4EE]/80'
               }`}
               title={isFa ? 'بازگشت به صفحه اصلی' : 'Back to Home'}
             >
@@ -407,34 +406,33 @@ export default function CompanyProductsScreen({
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
-                <span className="text-[10px] font-black uppercase text-amber-500 tracking-wider">
-                  {isFa ? 'پاساژ دکوراسیون dotVisionX' : 'dotVisionX Decor Marketplace'}
+                <span className="text-[10px] font-black uppercase text-[#9C7A54] tracking-wider">
+                  {isFa ? 'گالری هنر dotVisionX' : 'dotVisionX Art Gallery'}
                 </span>
               </div>
               <h1 className="text-sm md:text-base font-black tracking-tight flex items-center gap-2 mt-0.5">
-                <span>{isFa ? 'انتخاب نهایی' : 'Final selection'}</span>
+                <span>{isFa ? 'انتخاب نهایی آثار' : 'Final curation'}</span>
                 {activeBrandProfile && (
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" title="تایید شده" />
+                  <ShieldCheck className="w-4 h-4 text-[#2F684E]" title={isFa ? 'نگارخانه تاییدشده' : 'Verified Gallery'} />
                 )}
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleCopyUrl} className={`sm:hidden min-h-11 px-2 text-[10px] font-bold rounded-xl ${isLight ? 'bg-white text-[#40574b]' : 'bg-white/10 text-white'}`}>{copiedUrl ? (isFa ? 'کپی شد' : 'Copied') : (isFa ? 'کپی آدرس' : 'Copy link')}</button>
+            <button type="button" onClick={handleCopyUrl} className={`sm:hidden min-h-11 px-2 text-[10px] font-bold rounded-xl ${isLight ? 'bg-white text-[#1C1B18] border border-[#E2DBD0]' : 'bg-white/10 text-[#F7F4EE]'}`}>{copiedUrl ? (isFa ? 'کپی شد' : 'Copied') : (isFa ? 'کپی نشانی' : 'Copy link')}</button>
             <button
               onClick={() => setLanguage(isFa ? 'en' : 'fa')}
-              className={`px-3 py-1.5 text-[10.5px] font-black rounded-xl transition active:scale-95 ${
-                isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-slate-300'
+              className={`px-3 py-1.5 text-[10.5px] font-black rounded-xl transition active:scale-95 cursor-pointer ${
+                isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18]' : 'bg-white/5 hover:bg-white/10 text-[#F7F4EE]'
               }`}
             >
               {isFa ? 'English' : 'فارسی'}
             </button>
             <button
               onClick={() => setTheme(isLight ? 'dark' : 'light')}
-              className={`p-2 rounded-xl transition active:scale-95 ${
-                isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-slate-300'
+              className={`p-2 rounded-xl transition active:scale-95 cursor-pointer ${
+                isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18]' : 'bg-white/5 hover:bg-white/10 text-[#F7F4EE]'
               }`}
             >
               {isLight ? '🌙' : '☀️'}
@@ -444,11 +442,11 @@ export default function CompanyProductsScreen({
 
         {/* BROWSER STYLE URL BAR */}
         <div className={`p-2 rounded-xl border hidden sm:flex items-center justify-between text-xs ${
-          isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-black/40 border-white/10 text-gray-300'
+          isLight ? 'bg-white border-[#E2DBD0] text-[#6E675F]' : 'bg-black/40 border-white/10 text-[#F7F4EE]/80'
         }`}>
           <div className="flex items-center gap-2 overflow-hidden">
-            <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-            <span className="text-[10px] sm:text-xs font-mono font-bold text-blue-500 truncate">
+            <Globe className="w-3.5 h-3.5 text-[#9C7A54] shrink-0" />
+            <span className="text-[10px] sm:text-xs font-mono font-bold text-[#9C7A54] truncate" dir="ltr">
               {companyWebsiteUrl}
             </span>
           </div>
@@ -456,8 +454,8 @@ export default function CompanyProductsScreen({
             onClick={handleCopyUrl}
             className={`px-2.5 py-1 rounded-lg text-[9.5px] font-black flex items-center gap-1 transition cursor-pointer active:scale-95 shrink-0 ${
               copiedUrl 
-                ? 'bg-emerald-500 text-white' 
-                : (isLight ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-white/10 hover:bg-white/20 text-white')
+                ? 'bg-[#2F684E] text-white' 
+                : (isLight ? 'bg-[#EFEAE0] hover:bg-[#E2DBD0] text-[#1C1B18]' : 'bg-white/10 hover:bg-white/20 text-[#F7F4EE]')
             }`}
           >
             {copiedUrl ? (
@@ -468,7 +466,7 @@ export default function CompanyProductsScreen({
             ) : (
               <>
                 <Copy className="w-3 h-3" />
-                <span>{isFa ? 'کپی آدرس' : 'Copy URL'}</span>
+                <span>{isFa ? 'کپی نشانی' : 'Copy URL'}</span>
               </>
             )}
           </button>
@@ -478,24 +476,25 @@ export default function CompanyProductsScreen({
       {/* MAIN CONTAINER */}
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 pt-6 pb-48 md:p-6 md:pb-36 space-y-6">
 
-        {/* HERO COMPANY BANNER */}
+        {/* HERO GALLERY BANNER */}
         <div className={`p-5 sm:p-7 rounded-3xl border relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
           isLight 
-            ? 'bg-[#edf2ea] border-[#dfe8dc]' 
-            : 'bg-[#1c2b21] border-white/10'
+            ? 'bg-[#EFEAE0] border-[#E2DBD0]' 
+            : 'bg-[#181614] border-white/10'
         }`}>
-          <div className="max-w-xl space-y-2"><p className="text-xs font-bold text-[#a18b67]">{isFa ? 'با اطمینان انتخاب کنید' : 'Choose with confidence'}</p><h2 className="text-xl sm:text-2xl font-black leading-relaxed">{isFa ? 'طرح‌های دلخواهتان را کنار هم بررسی کنید' : 'Compare your favorite designs'}</h2><p className={`text-xs sm:text-sm leading-7 ${isLight ? 'text-[#62796a]' : 'text-[#b6cbbd]'}`}>{isFa ? 'تا ۵ محصول از یک دسته انتخاب کنید و آن‌ها را پیش از تصمیم‌گیری در فضای خود ببینید.' : 'Choose up to five products from one category and preview them in your space.'}</p></div>
+          <div className="max-w-xl space-y-2"><p className="text-xs font-bold text-[#9C7A54]">{isFa ? 'با اطمینان انتخاب کنید' : 'Curate with confidence'}</p><h2 className="text-xl sm:text-2xl font-black leading-relaxed">{isFa ? 'آثار دلخواهتان را کنار هم بررسی کنید' : 'Compare your favorite artworks'}</h2><p className={`text-xs sm:text-sm leading-7 ${isLight ? 'text-[#6E675F]' : 'text-[#F7F4EE]/75'}`}>{isFa ? 'تا ۵ اثر هنری از یک دسته انتخاب کنید و آن‌ها را پیش از تصمیم نهایی در فضای خود ببینید.' : 'Choose up to five artworks from one category and preview them in your space.'}</p></div>
           <div className="flex items-center gap-4 z-10">
             {activeBrandProfile?.companyLogo ? (
-              <div className="h-16 min-w-[64px] max-w-[180px] px-3 py-1.5 rounded-2xl bg-white/90 dark:bg-slate-900 border border-amber-500/30 shadow-md shrink-0 flex items-center justify-center">
+              <div className="h-16 min-w-[64px] max-w-[180px] px-3 py-1.5 rounded-2xl bg-white border border-[#D6CEC1] shadow-sm shrink-0 flex items-center justify-center">
                 <img 
                   src={activeBrandProfile.companyLogo} 
-                  alt="Logo" 
+                  alt={activeCompanyName} 
+                  referrerPolicy="no-referrer"
                   className="max-h-full max-w-full w-auto h-auto object-contain" 
                 />
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-[#2B2623] text-[#C4A47C] flex items-center justify-center font-black text-2xl shadow-md shrink-0">
                 <Building2 className="w-8 h-8" />
               </div>
             )}
@@ -503,16 +502,16 @@ export default function CompanyProductsScreen({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-base md:text-lg font-black tracking-tight">
-                  {brandFilter ? activeCompanyName : (isFa ? 'فروشگاه‌های همکار' : 'Partner stores')}
+                  {brandFilter ? activeCompanyName : (isFa ? 'نگارخانه‌ها و هنرمندان همکار' : 'Partner Galleries')}
                 </h2>
-                {activeBrandProfile && <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 text-[9px] font-black uppercase">{isFa ? 'فروشگاه همکار' : 'Partner store'}</span>}
+                {activeBrandProfile && <span className="px-2 py-0.5 rounded-full bg-[#EFE5D8] text-[#9C7A54] text-[9px] font-black uppercase">{isFa ? 'نگارخانه همکار' : 'Partner gallery'}</span>}
               </div>
-              <p className="text-xs text-gray-400 font-medium leading-relaxed">
-                {brandFilter ? activeCompanySlogan : (isFa ? 'طرح‌ها را از میان محصولات فروشگاه‌های همکار انتخاب کنید.' : 'Choose from our partner stores.')}
+              <p className={`text-xs font-medium leading-relaxed ${isLight ? 'text-[#6E675F]' : 'text-[#F7F4EE]/70'}`}>
+                {brandFilter ? activeCompanySlogan : (isFa ? 'آثار برگزیده را از میان مجموعه نگارخانه‌های همکار انتخاب کنید.' : 'Select works from our partner galleries.')}
               </p>
-              <div className="flex items-center gap-4 text-[10px] text-gray-400 font-bold pt-1">
-                <span>📦 {allCatalogItems.length} {isFa ? 'محصول' : 'products'}</span>
-                <span>❤️ {favoriteItemsCount} {isFa ? 'علامت‌گذاری در علاقه‌مندی‌ها' : 'Favorites'}</span>
+              <div className={`flex items-center gap-4 text-[10px] font-bold pt-1 ${isLight ? 'text-[#8A8177]' : 'text-[#F7F4EE]/60'}`}>
+                <span>{allCatalogItems.length} {isFa ? 'اثر هنری' : 'artworks'}</span>
+                <span>{favoriteItemsCount} {isFa ? 'برگزیده در علاقه‌مندی‌ها' : 'Favorites'}</span>
               </div>
             </div>
           </div>
@@ -522,45 +521,45 @@ export default function CompanyProductsScreen({
         <div className="space-y-4">
           
           {/* Main Tabs */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-dashed border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-dashed border-[#E2DBD0] dark:border-white/10">
             <div className={`inline-flex p-1 rounded-2xl border text-xs font-bold ${
-              isLight ? 'bg-slate-100 border-slate-200' : 'bg-black/30 border-white/10'
+              isLight ? 'bg-[#EFEAE0] border-[#E2DBD0]' : 'bg-black/30 border-white/10'
             }`}>
               <button
                 onClick={() => setActiveTab('company-all')}
                 className={`px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-2 ${
                   activeTab === 'company-all'
-                    ? (isLight ? 'bg-white text-blue-600 shadow-sm' : 'bg-[#181820] text-white')
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? (isLight ? 'bg-white text-[#1C1B18] shadow-sm' : 'bg-[#2B2623] text-[#F7F4EE]')
+                    : (isLight ? 'text-[#6E675F] hover:text-[#1C1B18]' : 'text-[#F7F4EE]/65 hover:text-[#F7F4EE]')
                 }`}
               >
-                <Building2 className="w-4 h-4" />
-                <span>{isFa ? `همه محصولات (${allCatalogItems.length})` : `All products (${allCatalogItems.length})`}</span>
+                <Building2 className="w-4 h-4 text-[#9C7A54]" />
+                <span>{isFa ? `همه آثار (${allCatalogItems.length})` : `All artworks (${allCatalogItems.length})`}</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('favorites')}
                 className={`px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-2 ${
                   activeTab === 'favorites'
-                    ? (isLight ? 'bg-white text-blue-600 shadow-sm' : 'bg-[#181820] text-white')
-                    : 'text-gray-400 hover:text-gray-200'
+                    ? (isLight ? 'bg-white text-[#1C1B18] shadow-sm' : 'bg-[#2B2623] text-[#F7F4EE]')
+                    : (isLight ? 'text-[#6E675F] hover:text-[#1C1B18]' : 'text-[#F7F4EE]/65 hover:text-[#F7F4EE]')
                 }`}
               >
-                <Heart className={`w-4 h-4 ${favoriteItemsCount > 0 ? 'fill-red-500 text-red-500' : ''}`} />
+                <Heart className={`w-4 h-4 ${favoriteItemsCount > 0 ? 'fill-[#9E3333] text-[#9E3333]' : ''}`} />
                 <span>{isFa ? `علاقه‌مندی‌ها (${favoriteItemsCount})` : `Favorites (${favoriteItemsCount})`}</span>
               </button>
             </div>
 
             {/* Search Input */}
             <div className="relative min-w-[240px]">
-              <Search className="w-4 h-4 text-gray-400 absolute right-3 top-3" />
+              <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-3" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isFa ? 'جستجو در طرح‌ها و نام محصولات...' : 'Search designs...'}
+                placeholder={isFa ? 'جستجو در نام آثار و سبک‌ها...' : 'Search artworks...'}
                 className={`w-full py-2.5 pr-9 pl-4 text-xs rounded-xl border outline-none transition ${
-                  isLight ? 'bg-white border-slate-200 text-slate-800 focus:border-blue-400' : 'bg-black/40 border-white/10 text-white focus:border-blue-500/50'
+                  isLight ? 'bg-white border-[#E2DBD0] text-[#1C1B18] focus:border-[#9C7A54]' : 'bg-black/40 border-white/10 text-[#F7F4EE] focus:border-[#C4A47C]/50'
                 }`}
               />
             </div>
@@ -570,19 +569,19 @@ export default function CompanyProductsScreen({
           <div className="space-y-3">
             {lockedCategory && (
               <div className={`p-3 rounded-2xl border flex items-center justify-between text-xs font-bold transition-all shadow-sm ${
-                isLight ? 'bg-amber-500/10 border-amber-500/30 text-amber-900' : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                isLight ? 'bg-[#FAF1E2] border-[#E2DBD0] text-[#1C1B18]' : 'bg-[#2B2623] border-[#C4A47C]/30 text-[#C4A47C]'
               }`}>
                 <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-amber-500 shrink-0 animate-bounce" />
+                  <Lock className="w-4 h-4 text-[#9C7A54] shrink-0" />
                   <span>
                     {isFa
-                      ? `🔒 قفل دسته‌بندی انیمیشن فعال است: فقط محصولات «${getCategoryLabel(lockedCategory, true)}» قابل انتخاب هستند.`
-                      : `🔒 Animation Category Lock: Only "${getCategoryLabel(lockedCategory, false)}" items can be selected.`}
+                      ? `قفل هماهنگی دسته فعال است: فقط آثار «${getCategoryLabel(lockedCategory, true)}» قابل انتخاب هستند.`
+                      : `Category Lock: Only "${getCategoryLabel(lockedCategory, false)}" artworks can be selected.`}
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedItems([])}
-                  className="px-3 py-1 rounded-xl bg-amber-500 text-white text-[10px] font-black cursor-pointer hover:bg-amber-600 transition active:scale-95 shadow-sm shrink-0"
+                  className="px-3 py-1 rounded-xl bg-[#9C7A54] text-white text-[10px] font-black cursor-pointer hover:bg-[#7D5F3E] transition active:scale-95 shadow-sm shrink-0"
                 >
                   {isFa ? 'پاکسازی و لغو قفل' : 'Clear & Unlock'}
                 </button>
@@ -622,13 +621,13 @@ export default function CompanyProductsScreen({
                       }}
                       className={`px-3.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 transition active:scale-95 cursor-pointer flex items-center gap-1.5 ${
                         isCatLocked
-                          ? 'opacity-50 cursor-not-allowed bg-gray-200 text-gray-500 dark:bg-white/5 dark:text-gray-500'
+                          ? 'opacity-50 cursor-not-allowed bg-[#EFEAE0] text-[#8A8177] dark:bg-white/5 dark:text-[#8A8177]'
                           : selectedCategory === cat.id
-                          ? 'bg-[#304b3d] text-white shadow-sm'
-                          : isLight ? 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' : 'bg-white/5 border border-white/5 text-gray-300 hover:bg-white/10'
+                          ? 'bg-[#2B2623] text-[#F7F4EE] shadow-sm'
+                          : isLight ? 'bg-white border border-[#E2DBD0] text-[#1C1B18] hover:bg-[#EFEAE0]' : 'bg-white/5 border border-white/10 text-[#F7F4EE]/80 hover:bg-white/10'
                       }`}
                     >
-                      {isCatLocked && <Lock className="w-3 h-3 text-amber-500" />}
+                      {isCatLocked && <Lock className="w-3 h-3 text-[#9C7A54]" />}
                       <span>{isFa ? cat.nameFa : cat.nameEn}</span>
                     </button>
                   );
@@ -638,19 +637,19 @@ export default function CompanyProductsScreen({
 
             {brandCollections.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[10.5px] font-bold text-gray-400">
-                  {isFa ? 'کالکشن‌های غرفه:' : 'Collections:'}
+                <span className="text-[10.5px] font-bold text-[#8A8177]">
+                  {isFa ? 'مجموعه‌های نگارخانه:' : 'Collections:'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedCollectionId('')}
                   className={`px-3 py-1 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                     selectedCollectionId === ''
-                      ? 'bg-[#304b3d] text-white'
-                      : isLight ? 'bg-white border border-slate-200 text-slate-600' : 'bg-white/5 border border-white/10 text-gray-300'
+                      ? 'bg-[#2B2623] text-[#F7F4EE]'
+                      : isLight ? 'bg-white border border-[#E2DBD0] text-[#1C1B18]' : 'bg-white/5 border border-white/10 text-[#F7F4EE]/80'
                   }`}
                 >
-                  {isFa ? 'همه کالکشن‌ها' : 'All'}
+                  {isFa ? 'همه مجموعه‌ها' : 'All'}
                 </button>
                 {brandCollections.map(col => (
                   <button
@@ -659,8 +658,8 @@ export default function CompanyProductsScreen({
                     onClick={() => setSelectedCollectionId(selectedCollectionId === col.id ? '' : col.id)}
                     className={`px-3 py-1 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                       selectedCollectionId === col.id
-                        ? 'bg-[#304b3d] text-white'
-                        : isLight ? 'bg-white border border-slate-200 text-slate-600' : 'bg-white/5 border border-white/10 text-gray-300'
+                        ? 'bg-[#2B2623] text-[#F7F4EE]'
+                        : isLight ? 'bg-white border border-[#E2DBD0] text-[#1C1B18]' : 'bg-white/5 border border-white/10 text-[#F7F4EE]/80'
                     }`}
                   >
                     {isFa ? col.nameFa : col.nameEn || col.nameFa}
@@ -672,22 +671,22 @@ export default function CompanyProductsScreen({
 
         </div>
 
-        {/* PRODUCT GRID DISPLAY */}
+        {/* ARTWORKS GRID DISPLAY */}
         {filteredDisplayItems.length === 0 ? (
           <div className={`p-16 rounded-3xl border border-dashed text-center flex flex-col items-center justify-center space-y-3 ${
-            isLight ? 'bg-white border-slate-200 text-slate-500' : 'bg-black/20 border-white/10 text-gray-400'
+            isLight ? 'bg-white border-[#E2DBD0] text-[#6E675F]' : 'bg-black/20 border-white/10 text-[#F7F4EE]/70'
           }`}>
-            <Heart className="w-10 h-10 text-amber-500/40 animate-pulse" />
+            <Heart className="w-10 h-10 text-[#9C7A54]/50" />
             <div className="space-y-1">
               <h3 className="text-sm font-black">
                 {activeTab === 'favorites' 
-                  ? (isFa ? 'هیچ تصویری در علاقه‌مندی‌های شما قرار ندارد.' : 'No favorited photos yet.')
-                  : (isFa ? 'هیچ محصولی با این فیلتر یافت نشد.' : 'No products found matching filters.')}
+                  ? (isFa ? 'هیچ اثری در علاقه‌مندی‌های شما قرار ندارد.' : 'No favorited artworks yet.')
+                  : (isFa ? 'هیچ اثری با این فیلتر یافت نشد.' : 'No artworks found matching filters.')}
               </h3>
-              <p className="text-xs text-gray-400 max-w-sm">
+              <p className="text-xs text-[#8A8177] max-w-sm">
                 {activeTab === 'favorites'
-                  ? (isFa ? 'برای افزودن تصاویر به لیست فیوریت شده، روی علامت قلب در گالری کلیک کنید.' : 'Click the heart icon on any product to save it to your favorites.')
-                  : (isFa ? 'می‌توانید کلمه جستجو را تغییر داده یا تصویر جدید آپلود کنید.' : 'Try adjusting your search query or upload a custom image.')}
+                  ? (isFa ? 'برای افزودن آثار به فهرست برگزیده‌ها، روی نماد قلب در گالری کلیک کنید.' : 'Click the heart icon on any artwork to save it to your favorites.')
+                  : (isFa ? 'می‌توانید واژه جستجو را تغییر داده یا تصویر جدید آپلود کنید.' : 'Try adjusting your search query or upload a custom artwork.')}
               </p>
             </div>
           </div>
@@ -707,28 +706,28 @@ export default function CompanyProductsScreen({
                     onClick={() => handleToggleSelect(item)}
                     className={`group relative rounded-2xl overflow-hidden border cursor-pointer transition-all flex flex-col justify-between p-3 shadow-sm ${
                       isItemLocked
-                        ? 'border-amber-500/30 opacity-60'
+                        ? 'border-[#E2DBD0] opacity-60'
                         : isSelected
                         ? isLight
-                          ? 'ring-2 ring-[#648b72] border-[#648b72] bg-[#edf2ea]'
-                          : 'ring-2 ring-[#82a58a] border-[#82a58a] bg-[#1c2b21]'
+                          ? 'ring-2 ring-[#9C7A54] border-[#9C7A54] bg-[#EFE5D8]'
+                          : 'ring-2 ring-[#C4A47C] border-[#C4A47C] bg-[#2B2623]'
                         : isLight 
-                        ? 'border-slate-200 hover:border-slate-400 bg-white hover:shadow-md' 
-                        : 'border-white/10 hover:border-white/20 bg-[#0f0f15] hover:shadow-lg'
+                        ? 'border-[#E2DBD0] hover:border-[#9C7A54] bg-white hover:shadow-md' 
+                        : 'border-white/10 hover:border-white/25 bg-[#181614] hover:shadow-lg'
                     }`}
                   >
                     {/* Category Lock Overlay */}
                     {isItemLocked && (
                       <div className="absolute inset-0 bg-black/70 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center p-2 text-center transition-all">
-                        <Lock className="w-5 h-5 text-amber-400 mb-1" />
-                        <span className="text-[9.5px] font-black text-amber-300 leading-tight">
-                          {isFa ? 'قفل دسته غیر همگون' : 'Category Locked'}
+                        <Lock className="w-5 h-5 text-[#C4A47C] mb-1" />
+                        <span className="text-[9.5px] font-black text-[#EFE5D8] leading-tight">
+                          {isFa ? 'دسته غیر هم‌خوان' : 'Category Locked'}
                         </span>
                       </div>
                     )}
 
                     {/* Photo area */}
-                    <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative shrink-0">
+                    <div className="w-full aspect-[4/3] rounded-xl overflow-hidden relative shrink-0 bg-[#EFEAE0]">
                       {(item.imageUrl || item.customTextureUrl) ? (
                         <img 
                           src={item.customTextureUrl || item.imageUrl} 
@@ -750,38 +749,37 @@ export default function CompanyProductsScreen({
                         aria-label={isFa ? 'تغییر علاقه‌مندی' : 'Toggle favorite'}
                         aria-pressed={isFavorited}
                         className="absolute top-2 left-2 w-11 h-11 flex items-center justify-center rounded-full bg-black/60 hover:bg-black/90 border border-white/20 hover:scale-110 transition z-10 cursor-pointer"
-                        title={isFa ? 'افزودن به فیوریت' : 'Toggle Favorite'}
+                        title={isFa ? 'افزودن به علاقه‌مندی‌ها' : 'Toggle Favorite'}
                       >
-                        <Heart className={`w-3.5 h-3.5 ${isFavorited ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        <Heart className={`w-3.5 h-3.5 ${isFavorited ? 'fill-[#9E3333] text-[#9E3333]' : 'text-white'}`} />
                       </button>
 
                       {/* Selection Indicator */}
                       {isSelected && (
-                        <div className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-[#304b3d] text-white text-[9.5px] font-black flex items-center gap-1 z-10 shadow-md">
+                        <div className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-[#2B2623] text-[#F7F4EE] text-[9.5px] font-black flex items-center gap-1 z-10 shadow-md">
                           <Check className="w-3 h-3" />
-                          <span>{isFa ? `طرح ${selectedIdx + 1}` : `#${selectedIdx + 1}`}</span>
+                          <span>{isFa ? `اثر ${selectedIdx + 1}` : `#${selectedIdx + 1}`}</span>
                         </div>
                       )}
                     </div>
 
-                    {/* Bottom Product Info & Registered Description */}
+                    {/* Bottom Artwork Info */}
                     <div className="mt-2.5 space-y-1 text-right flex-1 flex flex-col justify-between">
                       <div>
-                        <span className="text-xs font-bold text-[#6f8d76] block">
+                        <span className="text-xs font-bold text-[#9C7A54] block">
                           {item.sellerName || activeCompanyName}
                         </span>
-                        <h4 className={`text-sm font-black leading-5 mt-1 ${isLight ? 'text-[#25332d]' : 'text-white'}`}>
+                        <h4 className={`text-sm font-black leading-5 mt-1 ${isLight ? 'text-[#1C1B18]' : 'text-[#F7F4EE]'}`}>
                           {isFa ? (item.nameFa || item.titleFa) : (item.nameEn || item.titleEn)}
                         </h4>
-                        <p className="mt-1 text-xs font-bold">{(item as any).price != null ? `${Number((item as any).price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} ${isFa ? 'تومان' : 'tomans'}` : (isFa ? 'قیمت ثبت نشده' : 'Price unavailable')}</p>
+                        <p className="mt-1 text-xs font-bold tabular-nums">{(item as any).price != null ? `${Number((item as any).price).toLocaleString(isFa ? 'fa-IR' : 'en-US')} ${isFa ? 'تومان' : 'tomans'}` : (isFa ? 'ارزش استعلامی' : 'Price on request')}</p>
 
-                        {/* Registered Description displayed when tapped */}
                         <p className={`text-[9.5px] leading-relaxed mt-1 ${
                           isLight 
-                            ? (isSelected ? 'font-medium bg-[#e8efe6] p-2 rounded-xl border border-[#dce4db] text-[#25332d]' : 'text-slate-600 line-clamp-1')
-                            : (isSelected ? 'font-medium bg-black/40 p-2 rounded-xl border border-white/10 text-gray-300' : 'text-gray-300 line-clamp-1 opacity-70')
+                            ? (isSelected ? 'font-medium bg-[#FAF8F4] p-2 rounded-xl border border-[#D6CEC1] text-[#1C1B18]' : 'text-[#6E675F] line-clamp-1')
+                            : (isSelected ? 'font-medium bg-black/40 p-2 rounded-xl border border-white/10 text-[#F7F4EE]/85' : 'text-[#F7F4EE]/70 line-clamp-1')
                         }`}>
-                          {(isFa ? item.descriptionFa : item.descriptionEn) || (isFa ? 'طرح دکوراتیو با کیفیت بالا' : 'High quality design')}
+                          {(isFa ? item.descriptionFa : item.descriptionEn) || (isFa ? 'اثر هنری با جزئیات اصیل' : 'Curated artwork')}
                         </p>
                       </div>
                     </div>
@@ -790,7 +788,7 @@ export default function CompanyProductsScreen({
               })}
             </div>
 
-            {filteredDisplayItems.length > 0 && <div className="flex flex-col items-center gap-3 py-3"><span className="text-xs text-gray-400" aria-live="polite">{isFa ? `نمایش ${paginatedDisplayItems.length.toLocaleString('fa-IR')} از ${filteredDisplayItems.length.toLocaleString('fa-IR')} محصول` : `Showing ${paginatedDisplayItems.length} of ${filteredDisplayItems.length} products`}</span>{currentPage < totalPages && <button type="button" onClick={() => setCurrentPage(page => page + 1)} className="min-h-11 rounded-full border border-[#7d9c84] px-7 text-sm font-bold text-[#6f967a] hover:bg-[#7d9c84]/10">{isFa ? 'نمایش محصولات بیشتر' : 'Show more products'}</button>}</div>}
+            {filteredDisplayItems.length > 0 && <div className="flex flex-col items-center gap-3 py-3"><span className="text-xs text-[#8A8177]" aria-live="polite">{isFa ? `نمایش ${paginatedDisplayItems.length.toLocaleString('fa-IR')} از ${filteredDisplayItems.length.toLocaleString('fa-IR')} اثر` : `Showing ${paginatedDisplayItems.length} of ${filteredDisplayItems.length} artworks`}</span>{currentPage < totalPages && <button type="button" onClick={() => setCurrentPage(page => page + 1)} className="min-h-11 rounded-full border border-[#D6CEC1] px-7 text-sm font-bold text-[#1C1B18] hover:bg-[#EFEAE0] cursor-pointer">{isFa ? 'نمایش آثار بیشتر' : 'Show more artworks'}</button>}</div>}
           </div>
         )}
 
@@ -798,19 +796,19 @@ export default function CompanyProductsScreen({
 
       {/* FLOATING BOTTOM COMPARISON & SIMULATION TRAY */}
       <div className={`fixed bottom-0 inset-x-0 z-50 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t backdrop-blur-2xl transition-all ${
-        isLight ? 'bg-[#f7f6f2]/95 border-[#dce4db] shadow-[0_-10px_30px_rgba(0,0,0,0.08)]' : 'bg-[#17231b]/95 border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]'
+        isLight ? 'bg-[#F7F4EE]/95 border-[#E2DBD0] shadow-[0_-10px_30px_rgba(0,0,0,0.08)]' : 'bg-[#181614]/95 border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]'
       }`}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           
           {/* Selected thumbnails preview strip */}
           <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            <span className="text-[10px] font-black uppercase text-gray-400 shrink-0">
-              {isFa ? `انتخاب شده جهت مقایسه (${selectedItems.length}/5):` : `Selected for 3D Sim (${selectedItems.length}/5):`}
+            <span className="text-[10px] font-black uppercase text-[#8A8177] shrink-0">
+              {isFa ? `انتخاب‌شده جهت مقایسه (${selectedItems.length}/5):` : `Selected for 3D Preview (${selectedItems.length}/5):`}
             </span>
 
             {selectedItems.length === 0 ? (
-              <span className="text-[10.5px] font-bold text-amber-500">
-                {isFa ? 'برای شبیه‌سازی روی طرح‌های بالا کلیک کنید' : 'Click on products above to select'}
+              <span className="text-[10.5px] font-bold text-[#9C7A54]">
+                {isFa ? 'برای مقایسه، روی آثار بالا کلیک کنید' : 'Click on artworks above to select'}
               </span>
             ) : (
               <div className="flex items-center gap-2">
@@ -818,16 +816,17 @@ export default function CompanyProductsScreen({
                   <div key={sItem.id} className="relative group shrink-0">
                     <img 
                       src={sItem.customTextureUrl || sItem.imageUrl} 
-                      alt="selected" 
-                      className="w-10 h-8 rounded-lg object-cover border-2 border-blue-500" 
+                      alt={sItem.nameFa || 'selected'} 
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-8 rounded-lg object-cover border-2 border-[#9C7A54]" 
                     />
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 text-white text-[8px] font-black rounded-full flex items-center justify-center border border-white">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#2B2623] text-[#F7F4EE] text-[8px] font-black rounded-full flex items-center justify-center border border-white">
                       {idx + 1}
                     </span>
                     <button
                       onClick={() => setSelectedItems(prev => prev.filter(i => i.id !== sItem.id))}
-                      aria-label={isFa ? `حذف ${sItem.nameFa || 'محصول'} از انتخاب` : `Remove ${sItem.nameEn || 'product'}`}
-                      className="absolute -top-2 -left-2 h-6 w-6 bg-[#304b3d] text-white rounded-full transition flex items-center justify-center cursor-pointer"
+                      aria-label={isFa ? `حذف ${sItem.nameFa || 'اثر'} از انتخاب` : `Remove ${sItem.nameEn || 'artwork'}`}
+                      className="absolute -top-2 -left-2 h-6 w-6 bg-[#2B2623] text-[#F7F4EE] rounded-full transition flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -841,21 +840,21 @@ export default function CompanyProductsScreen({
           <button
             disabled={isLaunchingSim}
             onClick={handleStartSim}
-            className={`w-full md:w-auto min-h-12 px-8 py-3 rounded-2xl bg-[#304b3d] hover:bg-[#405f4d] text-white font-black text-xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full md:w-auto min-h-12 px-8 py-3 rounded-2xl bg-[#2B2623] hover:bg-[#171412] text-[#F7F4EE] font-black text-xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${
               isLaunchingSim ? 'opacity-80 cursor-wait' : ''
             }`}
           >
             {isLaunchingSim ? (
               <>
-                <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-                <span>{isFa ? 'در حال دریافت تصاویر باکیفیت جهت انتقال به آتلیه...' : 'Loading HD Textures...'}</span>
+                <Loader2 className="w-4.5 h-4.5 animate-spin text-[#F7F4EE]" />
+                <span>{isFa ? 'در حال آماده‌سازی تصاویر آثار برای آتلیه...' : 'Loading Artwork Textures...'}</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4.5 h-4.5 text-amber-200 animate-pulse" />
+                <Sparkles className="w-4.5 h-4.5 text-[#C4A47C]" />
                 <span>
                   {isFa 
-                    ? (selectedItems.length ? 'ادامه و دیدن انتخاب‌ها' : 'ادامه با انتخاب خودکار')
+                    ? (selectedItems.length ? 'ادامه و نمایش انتخاب‌ها در فضا' : 'ادامه با انتخاب خودکار آثار')
                     : (selectedItems.length ? 'Continue to preview' : 'Continue with automatic selection')}
                 </span>
               </>

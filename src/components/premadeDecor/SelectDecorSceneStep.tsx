@@ -37,34 +37,36 @@ export default function SelectDecorSceneStep({
   const isLight = theme === 'light';
 
   return (
-    <div dir={isFa ? 'rtl' : 'ltr'} className={`min-h-[100dvh] ${isLight ? 'bg-[#f7f6f2] text-[#25332d]' : 'bg-[#101813] text-white'} p-4 md:p-8 transition-colors`}>
+    <div dir={isFa ? 'rtl' : 'ltr'} className={`min-h-[100dvh] ${isLight ? 'bg-[#F7F4EE] text-[#1C1B18]' : 'bg-[#141210] text-[#F7F4EE]'} p-4 md:p-8 transition-colors`}>
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <button
             onClick={onBack}
-            className={`min-h-11 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              isLight ? 'bg-white hover:bg-slate-100 text-slate-700 shadow-sm border border-slate-200' : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800'
+            className={`min-h-11 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              isLight ? 'bg-white hover:bg-[#EFEAE0] text-[#1C1B18] shadow-sm border border-[#E2DBD0]' : 'bg-[#181614] hover:bg-[#2B2623] text-[#EAE4DB] border border-white/10'
             }`}
           >
             {isFa ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
-            <span>{isFa ? 'بازگشت به تغییر لیست فرش‌ها' : 'Back to Rug Selection'}</span>
+            <span>{isFa ? 'بازگشت به تغییر لیست آثار' : 'Back to Artwork Selection'}</span>
           </button>
 
-          <div className="px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{isFa ? 'مرحله دوم: انتخاب محیط دکور آماده' : 'Step 2: Select Decor Room Scene'}</span>
+          <div className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-2 ${
+            isLight ? 'bg-[#EFE5D8] border-[#9C7A54]/30 text-[#7D5F3E]' : 'bg-[#C4A47C]/15 border-[#C4A47C]/30 text-[#C4A47C]'
+          }`}>
+            <Sparkles className="w-3.5 h-3.5 text-[#9C7A54]" />
+            <span>{isFa ? 'گام دوم: انتخاب تالار و فضای نمایش' : 'Step 2: Select Decor Room Scene'}</span>
           </div>
         </div>
 
         <div className="text-center max-w-2xl mx-auto">
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">
-            {isFa ? 'انتخاب دکور آماده جهت تست چیدمان' : 'Choose a Premade Room Decor Scene'}
+            {isFa ? 'انتخاب فضای معماری برای چیدمان اثر' : 'Choose a Curated Room Scene'}
           </h1>
-          <p className="text-sm md:text-base text-slate-500 dark:text-slate-400">
+          <p className={`text-sm md:text-base ${isLight ? 'text-[#6E675F]' : 'text-[#B5AEA4]'}`}>
             {isFa 
-              ? 'یکی از محیط‌های دکوراسیون آماده زیر را انتخاب کنید. در صفحه بعد می‌توانید پارچه مبل و فرش کف را به صورت آنی تغییر دهید.'
-              : 'Select a premade room scene below. You can instantly switch sofa fabrics and carpet textures on the floor in the visualizer.'}
+              ? 'یکی از فضاهای معماری زیر را برگزینید تا ترکیب بافت مبلمان و فرش انتخابی شما در نور و پرسپکتیو واقعی بررسی شود.'
+              : 'Select a premade room scene below. You can instantly switch sofa fabrics and artwork textures in the studio.'}
           </p>
         </div>
       </div>
@@ -81,14 +83,14 @@ export default function SelectDecorSceneStep({
               onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectScene(scene); } }}
               role="button"
               tabIndex={0}
-              className={`rounded-3xl border overflow-hidden cursor-pointer transition-all shadow-xl group ${
+              className={`rounded-3xl border overflow-hidden cursor-pointer transition-all shadow-lg group ${
                 isLight 
-                  ? 'bg-white border-[#dce4db] hover:border-[#8da795] hover:shadow-2xl' 
-                  : 'bg-[#17231b] border-white/10 hover:border-[#8da795] hover:shadow-2xl'
+                  ? 'bg-white border-[#E2DBD0] hover:border-[#9C7A54] hover:shadow-xl' 
+                  : 'bg-[#181614] border-white/10 hover:border-[#C4A47C] hover:shadow-xl'
               }`}
             >
               {/* Room Image Banner */}
-              <div className="aspect-[16/9] relative overflow-hidden bg-slate-200 dark:bg-slate-800">
+              <div className={`aspect-[16/9] relative overflow-hidden ${isLight ? 'bg-[#EFEAE0]' : 'bg-[#2B2623]'}`}>
                 <img
                   src={scene.thumbnailUrl}
                   alt={isFa ? scene.titleFa : scene.titleEn}
@@ -98,19 +100,19 @@ export default function SelectDecorSceneStep({
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
 
                 {/* Badge Top */}
-                <div className="absolute top-4 right-4 bg-slate-950/80 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1.5 rounded-full font-medium flex items-center gap-2">
-                  <Layout className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{isFa ? `ابعاد فرش: ${scene.baseWidthMeters} × ${scene.baseHeightMeters} متر` : `${scene.baseWidthMeters}m × ${scene.baseHeightMeters}m Rug Zone`}</span>
+                <div className="absolute top-4 right-4 bg-[#141210]/80 backdrop-blur-md border border-white/20 text-[#F7F4EE] text-xs px-3 py-1.5 rounded-full font-medium flex items-center gap-2">
+                  <Layout className="w-3.5 h-3.5 text-[#C4A47C]" />
+                  <span>{isFa ? `ابعاد اثر: ${scene.baseWidthMeters} × ${scene.baseHeightMeters} متر` : `${scene.baseWidthMeters}m × ${scene.baseHeightMeters}m Rug Zone`}</span>
                 </div>
 
                 {/* Fabrics Color Circles Preview */}
-                <div className="absolute bottom-4 right-4 flex items-center gap-1.5 bg-slate-950/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                  <Palette className="w-3.5 h-3.5 text-amber-400 ml-1" />
-                  <span className="text-[11px] text-white/80 font-medium ml-1">
-                    {isFa ? `${scene.sofaFabrics.length} رنگ مبل` : `${scene.sofaFabrics.length} Fabrics`}
+                <div className="absolute bottom-4 right-4 flex items-center gap-1.5 bg-[#141210]/65 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                  <Palette className="w-3.5 h-3.5 text-[#C4A47C] ml-1" />
+                  <span className="text-[11px] text-[#F7F4EE]/90 font-medium ml-1">
+                    {isFa ? `${scene.sofaFabrics.length} طیف مبلمان` : `${scene.sofaFabrics.length} Fabrics`}
                   </span>
                   {scene.sofaFabrics.slice(0, 5).map((f) => (
                     <span
@@ -124,21 +126,21 @@ export default function SelectDecorSceneStep({
 
               {/* Card Footer Info */}
               <div className="p-6">
-                <h3 className="text-lg font-bold mb-2 text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition-colors">
+                <h3 className={`text-lg font-bold mb-2 transition-colors ${isLight ? 'text-[#1C1B18] group-hover:text-[#9C7A54]' : 'text-[#F7F4EE] group-hover:text-[#C4A47C]'}`}>
                   {isFa ? scene.titleFa : scene.titleEn}
                 </h3>
-                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                <p className={`text-xs md:text-sm leading-relaxed mb-4 ${isLight ? 'text-[#6E675F]' : 'text-[#B5AEA4]'}`}>
                   {isFa ? scene.descriptionFa : scene.descriptionEn}
                 </p>
 
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <div className={`flex items-center justify-between pt-4 border-t ${isLight ? 'border-[#E2DBD0]' : 'border-white/10'}`}>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#2F684E]">
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>{isFa ? 'آماده ورود به آتلیه تست' : 'Ready for Visualizer'}</span>
+                    <span>{isFa ? 'آماده چیدمان در آتلیه' : 'Ready for Studio'}</span>
                   </div>
 
-                  <span className="min-h-11 px-5 py-2 rounded-xl bg-[#304b3d] text-white font-bold text-xs flex items-center gap-2 group-hover:bg-[#405f4d] transition-colors">
-                    <span>{isFa ? 'ورود به دکور' : 'Enter Visualizer'}</span>
+                  <span className="min-h-11 px-5 py-2 rounded-xl bg-[#2B2623] text-[#F7F4EE] font-bold text-xs flex items-center gap-2 group-hover:bg-[#171412] transition-colors">
+                    <span>{isFa ? 'ورود به فضا' : 'Enter Studio'}</span>
                     {isFa ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                   </span>
                 </div>

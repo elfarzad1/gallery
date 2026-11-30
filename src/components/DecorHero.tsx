@@ -74,7 +74,7 @@ export default function DecorHero({ onSelectCategory, onOpenStudio, categoriesSe
 
   return (
     <section
-      aria-label="برگزیده پاساژ"
+      aria-label="برگزیده گالری"
       aria-roledescription="اسلایدر"
       onMouseEnter={() => setInteracting(true)}
       onMouseLeave={() => setInteracting(false)}
@@ -82,7 +82,7 @@ export default function DecorHero({ onSelectCategory, onOpenStudio, categoriesSe
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
       }}
-      className="relative isolate min-h-[390px] overflow-hidden rounded-[28px] bg-[#263c35] sm:min-h-[430px]"
+      className="relative isolate min-h-[390px] overflow-hidden rounded-[28px] bg-[#2B2623] sm:min-h-[430px]"
     >
       <AnimatePresence initial={false} mode="sync">
         <motion.div
@@ -96,6 +96,7 @@ export default function DecorHero({ onSelectCategory, onOpenStudio, categoriesSe
           <img
             src={slideImageSrc}
             alt=""
+            referrerPolicy="no-referrer"
             onError={() =>
               console.warn('[NPV image] Poster failed to load', {
                 slide: slide.label || slide.title,
@@ -140,7 +141,7 @@ export default function DecorHero({ onSelectCategory, onOpenStudio, categoriesSe
             (!slide.targetValue || slide.targetValue === 'categories' || slide.targetValue === '#categories') ? (
               <a
                 href={`#${categoriesSectionId}`}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-[#263c35] hover:bg-[#e5ede5]"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F7F4EE] px-6 py-3 text-xs font-bold text-[#2B2623] hover:bg-[#EFE5D8]"
               >
                 {slide.actionLabel || 'مشاهده'}
                 <ArrowLeft size={16} aria-hidden="true" />
@@ -149,7 +150,7 @@ export default function DecorHero({ onSelectCategory, onOpenStudio, categoriesSe
               <button
                 type="button"
                 onClick={handleSlideAction}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-[#263c35] hover:bg-[#e5ede5] cursor-pointer"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F7F4EE] px-6 py-3 text-xs font-bold text-[#2B2623] hover:bg-[#EFE5D8] cursor-pointer"
               >
                 {slide.actionLabel || 'مشاهده'}
                 <ArrowLeft size={16} aria-hidden="true" />

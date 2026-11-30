@@ -269,35 +269,35 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
   return (
     <div className="space-y-5" dir={isFa ? 'rtl' : 'ltr'}>
       {/* Toolbar & Moderation Controls */}
-      <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
+      <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf2eb] border border-[#dce4db] text-[#304b3d]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] text-[#2B2623]">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-black text-[#25332d]">
+                <h3 className="text-sm font-black text-[#1C1B18]">
                   {isAdmin
                     ? isFa
-                      ? 'مدیریت و پالایش نظرات خریداران'
+                      ? 'مدیریت و پالایش دیدگاه‌های مجموعه‌داران'
                       : 'Reviews Moderation Hub'
                     : isFa
-                    ? 'نظرات مشتریان درباره محصولات غرفه من'
-                    : 'Customer Reviews on My Store Products'}
+                    ? 'دیدگاه‌های مخاطبان درباره آثار نگارخانه من'
+                    : 'Collector Reviews on My Studio Artworks'}
                 </h3>
-                <span className="text-xs text-[#64756d] tabular-nums">
-                  · {isFa ? `${displayedReviews.length} نظر` : `${displayedReviews.length} reviews`}
+                <span className="text-xs text-[#6E675F] tabular-nums">
+                  · {isFa ? `${displayedReviews.length} دیدگاه` : `${displayedReviews.length} reviews`}
                 </span>
               </div>
-              <p className="text-xs text-[#64756d] mt-0.5">
+              <p className="text-xs text-[#6E675F] mt-0.5">
                 {isAdmin
                   ? isFa
                     ? 'نظارت بر تمام دیدگاه‌ها، پالایش هوشمند محتوا و مدیریت کاربران متخلف'
-                    : 'Moderate customer reviews, run AI checks, and manage retention'
+                    : 'Moderate collector reviews, run AI checks, and manage retention'
                   : isFa
-                  ? 'مشاهده و حذف دیدگاه‌های ثبت‌شده روی محصولات غرفه شما'
-                  : 'View and manage customer reviews posted on your products'}
+                  ? 'مشاهده و مدیریت دیدگاه‌های ثبت‌شده روی آثار نگارخانه شما'
+                  : 'View and manage collector reviews posted on your artworks'}
               </p>
             </div>
           </div>
@@ -308,7 +308,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                 type="button"
                 onClick={handleRunAiAudit}
                 disabled={loadingAi}
-                className="min-h-10 inline-flex items-center gap-2 rounded-xl bg-[#304b3d] px-4 py-2 text-xs font-bold text-white hover:bg-[#24392e] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                className="min-h-10 inline-flex items-center gap-2 rounded-xl bg-[#2B2623] px-4 py-2 text-xs font-bold text-white hover:bg-[#171412] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 <Bot className={`w-4 h-4 ${loadingAi ? 'animate-spin' : ''}`} />
                 <span>
@@ -326,19 +326,19 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                 <button
                   type="button"
                   onClick={handleDeleteFlagged}
-                  className="min-h-10 inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                  className="min-h-10 inline-flex items-center gap-2 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] px-3.5 py-2 text-xs font-bold text-[#9E3333] hover:bg-[#9E3333] hover:text-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap tabular-nums"
                 >
                   <ShieldAlert className="w-4 h-4" />
-                  <span>{isFa ? `حذف ${flaggedCount} نظر متخلف` : `Purge ${flaggedCount} Flagged`}</span>
+                  <span>{isFa ? `حذف ${flaggedCount} دیدگاه متخلف` : `Purge ${flaggedCount} Flagged`}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={handleDeleteOld}
-                className="min-h-10 inline-flex items-center gap-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 py-2 text-xs font-bold text-[#25332d] hover:bg-[#edf2eb] transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-10 inline-flex items-center gap-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 py-2 text-xs font-bold text-[#1C1B18] hover:bg-[#EFEAE0] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-4 h-4 text-[#526e5c]" />
+                <Calendar className="w-4 h-4 text-[#6E675F]" />
                 <span>{isFa ? 'پاکسازی > ۶ ماه' : 'Purge > 6 Months'}</span>
               </button>
             </div>
@@ -346,13 +346,13 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
         </div>
 
         {aiReport && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#bdd1c3] bg-[#edf5ef] p-3.5 text-xs text-[#25332d]">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#285e3c] mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#2F684E]/30 bg-[#E8F2EC] p-3.5 text-xs text-[#1C1B18]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2F684E] mt-0.5" />
             <span className="leading-relaxed">{aiReport}</span>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#eceee9]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2DBD0]">
           <div className="flex flex-wrap items-center gap-1.5">
             {([
               { id: 'all', label: isFa ? 'همه' : 'All', count: statusCounts.all },
@@ -366,8 +366,8 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                 onClick={() => setStatusFilter(tab.id)}
                 className={`min-h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                   statusFilter === tab.id
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:text-[#25332d]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -376,8 +376,8 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                     statusFilter === tab.id
                       ? 'bg-white/20 text-white'
                       : tab.id === 'pending' && tab.count > 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-[#e6ece5] text-[#4c5e56]'
+                      ? 'bg-[#FAF1E2] text-[#A66E24]'
+                      : 'bg-[#EFEAE0] text-[#6E675F]'
                   }`}
                 >
                   {tab.count.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
@@ -388,13 +388,13 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-72">
-              <Search className="w-4 h-4 text-[#73847b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#8A8177] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isFa ? 'جستجو در نام کاربر، متن نظر یا محصول...' : 'Search author, comment, or product...'}
-                className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] pr-9 pl-3 py-2 text-xs text-[#25332d] placeholder:text-[#84958c] focus:outline-none focus:border-[#304b3d]"
+                placeholder={isFa ? 'جستجو در نام کاربر، متن دیدگاه یا اثر...' : 'Search author, comment, or artwork...'}
+                className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] pr-9 pl-3 py-2 text-xs text-[#1C1B18] placeholder:text-[#8A8177] focus:outline-none focus:border-[#2B2623]"
               />
             </div>
 
@@ -405,12 +405,12 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                 aria-pressed={filterSellerOnly}
                 className={`min-h-10 inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   filterSellerOnly
-                    ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                    : 'border-[#dce4db] bg-[#f7f6f2] text-[#4c5e56] hover:text-[#25332d]'
+                    ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                    : 'border-[#E2DBD0] bg-[#F7F4EE] text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <Filter className="w-3.5 h-3.5" />
-                <span>{isFa ? 'فقط نظرات محصولات خودم' : 'Only My Products'}</span>
+                <span>{isFa ? 'فقط دیدگاه‌های آثار خودم' : 'Only My Artworks'}</span>
               </button>
             )}
           </div>
@@ -420,7 +420,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
       {/* Reviews List */}
       <div className="space-y-3">
         {displayedReviews.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#dce4db] bg-white py-12 text-center text-xs text-[#64756d]">
+          <div className="rounded-2xl border border-dashed border-[#E2DBD0] bg-white py-12 text-center text-xs text-[#6E675F]">
             {isFa ? 'هیچ نظری با این مشخصات یافت نشد.' : 'No reviews match your filter.'}
           </div>
         ) : (
@@ -432,30 +432,30 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                 key={rev.id}
                 className={`rounded-2xl border p-4 transition-colors ${
                   rev.isFlaggedByAI
-                    ? 'border-rose-300 bg-rose-50/60 text-[#25332d]'
+                    ? 'border-[#9E3333]/35 bg-[#FAEAEA]/60 text-[#1C1B18]'
                     : revStatus === 'pending'
-                    ? 'border-amber-200 bg-amber-50/35 text-[#25332d]'
-                    : 'border-[#dce4db] bg-white text-[#25332d]'
+                    ? 'border-[#A66E24]/35 bg-[#FAF1E2]/45 text-[#1C1B18]'
+                    : 'border-[#E2DBD0] bg-white text-[#1C1B18]'
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#eceee9]">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce4db] bg-[#edf2eb] text-xs font-black text-[#304b3d]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2DBD0] bg-[#EFEAE0] text-xs font-black text-[#2B2623]">
                       {rev.userName ? rev.userName[0].toUpperCase() : 'U'}
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-bold text-[#25332d]">{rev.userName}</span>
+                        <span className="font-bold text-[#1C1B18]">{rev.userName}</span>
                         {rev.userEmail && (
-                          <span className="text-[11px] text-[#64756d] font-mono">· {rev.userEmail}</span>
+                          <span className="text-[11px] text-[#6E675F] font-mono">· {rev.userEmail}</span>
                         )}
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             revStatus === 'approved'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#E8F2EC] text-[#2F684E]'
                               : revStatus === 'rejected'
-                              ? 'bg-rose-100 text-rose-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-[#FAEAEA] text-[#9E3333]'
+                              : 'bg-[#FAF1E2] text-[#A66E24]'
                           }`}
                         >
                           {revStatus === 'approved' ? (
@@ -480,17 +480,17 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                           </span>
                         </span>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64756d]">
-                        <span className="font-bold text-[#304b3d]">
-                          {isFa ? `محصول: ${rev.productTitle}` : `Product: ${rev.productTitle}`}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E675F]">
+                        <span className="font-bold text-[#2B2623]">
+                          {isFa ? `اثر: ${rev.productTitle}` : `Artwork: ${rev.productTitle}`}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>
-                          {isFa ? `فروشگاه: ${rev.sellerName || 'dotVisionX'}` : `Store: ${rev.sellerName || 'dotVisionX'}`}
+                          {isFa ? `نگارخانه: ${rev.sellerName || 'dotVisionX'}` : `Gallery: ${rev.sellerName || 'dotVisionX'}`}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-0.5 text-amber-600 font-bold tabular-nums">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex items-center gap-0.5 text-[#9C7A54] font-bold tabular-nums">
+                          <Star className="w-3 h-3 fill-[#9C7A54] text-[#9C7A54]" />
                           {rev.rating.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                         </span>
                       </div>
@@ -498,7 +498,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] text-[#73847b] tabular-nums">
+                    <span className="text-[11px] text-[#8A8177] tabular-nums">
                       {new Date(rev.createdAt).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                     </span>
 
@@ -508,7 +508,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleChangeStatus(rev.id, 'approved')}
-                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] px-2.5 py-1.5 text-[11px] font-bold text-[#2F684E] hover:bg-[#2F684E] hover:text-[#F7F4EE] transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>{isFa ? 'تایید انتشار' : 'Approve'}</span>
@@ -520,7 +520,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleChangeStatus(rev.id, 'rejected')}
-                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-[#A66E24]/30 bg-[#FAF1E2] px-2.5 py-1.5 text-[11px] font-bold text-[#A66E24] hover:bg-[#A66E24] hover:text-[#F7F4EE] transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           <span>{isFa ? 'عدم تایید' : 'Reject'}</span>
@@ -531,7 +531,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                         <button
                           type="button"
                           onClick={() => handleBlockUser(rev.userId, rev.userName)}
-                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                          className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] px-2.5 py-1.5 text-[11px] font-bold text-[#9E3333] hover:bg-[#9E3333] hover:text-[#F7F4EE] transition-colors cursor-pointer"
                           title={isFa ? 'مسدودسازی حساب کاربر' : 'Block user account'}
                         >
                           <UserX className="w-3.5 h-3.5" />
@@ -542,7 +542,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                       <button
                         type="button"
                         onClick={() => handleDeleteSingle(rev.id)}
-                        className="min-h-9 inline-flex items-center justify-center rounded-lg border border-[#dce4db] bg-[#f7f6f2] p-2 text-[#64756d] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+                        className="min-h-9 inline-flex items-center justify-center rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] p-2 text-[#6E675F] hover:border-[#9E3333]/30 hover:bg-[#FAEAEA] hover:text-[#9E3333] transition-colors cursor-pointer"
                         title={isFa ? 'حذف این نظر' : 'Delete review'}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -553,8 +553,8 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
 
                 <div className="pt-3 space-y-2">
                   {rev.isFlaggedByAI && (
-                    <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-100/70 px-3 py-2 text-[11px] font-bold text-rose-800">
-                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                    <div className="flex items-center gap-2 rounded-xl border border-[#9E3333]/30 bg-[#FAEAEA] px-3 py-2 text-[11px] font-bold text-[#9E3333]">
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#9E3333] shrink-0" />
                       <span>
                         {isFa
                           ? `هشدار پالایش هوشمند: ${rev.aiModerationReason || 'محتوای نامناسب'}`
@@ -563,7 +563,7 @@ export default function ReviewManagementPanel({ language }: ReviewManagementPane
                     </div>
                   )}
 
-                  <p className="text-xs text-[#25332d] leading-relaxed">{rev.comment}</p>
+                  <p className="text-xs text-[#1C1B18] leading-relaxed">{rev.comment}</p>
                 </div>
               </div>
             );

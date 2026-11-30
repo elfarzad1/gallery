@@ -60,7 +60,7 @@ function createFallbackTexture(): THREE.CanvasTexture {
   fallbackCanvas.height = 512;
   const ctx = fallbackCanvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#304b3d';
+    ctx.fillStyle = '#2B2623';
     ctx.fillRect(0, 0, 512, 512);
   }
   return createCrispCanvasTexture(fallbackCanvas);

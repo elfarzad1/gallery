@@ -16,7 +16,15 @@ import BestProducts from './components/BestProducts';
 import FloatingChatWidget from './components/chat/FloatingChatWidget';
 import { useAuth } from './contexts/AuthContext';
 import { createSlug } from './utils/seo';
-import { productPath, productIdFromPath, storePath, resolveProductPath, resolveStorePath } from './utils/productPath';
+import {
+  RESERVED_GALLERY_SLUGS,
+  normalizeGalleryPath,
+  productPath,
+  productIdFromPath,
+  storePath,
+  resolveProductPath,
+  resolveStorePath,
+} from './utils/productPath';
 import { resolveBaseType, resolveCategoryDef, getEffectiveProductCategorySlug, CORE_BASE_TYPES } from './utils/productCategories';
 import { isProductPubliclyVisible } from './utils/productVisibility';
 import { Code } from 'lucide-react';
@@ -26,8 +34,6 @@ const DashboardPanels = lazy(() => import('./components/DashboardPanels'));
 const ProductSelectScreen = lazy(() => import('./components/ProductSelectScreen'));
 const RugViewer = lazy(() => import('./components/RugViewer'));
 const TableRugViewer = lazy(() => import('./components/TableRugViewer'));
-const WallCoveringViewer = lazy(() => import('./components/WallCoveringViewer'));
-const FloorCoveringViewer = lazy(() => import('./components/FloorCoveringViewer'));
 const RugExpoViewer = lazy(() => import('./components/RugExpoViewer'));
 const FinalSelectionTest = lazy(() => import('./components/FinalSelectionTest'));
 const Select5RugsStep = lazy(() => import('./components/premadeDecor/Select5RugsStep'));
@@ -47,6 +53,16 @@ type NotFoundReason = 'page' | 'product' | 'store' | 'category' | 'article';
 export default function App() {
   const { isAuthModalOpen, openAuthModal, closeAuthModal, authModalNotice, products, allProducts, user, selectBrand, clearBrandFilter, brandFilter, allUserProfiles, loading, categories } = useAuth();
   const toolCategories = ['rug-expo', 'premade-decor', 'final-selection-test'];
+  const studioSlugToCategory: Record<string, Category> = {
+    exhibition: 'rug-expo',
+    room: 'premade-decor',
+    compare: 'final-selection-test',
+  };
+  const categoryToStudioPath: Record<string, string> = {
+    'rug-expo': '/dotgallery/studio/exhibition',
+    'premade-decor': '/dotgallery/studio/room',
+    'final-selection-test': '/dotgallery/studio/compare',
+  };
   const isCatalogSlug = (seg: string) =>
     !toolCategories.includes(seg) &&
     (CORE_BASE_TYPES.includes(seg as any) ||
@@ -54,8 +70,19 @@ export default function App() {
   const isKnownCategorySlug = (seg: string) =>
     toolCategories.includes(seg) || isCatalogSlug(seg);
   const categoryPathFor = (cat: string) =>
-    isCatalogSlug(cat) ? `/dotgallery/dotvisionx/${encodeURIComponent(cat)}` : `/${cat}`;
-  const productPathFor = (product: any) => productPath(product, allUserProfiles, allProducts);
+    categoryToStudioPath[cat] ||
+    (isCatalogSlug(cat) ? `/dotgallery/dotvisionx/${encodeURIComponent(cat)}` : `/${cat}`);
+  const hasEntityQuery = (searchStr: string) => {
+    const params = new URLSearchParams(searchStr);
+    return ['category', 'productId', 'p', 'productName', 'slug', 'product', 'seller', 'brand', 'article'].some(key => params.has(key));
+  };
+  const isArtistsPath = (p: string) => /^\/(?:artists|dotgallery\/artists)\/?$/.test(p);
+  const isGalleryLandingLocation = () => {
+    if (typeof window === 'undefined') return false;
+    const p = window.location.pathname;
+    if (isArtistsPath(p) || /^\/art-gallery\/?$/.test(p)) return true;
+    return (p === '/' || p === '/index.html') && !hasEntityQuery(window.location.search);
+  };
   const isAdmin = user?.role === 'admin';
   const isSeller = user?.role === 'seller';
   const suspendedSellerIds = useMemo(
@@ -86,11 +113,11 @@ export default function App() {
   const [selectedExpoId, setSelectedExpoId] = useState<string>('');
   const [language, setLanguage] = useState<Language>('fa');
   const [theme, setTheme] = useState<'light' | 'dark'>('light'); // Day/Light mode default
-  const [galleryRoute, setGalleryRoute] = useState(() => /^\/(?:art-gallery\/?|artists\/?|index\.html)?$/.test(window.location.pathname));
+  const [galleryRoute, setGalleryRoute] = useState(isGalleryLandingLocation);
   const [galleryPreview, setGalleryPreview] = useState<any | null>(null);
   useEffect(() => {
     const syncGallery = () => {
-      setGalleryRoute(/^\/(?:art-gallery\/?|artists\/?|index\.html)?$/.test(window.location.pathname));
+      setGalleryRoute(isGalleryLandingLocation());
       setGalleryPreview(null);
     };
     window.addEventListener('popstate', syncGallery);
@@ -115,6 +142,7 @@ export default function App() {
     const match = window.location.pathname.match(/^\/store\/([^/]+)\/?$/);
     return match ? decodeURIComponent(match[1]) : null;
   });
+  const [storeCategorySlug, setStoreCategorySlug] = useState<string | null>(null);
   const [selectionMode, setSelectionMode] = useState<'decor' | 'compare' | null>(null);
   const [selectionProducts, setSelectionProducts] = useState<any[]>([]);
   const [selectionOrigin, setSelectionOrigin] = useState<{ product: any; store: boolean; category: Category | null; storeId: string | null } | null>(null);
@@ -191,8 +219,8 @@ export default function App() {
     const syncRoute = () => {
       if (typeof window === 'undefined') return;
       let pathname = window.location.pathname;
-      if (/^\/(?:decor|dotkala)(?:\/|$)/.test(pathname)) {
-        const migratedPath = pathname.replace(/^\/(?:decor|dotkala)(?=\/|$)/, '/dotgallery');
+      const migratedPath = normalizeGalleryPath(pathname);
+      if (migratedPath !== pathname) {
         window.history.replaceState(window.history.state, '', migratedPath + window.location.search);
         pathname = migratedPath;
       }
@@ -280,6 +308,21 @@ export default function App() {
       setStaticPage(null);
       setBlogArticleSlug(null);
 
+      // 0b. Gallery landing & Artists directory (/dotgallery/artists, /artists, /art-gallery)
+      if (isArtistsPath(pathname) || /^\/art-gallery\/?$/.test(pathname)) {
+        if (brandFilterRef.current) clearBrandFilterRef.current();
+        setShowGateway(false);
+        setShowStore(false);
+        setShowCart(false);
+        setStoreId(null);
+        setStoreCategorySlug(null);
+        setBestCategory(null);
+        setActiveCategory(null);
+        setShowSim(false);
+        setActiveModalProduct(null);
+        return;
+      }
+
       // 1. Cart route
       if (pathname === '/cart' || pathname === '/cart/') {
         if (brandFilterRef.current) clearBrandFilterRef.current();
@@ -287,6 +330,7 @@ export default function App() {
         setShowGateway(false);
         setShowStore(false);
         setStoreId(null);
+        setStoreCategorySlug(null);
         setBestCategory(null);
         setActiveCategory(null);
         setShowSim(false);
@@ -302,8 +346,50 @@ export default function App() {
         setShowGateway(false);
         setShowStore(false);
         setStoreId(null);
+        setStoreCategorySlug(null);
         setActiveCategory(null);
         setShowSim(false);
+        return;
+      }
+
+      // 2b. Studio tool subroutes (/dotgallery/studio/compare | /room | /exhibition)
+      const studioSubMatch = pathname.match(/^\/dotgallery\/studio\/([^/]+)\/?$/);
+      if (studioSubMatch) {
+        const mappedCat = studioSlugToCategory[decodeURIComponent(studioSubMatch[1]).toLowerCase()];
+        if (mappedCat) {
+          if (brandFilterRef.current) clearBrandFilterRef.current();
+          setStoreId(null);
+          setStoreCategorySlug(null);
+          setShowGateway(false);
+          setShowStore(false);
+          setActiveCategory(mappedCat);
+          if (mappedCat === 'final-selection-test') {
+            setFinalTestStep(navigationState?.npvStep === 'sim' ? 'sim' : 'gallery');
+          }
+          if (mappedCat === 'premade-decor') {
+            setPremadeDecorStep(
+              navigationState?.npvStep === 'viewer'
+                ? 'viewer'
+                : navigationState?.npvStep === 'select-decor'
+                ? 'select-decor'
+                : 'select-rugs'
+            );
+          }
+          if (params.get('view') === 'sim' || navigationState?.npvSim) {
+            setShowSim(true);
+            if (navigationState?.productId || params.get('productId') || params.get('p')) {
+              setSelectedProductId(navigationState?.productId || params.get('productId') || params.get('p') || '');
+            }
+          } else {
+            setShowSim(false);
+          }
+        } else if (!loading) {
+          setShowGateway(false);
+          setShowStore(false);
+          setStoreId(null);
+          setActiveCategory(null);
+          setNotFoundReason('page');
+        }
         return;
       }
 
@@ -411,7 +497,7 @@ export default function App() {
         }
         if (!matchedSeller && decorStoreOnlyMatch) {
           const storeSeg = decodeURIComponent(decorStoreOnlyMatch[1]);
-          if (storeSeg !== 'dotvisionx' && storeSeg !== 'npv' && storeSeg !== 'best-products' && storeSeg !== 'studio') {
+          if (!RESERVED_GALLERY_SLUGS.has(storeSeg.toLowerCase())) {
             matchedSeller = allUserProfiles.find(
               p =>
                 p.role === 'seller' &&
@@ -424,19 +510,23 @@ export default function App() {
         }
 
         if (matchedSeller) {
+          const rawCategorySeg = (newStoreMatch?.[2] || decorStoreOnlyMatch?.[2])
+            ? decodeURIComponent(newStoreMatch?.[2] || decorStoreOnlyMatch?.[2] || '')
+            : '';
           setStoreId(matchedSeller.uid);
+          setStoreCategorySlug(rawCategorySeg && isCatalogSlug(rawCategorySeg) ? rawCategorySeg : null);
           setShowGateway(false);
           setShowStore(false);
           setActiveCategory(null);
           setShowSim(false);
           if (newStoreMatch) {
-            const rawSuffixSeg = newStoreMatch[2] ? decodeURIComponent(newStoreMatch[2]) : '';
-            const suffix = rawSuffixSeg && isCatalogSlug(rawSuffixSeg) ? `/${rawSuffixSeg}` : '';
+            const suffix = rawCategorySeg && isCatalogSlug(rawCategorySeg) ? `/${rawCategorySeg}` : '';
             const target = storePath(matchedSeller, allUserProfiles) + suffix;
             if (pathname !== target) window.history.replaceState(window.history.state, '', target);
           }
         } else if (!loading) {
           setStoreId(null);
+          setStoreCategorySlug(null);
           setShowGateway(false);
           setShowStore(false);
           setActiveCategory(null);
@@ -446,6 +536,7 @@ export default function App() {
       }
 
       setStoreId(null);
+      setStoreCategorySlug(null);
 
       // 7. Direct category/tool path or legacy product/seller query & segment links
       const catParam = params.get('category') as Category;
@@ -658,7 +749,12 @@ export default function App() {
     return () => window.removeEventListener('popstate', syncRoute);
   }, [loading, products, allProducts, allUserProfiles, categories, user]);
 
-  const bgClass = theme === 'light' ? 'bg-[#fbfcff]' : 'bg-[#030303]';
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.location.hash) return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [showGateway, showStore, storeId, activeCategory, showSim, showCart, staticPage, notFoundReason, activeModalProduct?.id]);
+
+  const bgClass = theme === 'light' ? 'bg-[#F7F4EE]' : 'bg-[#121110]';
 
   // Find active product for dynamic SEO tags
   const activeProduct = useMemo(() => {
@@ -773,7 +869,7 @@ export default function App() {
     setPremadeSelectedRugs([prod]);
     setPremadeDecorStep('select-decor');
     setActiveCategory('premade-decor');
-    window.history.pushState({ npvNavigation: true, npvStep: 'select-decor', category: 'premade-decor' }, '', '/premade-decor');
+    window.history.pushState({ npvNavigation: true, npvStep: 'select-decor', category: 'premade-decor' }, '', '/dotgallery/studio/room');
   };
 
   const handleLaunchDecorBatch = (prods: any[]) => {
@@ -786,7 +882,7 @@ export default function App() {
     setPremadeSelectedRugs(selected);
     setPremadeDecorStep('select-decor');
     setActiveCategory('premade-decor');
-    window.history.pushState({ npvNavigation: true, npvStep: 'select-decor', category: 'premade-decor' }, '', '/premade-decor');
+    window.history.pushState({ npvNavigation: true, npvStep: 'select-decor', category: 'premade-decor' }, '', '/dotgallery/studio/room');
   };
 
   const handleLaunchAtelier = (prod: any, chooseMore = false) => {
@@ -799,7 +895,7 @@ export default function App() {
     setSelectedProductId(prod.id);
     setFinalTestStep('sim');
     setActiveCategory('final-selection-test');
-    window.history.pushState({ npvNavigation: true, npvStep: 'sim', category: 'final-selection-test' }, '', '/final-selection-test');
+    window.history.pushState({ npvNavigation: true, npvStep: 'sim', category: 'final-selection-test' }, '', '/dotgallery/studio/compare');
   };
 
   const handleLaunchAtelierBatch = (prods: any[]) => {
@@ -819,10 +915,15 @@ export default function App() {
     setSelectedProductId(normalized[0].id);
     setFinalTestStep('sim');
     setActiveCategory('final-selection-test');
-    window.history.pushState({ npvNavigation: true, npvStep: 'sim', category: 'final-selection-test' }, '', '/final-selection-test');
+    window.history.pushState({ npvNavigation: true, npvStep: 'sim', category: 'final-selection-test' }, '', '/dotgallery/studio/compare');
   };
 
   const handleLaunch3DSim = (prod: any) => {
+    const cat: Category = getEffectiveProductCategorySlug(prod, categories) || 'rug';
+    if (resolveBaseType(cat, categories) === 'sculpture') {
+      openProductDetails(prod);
+      return;
+    }
     setStoreId(null);
     setShowStore(false);
     setShowCart(false);
@@ -830,7 +931,6 @@ export default function App() {
     setSelectedProductId(prod.id);
     if (prod.width) setCustomWidth(prod.width);
     if (prod.height) setCustomHeight(prod.height);
-    const cat: Category = getEffectiveProductCategorySlug(prod, categories) || 'rug';
     setActiveCategory(cat);
     setShowSim(true);
     window.history.pushState({ npvNavigation: true, npvSim: true, productId: prod.id, category: cat }, '', `${categoryPathFor(cat)}?view=sim&productId=${encodeURIComponent(prod.id)}`);
@@ -887,7 +987,7 @@ export default function App() {
     }
   };
 
-  const accountPanel = showAccount && user && <Suspense fallback={<div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950 text-white">در حال آماده‌سازی پنل...</div>}>
+  const accountPanel = showAccount && user && <Suspense fallback={<div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1C1B18] text-[#F7F4EE]">در حال آماده‌سازی پنل...</div>}>
     <DashboardPanels
       accountMode
       language={language}
@@ -914,20 +1014,21 @@ export default function App() {
 
   if (galleryRoute) {
     return galleryPreview ? (
-      <Suspense fallback={<div role="status">در حال آماده‌سازی نمایش اثر...</div>}>
+      <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">در حال آماده‌سازی نمایش اثر...</div>}>
         {resolveBaseType(galleryPreview.categorySlug || galleryPreview.category, categories) === 'rug' ? <RugViewer onBack={() => setGalleryPreview(null)} language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} defaultWidth={galleryPreview.width} defaultHeight={galleryPreview.height} initialProductId={galleryPreview.id} /> : <TableRugViewer onBack={() => setGalleryPreview(null)} language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} defaultWidth={galleryPreview.width} defaultHeight={galleryPreview.height} initialProductId={galleryPreview.id} />}
       </Suspense>
     ) : <>
-      <ArtGallery products={publicProducts} loading={loading} artistsPage={/^\/artists\/?$/.test(window.location.pathname)} onHome={() => navigateToPath('/')} onArtists={() => navigateToPath('/artists')} onArtist={artistId => { setGalleryRoute(false); openStorefront(artistId); }} onPreview={setGalleryPreview} onProduct={openProductDetails} onAccount={() => user ? setShowAccount(true) : openAuthModal()} onCart={() => { setGalleryRoute(false); openCartPage(); }} onSelectCategory={category => navigateToPath(categoryPathFor(category))} onOpenStudio={() => navigateToPath('/dotgallery/studio')} />
+      <ArtGallery products={publicProducts} loading={loading} artistsPage={isArtistsPath(window.location.pathname)} onHome={() => navigateToPath('/')} onArtists={() => navigateToPath('/dotgallery/artists')} onArtist={artistId => { setGalleryRoute(false); openStorefront(artistId); }} onPreview={prod => { if (resolveBaseType(getEffectiveProductCategorySlug(prod, categories), categories) === 'sculpture') openProductDetails(prod); else setGalleryPreview(prod); }} onProduct={openProductDetails} onAccount={() => user ? setShowAccount(true) : openAuthModal()} onCart={() => { setGalleryRoute(false); openCartPage(); }} onSelectCategory={category => navigateToPath(categoryPathFor(category))} onOpenStudio={() => navigateToPath('/dotgallery/studio')} />
       <ProductActionModal isOpen={!!activeModalProduct} onClose={closeProductDetails} product={activeModalProduct} onSelectProduct={setActiveModalProduct} language={language} theme={theme} onLaunchAR={value => { setGalleryRoute(false); handleLaunchAR(value); }} onLaunchDecor={(product, more) => { setGalleryRoute(false); handleLaunchDecor(product, more); }} onLaunchAtelier={(product, more) => { setGalleryRoute(false); handleLaunchAtelier(product, more); }} onLaunch3DSim={value => { setGalleryRoute(false); handleLaunch3DSim(value); }} onViewSellerBoutique={value => { setGalleryRoute(false); handleViewSellerBoutique(value); }} onOpenCart={() => { setGalleryRoute(false); openCartPage(); }} />
       {isAuthModalOpen && <AuthPortal onClose={closeAuthModal} language={language} noticeMessage={authModalNotice} />}{accountPanel}
+      <FloatingChatWidget language={language} />
     </>;
   }
 
   if (notFoundReason) {
     return (
       <>
-        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#f7f6f2] text-sm text-[#78877e]">در حال بارگذاری...</div>}>
+        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">در حال بارگذاری...</div>}>
           <NotFoundPage language={language} reason={notFoundReason} onNavigate={navigateToPath} />
         </Suspense>
         {isAuthModalOpen && <AuthPortal onClose={closeAuthModal} language={language} noticeMessage={authModalNotice} />}
@@ -940,7 +1041,7 @@ export default function App() {
   if (staticPage) {
     return (
       <>
-        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#f7f6f2] text-sm text-[#78877e]">در حال بارگذاری...</div>}>
+        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">در حال بارگذاری...</div>}>
           {staticPage === 'about' ? (
             <AboutPage language={language} onNavigate={navigateToPath} onOpenCart={openCartPage} />
           ) : staticPage === 'contact' ? (
@@ -975,7 +1076,7 @@ export default function App() {
     return (
       <div className={`min-h-screen ${bgClass} ${theme === 'dark' ? 'dark' : ''}`}>
         <SEO category="cart" language={language} />
-        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#f7f6f2] text-sm text-[#78877e]">در حال آماده‌سازی سبد انتخاب...</div>}>
+        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">در حال آماده‌سازی سبد انتخاب آثار...</div>}>
           <CartPage
             language={language}
             onBack={leaveCartToStore}
@@ -1071,16 +1172,21 @@ export default function App() {
 
   if (storeId) {
     const storefront = allUserProfiles.find(profile => profile.uid === storeId && profile.role === 'seller' && !profile.isSuspended);
-    return <><Suspense fallback={<div role="status">در حال آماده‌سازی صفحه هنرمند...</div>}>
+    const filteredStoreProducts = publicProducts.filter(
+      product =>
+        product.sellerId === storefront?.uid &&
+        (!storeCategorySlug || getEffectiveProductCategorySlug(product, categories) === storeCategorySlug)
+    );
+    return <><Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">در حال آماده‌سازی صفحه هنرمند...</div>}>
       {loading ? (
-        <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f6f2] p-8 text-[#25332d]">
-          <div className="flex items-center gap-3 text-sm text-[#78877e]">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#304b3d] border-t-transparent" />
+        <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] p-8 text-[#1C1B18]">
+          <div className="flex items-center gap-3 text-sm text-[#6E675F]">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#9C7A54] border-t-transparent" />
             <span>در حال آماده‌سازی اطلاعات هنرمند...</span>
           </div>
         </main>
       ) : storefront ? (
-        <div key={storefront.uid}><ArtistProfile artist={storefront} products={publicProducts.filter(product => product.sellerId === storefront.uid)} onHome={() => navigateToPath('/')} onArtists={() => navigateToPath('/artists')} onProduct={openProductDetails} onPreview={handleLaunch3DSim} onAccount={() => user ? setShowAccount(true) : openAuthModal()} onCart={openCartPage} /></div>
+        <div key={storefront.uid}><ArtistProfile artist={storefront} products={filteredStoreProducts} onHome={() => navigateToPath('/')} onArtists={() => navigateToPath('/dotgallery/artists')} onProduct={openProductDetails} onPreview={handleLaunch3DSim} onAccount={() => user ? setShowAccount(true) : openAuthModal()} onCart={openCartPage} /></div>
       ) : (
         <NotFoundPage language={language} reason="store" onNavigate={navigateToPath} />
       )}
@@ -1102,9 +1208,9 @@ export default function App() {
         <button
           onClick={() => setIsIframeModalOpen(true)}
           title={language === 'fa' ? 'دریافت کد آی‌فریم برای قرار دادن در وب‌سایت (iFrame Embed)' : 'Get iFrame Embed Code'}
-          className="fixed bottom-20 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 text-sky-400 text-xs shadow-lg backdrop-blur-md transition-all hover:scale-105 cursor-pointer"
+          className="fixed bottom-20 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-[#2B2623]/95 hover:bg-[#171412] border border-[#9C7A54]/40 text-[#EFE5D8] text-xs shadow-lg backdrop-blur-md transition-all hover:scale-105 cursor-pointer"
         >
-          <Code className="w-3.5 h-3.5 text-sky-400" />
+          <Code className="w-3.5 h-3.5 text-[#9C7A54]" />
           <span className="font-semibold hidden sm:inline">{language === 'fa' ? 'کد Embed آی‌فریم' : 'iFrame Code'}</span>
         </button>
       )}
@@ -1115,7 +1221,7 @@ export default function App() {
         onClose={() => setIsIframeModalOpen(false)}
         language={language}
       />
-      <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center text-sm text-slate-500">{language === 'fa' ? 'در حال آماده‌سازی...' : 'Loading...'}</div>}>
+      <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-[#F7F4EE] text-sm text-[#6E675F]">{language === 'fa' ? 'در حال آماده‌سازی...' : 'Loading...'}</div>}>
       {activeCategory === null ? (
         <CategorySelection
           onOpenAccount={() => setShowAccount(true)}
@@ -1201,13 +1307,13 @@ export default function App() {
                 setPremadeSelectedRugs(selectionProducts);
                 setPremadeDecorStep('select-decor');
                 setActiveCategory('premade-decor');
-                window.history.pushState({ npvNavigation: true, npvStep: 'select-decor' }, '', '/premade-decor');
+                window.history.pushState({ npvNavigation: true, npvStep: 'select-decor' }, '', '/dotgallery/studio/room');
               } else {
                 setPreselectedRugs(selectionProducts.map(item => ({ ...item, nameFa: item.nameFa || item.titleFa, nameEn: item.nameEn || item.titleEn, customTextureUrl: item.customTextureUrl || item.imageUrl })));
                 setSelectedProductId(selectionProducts[0]?.id || '');
                 setFinalTestStep('sim');
                 setActiveCategory('final-selection-test');
-                window.history.pushState({ npvNavigation: true, npvStep: 'sim' }, '', '/final-selection-test');
+                window.history.pushState({ npvNavigation: true, npvStep: 'sim' }, '', '/dotgallery/studio/compare');
               }
               setSelectionMode(null);
             }
@@ -1267,18 +1373,7 @@ export default function App() {
           );
         }
         const simBaseType = resolveBaseType(activeCategory, categories);
-        return simBaseType === 'rug' ? (
-          <RugViewer
-            onBack={handleExitSim}
-            language={language}
-            setLanguage={setLanguage}
-            theme={theme}
-            setTheme={setTheme}
-            defaultWidth={customWidth}
-            defaultHeight={customHeight}
-            initialProductId={selectedProductId}
-          />
-        ) : simBaseType === 'table-rug' ? (
+        return simBaseType === 'table-rug' ? (
           <TableRugViewer
             onBack={handleExitSim}
             language={language}
@@ -1289,22 +1384,15 @@ export default function App() {
             defaultHeight={customHeight}
             initialProductId={selectedProductId}
           />
-        ) : simBaseType === 'wall-covering' ? (
-          <WallCoveringViewer
-            onBack={handleExitSim}
-            language={language}
-            setLanguage={setLanguage}
-            theme={theme}
-            setTheme={setTheme}
-            initialProductId={selectedProductId}
-          />
         ) : (
-          <FloorCoveringViewer
+          <RugViewer
             onBack={handleExitSim}
             language={language}
             setLanguage={setLanguage}
             theme={theme}
             setTheme={setTheme}
+            defaultWidth={customWidth}
+            defaultHeight={customHeight}
             initialProductId={selectedProductId}
           />
         );

@@ -12,13 +12,19 @@ import {
 import { ProductType, ProductItem, ProductSizeVariant, UserInteraction, ChatMessage, ProductStockStatus } from '../../types/database';
 import { getMaterialsForCategory, getPredefinedTags } from '../../utils/hashtagHelper';
 import { formatFileSize } from '../../utils/imageCompressor';
-import { uploadImageWithDetails } from '../../utils/storageUploader';
+import {
+  deleteImageFromStorage,
+  formatGlbSizeMb,
+  uploadImageWithDetails,
+} from '../../utils/storageUploader';
+import { getSellerQuotaSummary } from '../../utils/sculptureHelpers';
 import { translateText } from '../../utils/translationHelper';
 import {
   getEffectiveStockStatus,
   getRenewalRemainingDays,
   isRenewableExpired,
 } from '../../utils/productVisibility';
+import { storePath } from '../../utils/productPath';
 import { showAppToast, requestAppConfirm } from '../common/Toast';
 import {
   fromDateTimeLocalInput,
@@ -35,6 +41,7 @@ import {
 import { EditProductModal } from './EditProductModal';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { LocalOrdersPanel } from './LocalOrdersPanel';
+import { SculptureUploadSection } from './SculptureUploadSection';
 import QuestionsManagementPanel from './QuestionsManagementPanel';
 import ReviewManagementPanel from '../ReviewManagementPanel';
 import ChatAttachmentImage from '../chat/ChatAttachmentImage';
@@ -74,6 +81,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Hash,
+  Box,
 } from 'lucide-react';
 
 export type SellerManagementSection = 'catalog' | 'comms';
@@ -101,6 +109,7 @@ export function SellerPanel({
 }: SellerPanelProps) {
   const {
     user,
+    allUserProfiles,
     categories,
     activeCategories,
     storeCollections,
@@ -110,6 +119,7 @@ export function SellerPanel({
     updateSellerProfile,
     updateProduct,
     deleteProduct,
+    refreshCurrentUser,
   } = useAuth();
   const {
     sellerConversations,
@@ -140,11 +150,21 @@ export function SellerPanel({
   };
 
   // Sub-tabs within Section 1 ('catalog') and Section 2 ('comms')
-  const [catalogSubTab, setCatalogSubTab] = useState<'products' | 'collections' | 'upload' | 'orders'>('products');
+  const [catalogSubTab, setCatalogSubTab] = useState<'products' | 'collections' | 'upload' | 'sculpture-upload' | 'orders'>('products');
   const [commsSubTab, setCommsSubTab] = useState<'brand' | 'chat' | 'reviews' | 'questions'>('brand');
 
   const allowedCategories = allowedProductCategories(user, categories);
   const allowedCategoryDefs = activeCategories.filter((c) => allowedCategories.includes(c.slug));
+  const regularAllowedCategoryDefs = allowedCategoryDefs.filter(
+    (c) => resolveBaseType(c.slug, categories) !== 'sculpture'
+  );
+  const bulkAllowedCategoryDefs = regularAllowedCategoryDefs;
+
+  useEffect(() => {
+    if (catalogSubTab === 'upload' || catalogSubTab === 'sculpture-upload') {
+      void refreshCurrentUser();
+    }
+  }, [catalogSubTab, refreshCurrentUser]);
   const myCollections = React.useMemo(
     () =>
       storeCollections
@@ -262,8 +282,8 @@ export function SellerPanel({
       const ok = await requestAppConfirm({
         title: isFa ? 'ثبت ناموجود دائمی (غیرقابل تمدید)' : 'Mark Permanently Out of Stock',
         message: isFa
-          ? `آیا مطمئن هستید اثر «${prod.titleFa}» به عنوان ناموجود غیرقابل تمدید ثبت شود؟ این اثر بلافاصله از دید مشتریان و جستجو مخفی می‌شود و برای بازگرداندن آن ثبت قیمت جدید الزامی خواهد بود.`
-          : `Mark "${prod.titleEn}" as permanently out of stock? It will be hidden immediately from customers and search.`,
+          ? `آیا مطمئن هستید اثر «${prod.titleFa}» به عنوان ناموجود غیرقابل تمدید ثبت شود؟ این اثر بلافاصله از دید مجموعه‌داران و جستجو مخفی می‌شود و برای بازگرداندن آن ثبت قیمت جدید الزامی خواهد بود.`
+          : `Mark "${prod.titleEn}" as permanently out of stock? It will be hidden immediately from collectors and search.`,
         confirmLabel: isFa ? 'تایید و مخفی‌سازی' : 'Confirm',
         cancelLabel: isFa ? 'انصراف' : 'Cancel',
         isDanger: true,
@@ -278,14 +298,14 @@ export function SellerPanel({
       if (nextStatus === 'out_of_stock_renewable') {
         notifyFeedback(
           isFa
-            ? 'این اثر ناموجود قابل تمدید ثبت شد؛ شما ۱ ماه فرصت دارید موجودی را تمدید و قیمت جدید ثبت کنید، در غیر این صورت برای مشتریان نمایش داده نمی‌شود.'
+            ? 'این اثر ناموجود قابل تمدید ثبت شد؛ شما ۱ ماه فرصت دارید موجودی را تمدید و قیمت جدید ثبت کنید، در غیر این صورت برای مجموعه‌داران نمایش داده نمی‌شود.'
             : 'Marked out of stock (renewable). You have 30 days to restock with a new price before it is hidden.'
         );
       } else {
         notifyFeedback(
           isFa
-            ? 'اثر به عنوان ناموجود دائمی ثبت شد و از ویترین مشتریان مخفی گردید.'
-            : 'Artwork marked permanently out of stock and hidden from customers.'
+            ? 'اثر به عنوان ناموجود دائمی ثبت شد و از ویترین مجموعه‌داران مخفی گردید.'
+            : 'Artwork marked permanently out of stock and hidden from collectors.'
         );
       }
     } catch (err: any) {
@@ -452,9 +472,9 @@ export function SellerPanel({
   };
 
   const handleCopyBrandLink = () => {
-    const slug = user?.uid || '';
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://dotvisionx.com';
-    const fullUrl = `${baseUrl}/store/${encodeURIComponent(slug)}`;
+    const canonicalStorePath = user ? storePath(user, allUserProfiles) : '/dotgallery';
+    const fullUrl = `${baseUrl}${canonicalStorePath}`;
 
     try {
       navigator.clipboard.writeText(fullUrl);
@@ -535,7 +555,7 @@ export function SellerPanel({
   const [titleEn, setTitleEn] = useState('');
   const [descFa, setDescFa] = useState('');
   const [descEn, setDescEn] = useState('');
-  const initialAllowedCategory = (allowedCategories[0] || 'rug') as ProductType;
+  const initialAllowedCategory = (regularAllowedCategoryDefs[0]?.slug || 'rug') as ProductType;
   const initialSingleMaterial =
     getMaterialsForCategory(initialAllowedCategory, categories)[0]?.value || 'carpet';
   const [category, setCategory] = useState<ProductType>(initialAllowedCategory);
@@ -653,9 +673,8 @@ export function SellerPanel({
   const singleBaseType = resolveBaseType(category, categories);
   useEffect(() => {
     const isSingle = singleBaseType === 'rug' || singleBaseType === 'table-rug';
-    const isWall = singleBaseType === 'wall-covering';
-    setWidth(isSingle ? '150' : isWall ? '100' : '60');
-    setHeight(isSingle ? '220' : isWall ? '100' : '60');
+    setWidth(isSingle ? '150' : '60');
+    setHeight(isSingle ? '220' : '60');
   }, [category, singleBaseType]);
 
   // Phase 3.3: Unified 10-Row Bulk Upload states with per-row progress, hashtags & recovery
@@ -715,7 +734,8 @@ export function SellerPanel({
   }, []);
 
   const bulkFileInputRef = useRef<HTMLInputElement>(null);
-  const [bulkSharedCategory, setBulkSharedCategory] = useState<ProductType>(initialAllowedCategory);
+  const initialBulkCategory = (bulkAllowedCategoryDefs[0]?.slug || allowedCategories[0] || 'rug') as ProductType;
+  const [bulkSharedCategory, setBulkSharedCategory] = useState<ProductType>(initialBulkCategory);
   const [bulkSharedCollectionId, setBulkSharedCollectionId] = useState<string>('');
   const [bulkHashtagMode, setBulkHashtagMode] = useState<'shared' | 'individual'>('shared');
 
@@ -749,9 +769,14 @@ export function SellerPanel({
 
   useEffect(() => {
     const allowed = allowedProductCategories(user, categories);
-    if (allowed.length && !allowed.includes(category)) setCategory(allowed[0]);
-    if (allowed.length && !allowed.includes(bulkSharedCategory)) setBulkSharedCategory(allowed[0]);
-  }, [user?.uid, user?.allowedCategories, categories, category, bulkSharedCategory]);
+    const nonSculptureAllowed = allowed.filter((slug) => resolveBaseType(slug, categories) !== 'sculpture');
+    if (nonSculptureAllowed.length && !nonSculptureAllowed.includes(category)) {
+      setCategory(nonSculptureAllowed[0]);
+    }
+    if (nonSculptureAllowed.length && !nonSculptureAllowed.includes(bulkSharedCategory)) {
+      setBulkSharedCategory(nonSculptureAllowed[0]);
+    }
+  }, [user?.uid, user?.allowedCategories, user?.sculptureArEnabled, user?.sculptureArLimit, categories, category, bulkSharedCategory]);
 
   useEffect(() => {
     if (lastBulkTagSyncKeyRef.current !== bulkTagSyncKey) {
@@ -876,7 +901,13 @@ export function SellerPanel({
   };
 
   const sellerProducts = products.filter((p) => p.sellerId === user?.uid);
-  const remainingSlots = Math.max(0, uploadLimit - sellerProducts.length);
+  const sellerQuota = getSellerQuotaSummary(products, user, categories);
+  const sellerSculptures = sellerProducts.filter(
+    (p) => resolveBaseType(getEffectiveProductCategorySlug(p, categories), categories) === 'sculpture'
+  );
+  const sculptureArEnabled = sellerQuota.sculptureArEnabled;
+  const sculptureArLimit = sellerQuota.sculptureLimit;
+  const remainingSlots = sellerQuota.remainingRegularSlots;
   const maxBulkAllowed = Math.min(10, remainingSlots);
   const filteredSellerProducts = sellerProducts.filter((product) =>
     [product.titleFa, product.titleEn, product.category, product.material, ...(product.tags || [])].some((value) =>
@@ -1105,8 +1136,8 @@ export function SellerPanel({
           ? `تنها ${availableInBatch} تصویر به لیست اضافه شد.`
           : `Only ${availableInBatch} images were added.`,
         message: isFa
-          ? `با توجه به ${sellerProducts.length} اثر ثبت‌شده و سقف ${uploadLimit}، ظرفیت باقی‌مانده شما ${remainingSlots} اثر است. برای ثبت بیشتر از ادمین درخواست افزایش سقف دهید.`
-          : `Remaining quota is ${remainingSlots} of ${uploadLimit}. Request a higher limit from Admin if needed.`,
+          ? `با توجه به ${sellerQuota.regularCount} اثر عادی ثبت‌شده و سقف ${sellerQuota.regularLimit}، ظرفیت باقی‌مانده شما ${remainingSlots} اثر است. برای ثبت بیشتر از ادمین درخواست افزایش سقف دهید.`
+          : `Remaining quota is ${remainingSlots} of ${sellerQuota.regularLimit}. Request a higher limit from Admin if needed.`,
       });
     }
 
@@ -1117,23 +1148,13 @@ export function SellerPanel({
       : allowedCategories[0] || 'rug';
     const defaultMat = getMaterialsForCategory(activeCategory, categories)[0]?.value || 'carpet';
     const defaultBase = resolveBaseType(activeCategory, categories);
-    const defaultW =
-      defaultBase === 'rug' || defaultBase === 'table-rug'
-        ? 150
-        : defaultBase === 'wall-covering'
-        ? 100
-        : 60;
+    const defaultW = defaultBase === 'rug' || defaultBase === 'table-rug' ? 150 : 60;
 
     const preparedDims = await Promise.all(
       files.map(async (file) => {
         const previewUrl = URL.createObjectURL(file);
         let aspect: number | undefined;
-        let calculatedH =
-          defaultBase === 'rug' || defaultBase === 'table-rug'
-            ? 220
-            : defaultBase === 'wall-covering'
-            ? 100
-            : 60;
+        let calculatedH = defaultBase === 'rug' || defaultBase === 'table-rug' ? 220 : 60;
 
         try {
           await new Promise<void>((resolve) => {
@@ -1227,12 +1248,12 @@ export function SellerPanel({
       );
       return;
     }
-    if (!allowedCategories.includes(category)) {
+    if (!regularAllowedCategoryDefs.some((c) => c.slug === category)) {
       notifyFeedback(isFa ? 'دسترسی ثبت اثر در این دسته برای شما فعال نیست.' : 'This category is not enabled for your account.', true);
       return;
     }
     if (!selectedFile && (!imageUrl || !imageUrl.startsWith('http'))) {
-      notifyFeedback(isFa ? 'لطفاً فایل تصویر اثر را انتخاب کنید.' : 'Please choose a artwork image file.', true);
+      notifyFeedback(isFa ? 'لطفاً فایل تصویر کاور اثر را انتخاب کنید.' : 'Please choose a cover image file.', true);
       return;
     }
     if (!titleFa.trim() || !titleEn.trim() || !/^[a-zA-Z0-9][a-zA-Z0-9 .&'_-]*$/.test(titleEn.trim())) {
@@ -1311,6 +1332,7 @@ export function SellerPanel({
     }
     setSubmitting(true);
     setSingleUploadProgress(selectedFile ? 5 : 90);
+    let uploadedUrlForRollback: string | null = null;
 
     try {
       let finalUrl = imageUrl;
@@ -1323,6 +1345,7 @@ export function SellerPanel({
           },
         });
         finalUrl = uploadRes.url;
+        uploadedUrlForRollback = uploadRes.url;
         wasAutoCompressed = uploadRes.wasCompressed && uploadRes.originalBytes > maxImageSizeBytes;
       }
       setSingleUploadProgress(96);
@@ -1377,6 +1400,9 @@ export function SellerPanel({
       );
       setCatalogSubTab('products');
     } catch (err: any) {
+      if (uploadedUrlForRollback) {
+        deleteImageFromStorage(uploadedUrlForRollback).catch(() => {});
+      }
       notifyFeedback(err.message || (isFa ? 'خطا در ثبت اثر' : 'Error submitting artwork'), true);
     } finally {
       setSubmitting(false);
@@ -1725,7 +1751,7 @@ export function SellerPanel({
   const selectedChatConversation = sellerConversations.find((c) => c.threadId === selectedChatThreadId);
 
   return (
-    <div className="space-y-5 text-[#25332d]" dir={isFa ? 'rtl' : 'ltr'}>
+    <div className="space-y-5 text-[#1C1B18]" dir={isFa ? 'rtl' : 'ltr'}>
       {/* Internal 2-Section Bar when SellerPanel is rendered standalone */}
       {!section && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1734,15 +1760,15 @@ export function SellerPanel({
             onClick={() => setActiveSection('catalog')}
             className={`flex items-center justify-between rounded-2xl border p-4 text-start transition-colors cursor-pointer ${
               activeSection === 'catalog'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
             }`}
           >
             <div>
               <div className="text-sm font-black">
                 {isFa ? 'بخش ۱: آثار و کالکشن‌ها' : 'Section 1: Artworks & Collections'}
               </div>
-              <div className={`text-xs mt-0.5 ${activeSection === 'catalog' ? 'text-white/80' : 'text-[#64756d]'}`}>
+              <div className={`text-xs mt-0.5 ${activeSection === 'catalog' ? 'text-white/80' : 'text-[#6E675F]'}`}>
                 {isFa ? 'مشاهده آمار آثار، ویرایش و ثبت اثر جدید' : 'Manage inventory, analytics, and uploads'}
               </div>
             </div>
@@ -1754,16 +1780,16 @@ export function SellerPanel({
             onClick={() => setActiveSection('comms')}
             className={`flex items-center justify-between rounded-2xl border p-4 text-start transition-colors cursor-pointer ${
               activeSection === 'comms'
-                ? 'border-[#304b3d] bg-[#304b3d] text-white'
-                : 'border-[#dce4db] bg-white text-[#25332d] hover:border-[#91ad98]'
+                ? 'border-[#2B2623] bg-[#2B2623] text-white'
+                : 'border-[#E2DBD0] bg-white text-[#1C1B18] hover:border-[#9C7A54]'
             }`}
           >
             <div>
               <div className="text-sm font-black">
-                {isFa ? 'بخش ۲: هویت برند، چت مشتریان و نظرات' : 'Section 2: Brand, Customer Chat & Reviews'}
+                {isFa ? 'بخش ۲: هویت گالری، گفتگوی مجموعه‌داران و دیدگاه‌ها' : 'Section 2: Brand, Collector Chat & Reviews'}
               </div>
-              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'comms' ? 'text-white/80' : 'text-[#64756d]'}`}>
-                {isFa ? 'پروفایل گالری، پاسخ به خریداران و مدیریت نظرات' : 'Gallery profile, customer inbox & reviews'}
+              <div className={`text-xs mt-0.5 tabular-nums ${activeSection === 'comms' ? 'text-white/80' : 'text-[#6E675F]'}`}>
+                {isFa ? 'پروفایل گالری، پاسخ به مجموعه‌داران و مدیریت دیدگاه‌ها' : 'Gallery profile, collector inbox & reviews'}
                 {unreadSellerChatCount > 0 && ` · ${unreadSellerChatCount} ${isFa ? 'پیام جدید' : 'new'}`}
               </div>
             </div>
@@ -1778,14 +1804,14 @@ export function SellerPanel({
       {activeSection === 'catalog' && (
         <div className="space-y-5">
           {/* Sub-navigation inside Section 1 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce4db] bg-white p-3">
-            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-1">
-              {import.meta.env.VITE_LOCAL_AUTH === 'true' && <button type="button" onClick={() => setCatalogSubTab('orders')} className={`min-h-9 rounded-lg px-4 py-1.5 text-xs font-bold ${catalogSubTab === 'orders' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56]'}`}>{isFa ? 'سفارش‌ها' : 'Orders'}</button>}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2DBD0] bg-white p-3">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-1">
+              {import.meta.env.VITE_LOCAL_AUTH === 'true' && <button type="button" onClick={() => setCatalogSubTab('orders')} className={`min-h-9 rounded-lg px-4 py-1.5 text-xs font-bold ${catalogSubTab === 'orders' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F]'}`}>{isFa ? 'سفارش‌ها' : 'Orders'}</button>}
               <button
                 type="button"
                 onClick={() => setCatalogSubTab('products')}
                 className={`min-h-9 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  catalogSubTab === 'products' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                  catalogSubTab === 'products' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <Grid className="w-4 h-4" />
@@ -1795,7 +1821,7 @@ export function SellerPanel({
                 type="button"
                 onClick={() => setCatalogSubTab('collections')}
                 className={`min-h-9 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums ${
-                  catalogSubTab === 'collections' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                  catalogSubTab === 'collections' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <FolderKanban className="w-4 h-4" />
@@ -1809,29 +1835,80 @@ export function SellerPanel({
                 type="button"
                 onClick={() => setCatalogSubTab('upload')}
                 className={`min-h-9 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  catalogSubTab === 'upload' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                  catalogSubTab === 'upload' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
                 }`}
               >
                 <Upload className="w-4 h-4" />
                 <span>{isFa ? 'افزودن اثر جدید' : 'Add Artwork'}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setCatalogSubTab('sculpture-upload')}
+                className={`min-h-9 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums ${
+                  catalogSubTab === 'sculpture-upload'
+                    ? 'bg-[#2B2623] text-white'
+                    : sculptureArEnabled && sculptureArLimit > 0
+                    ? 'text-[#7D5F3E] bg-[#EFE5D8]/70 hover:bg-[#EFE5D8]'
+                    : 'text-[#6E675F] hover:text-[#1C1B18]'
+                }`}
+              >
+                <Box className="w-4 h-4" />
+                <span>{isFa ? 'آپلود مجسمه' : 'Upload Sculpture'}</span>
+                {sculptureArEnabled && sculptureArLimit > 0 ? (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                      catalogSubTab === 'sculpture-upload'
+                        ? 'bg-[#9C7A54] text-white'
+                        : 'bg-white text-[#7D5F3E] border border-[#9C7A54]/30'
+                    }`}
+                  >
+                    {sellerSculptures.length}/{sculptureArLimit}
+                  </span>
+                ) : (
+                  <Lock className="w-3 h-3 opacity-65" />
+                )}
+              </button>
             </div>
 
-            <div className="text-xs text-[#64756d] tabular-nums px-2">
-              {isFa
-                ? `${sellerProducts.length} اثر از سقف ${user?.uploadLimit ?? 10} اثر مجاز`
-                : `${sellerProducts.length} of ${user?.uploadLimit ?? 10} allowed artworks`}
+            <div className="text-xs text-[#6E675F] tabular-nums px-2 flex flex-wrap items-center gap-3">
+              <span>
+                {isFa
+                  ? `${sellerQuota.regularCount} اثر از سقف ${sellerQuota.regularLimit} اثر مجاز`
+                  : `${sellerQuota.regularCount} of ${sellerQuota.regularLimit} artworks`}
+              </span>
+              {sculptureArEnabled && sculptureArLimit > 0 && (
+                <span className="font-bold text-[#7D5F3E] inline-flex items-center gap-1">
+                  <span>·</span>
+                  <span>{isFa ? 'سهمیه مجسمه سه‌بعدی:' : 'AR Sculptures:'}</span>
+                  <bdi dir="ltr">{sellerSculptures.length}/{sculptureArLimit}</bdi>
+                </span>
+              )}
             </div>
           </div>
 
           {catalogSubTab === 'orders' && <LocalOrdersPanel isFa={isFa} />}
 
+          {catalogSubTab === 'sculpture-upload' && (
+            <SculptureUploadSection
+              isFa={isFa}
+              user={user}
+              categories={categories}
+              products={products}
+              collections={myCollections}
+              onAdd={onAdd}
+              onRefreshPermission={refreshCurrentUser}
+              onGoToProducts={() => setCatalogSubTab('products')}
+              onGoToCollections={() => setCatalogSubTab('collections')}
+              notifyFeedback={notifyFeedback}
+            />
+          )}
+
           {feedback && (
             <div
               className={`p-3.5 text-xs font-bold rounded-xl flex items-center gap-2 border ${
                 feedback.isError
-                  ? 'border-rose-200 bg-rose-50 text-rose-800'
-                  : 'border-[#bdd1c3] bg-[#edf5ef] text-[#285e3c]'
+                  ? 'border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333]'
+                  : 'border-[#E2DBD0] bg-[#EFE5D8] text-[#2F684E]'
               }`}
             >
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1843,28 +1920,28 @@ export function SellerPanel({
           {catalogSubTab === 'products' && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-white border border-[#dce4db]">
-                  <div className="text-xs text-[#64756d]">{isFa ? 'آثار ثبت‌شده' : 'Uploaded Artworks'}</div>
-                  <div className="text-2xl font-black text-[#25332d] mt-1 tabular-nums">{sellerProducts.length}</div>
+                <div className="p-4 rounded-2xl bg-white border border-[#E2DBD0]">
+                  <div className="text-xs text-[#6E675F]">{isFa ? 'آثار ثبت‌شده' : 'Uploaded Artworks'}</div>
+                  <div className="text-2xl font-black text-[#1C1B18] mt-1 tabular-nums">{sellerProducts.length}</div>
                 </div>
-                <div className="p-4 rounded-2xl bg-white border border-[#dce4db]">
-                  <div className="text-xs text-[#64756d]">{isFa ? 'مجموع بازدید آثار' : 'Total Artwork Views'}</div>
-                  <div className="text-2xl font-black text-[#304b3d] mt-1 tabular-nums">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2DBD0]">
+                  <div className="text-xs text-[#6E675F]">{isFa ? 'مجموع بازدید آثار' : 'Total Artwork Views'}</div>
+                  <div className="text-2xl font-black text-[#9C7A54] mt-1 tabular-nums">
                     {sellerProducts.reduce((acc, p) => acc + getProductStats(p.id).clicks, 0)}
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-white border border-[#dce4db]">
-                  <div className="text-xs text-[#64756d]">{isFa ? 'شبیه‌سازی‌های سه‌بعدی / AR' : '3D / AR Simulations'}</div>
-                  <div className="text-2xl font-black text-[#304b3d] mt-1 tabular-nums">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2DBD0]">
+                  <div className="text-xs text-[#6E675F]">{isFa ? 'شبیه‌سازی‌های سه‌بعدی / AR' : '3D / AR Simulations'}</div>
+                  <div className="text-2xl font-black text-[#9C7A54] mt-1 tabular-nums">
                     {sellerProducts.reduce((acc, p) => acc + getProductStats(p.id).sims, 0)}
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-4 space-y-4">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-4 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h4 className="text-sm font-black text-[#25332d]">
+                    <h4 className="text-sm font-black text-[#1C1B18]">
                       {isFa ? 'فهرست آثار گالری شما' : 'Your Artist Gallery Catalog'}
                     </h4>
                     {filteredSellerProducts.length > 0 && (
@@ -1882,7 +1959,7 @@ export function SellerPanel({
                               setShowPostBulkTagPanel(true);
                             }
                           }}
-                          className="px-2.5 py-1 rounded-lg border border-[#dce4db] bg-[#f7f6f2] hover:border-[#304b3d] text-[11px] font-bold text-[#304b3d] cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] hover:border-[#9C7A54] text-[11px] font-bold text-[#9C7A54] cursor-pointer"
                         >
                           {visibleSellerProducts.length > 0 &&
                           visibleSellerProducts.every((p) => selectedProductIds.includes(p.id))
@@ -1898,8 +1975,8 @@ export function SellerPanel({
                           onClick={() => setShowPostBulkTagPanel((prev) => !prev)}
                           className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
                             showPostBulkTagPanel || selectedSellerProductObjects.length > 0
-                              ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                              : 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                              ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                              : 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                           }`}
                         >
                           <Hash className="w-3.5 h-3.5" />
@@ -1919,16 +1996,16 @@ export function SellerPanel({
                       setSellerPage(1);
                     }}
                     placeholder={isFa ? 'جستجو در عنوان، دسته، جنس یا هشتگ...' : 'Search artworks or hashtags...'}
-                    className="min-h-10 w-full sm:w-72 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 text-xs text-[#25332d] placeholder:text-[#84958c] focus:outline-none focus:border-[#304b3d]"
+                    className="min-h-10 w-full sm:w-72 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 text-xs text-[#1C1B18] placeholder:text-[#8A8177] focus:outline-none focus:border-[#2B2623]"
                   />
                 </div>
 
                 {/* Post-Upload Multi-Select Bulk Hashtagging Bar */}
                 {(showPostBulkTagPanel || selectedSellerProductObjects.length > 0) && sellerProducts.length > 0 && (
-                  <div className="rounded-2xl border border-[#bdd1c3] bg-[#edf5ef]/55 p-4 space-y-3">
+                  <div className="rounded-2xl border border-[#E2DBD0] bg-[#EFE5D8]/55 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-black text-[#25332d]">
-                        <Hash className="w-4 h-4 text-[#304b3d]" />
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-black text-[#1C1B18]">
+                        <Hash className="w-4 h-4 text-[#9C7A54]" />
                         <span className="tabular-nums">
                           {selectedSellerProductObjects.length > 0
                             ? isFa
@@ -1944,7 +2021,7 @@ export function SellerPanel({
                           <button
                             type="button"
                             onClick={() => setSelectedProductIds(filteredSellerProducts.map((p) => p.id))}
-                            className="font-bold text-[#304b3d] hover:underline cursor-pointer tabular-nums"
+                            className="font-bold text-[#9C7A54] hover:underline cursor-pointer tabular-nums"
                           >
                             {isFa
                               ? `انتخاب کل ${filteredSellerProducts.length} نتیجه`
@@ -1955,7 +2032,7 @@ export function SellerPanel({
                           <button
                             type="button"
                             onClick={() => setSelectedProductIds([])}
-                            className="font-bold text-rose-700 hover:underline cursor-pointer"
+                            className="font-bold text-[#9E3333] hover:underline cursor-pointer"
                           >
                             {isFa ? 'پاک کردن انتخاب‌ها' : 'Clear Selection'}
                           </button>
@@ -1965,14 +2042,14 @@ export function SellerPanel({
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                       <div className="md:col-span-4 space-y-1">
-                        <span className="text-[11px] font-bold text-[#4c5e56] block">
+                        <span className="text-[11px] font-bold text-[#6E675F] block">
                           {isFa ? 'نحوه اعمال هشتگ:' : 'Action Mode:'}
                         </span>
                         <select
                           value={postBulkTagMode}
                           onChange={(e) => setPostBulkTagMode(e.target.value as 'append' | 'replace' | 'remove')}
                           disabled={postBulkTagSaving}
-                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 text-xs font-bold text-[#25332d]"
+                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs font-bold text-[#1C1B18]"
                         >
                           <option value="append">
                             {isFa ? 'افزودن به هشتگ‌های فعلی (پیشنهادی)' : 'Append to existing hashtags'}
@@ -1987,7 +2064,7 @@ export function SellerPanel({
                       </div>
 
                       <div className="md:col-span-8 space-y-1">
-                        <span className="text-[11px] font-bold text-[#4c5e56] block">
+                        <span className="text-[11px] font-bold text-[#6E675F] block">
                           {isFa
                             ? 'افزودن هشتگ دلخواه (با ویرگول یا Enter جدا کنید):'
                             : 'Add custom hashtags (comma or Enter):'}
@@ -2009,7 +2086,7 @@ export function SellerPanel({
                               }
                             }}
                             placeholder={isFa ? 'مثلاً: هنر_معاصر, مدرن, نقاشی' : 'e.g. contemporary_art, modern, painting'}
-                            className="flex-1 min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                            className="flex-1 min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                           />
                           <button
                             type="button"
@@ -2021,7 +2098,7 @@ export function SellerPanel({
                                 setPostBulkTagInput('');
                               }
                             }}
-                            className="px-3 min-h-9 rounded-xl border border-[#dce4db] bg-white hover:border-[#304b3d] text-xs font-bold text-[#304b3d] cursor-pointer disabled:opacity-40"
+                            className="px-3 min-h-9 rounded-xl border border-[#E2DBD0] bg-white hover:border-[#9C7A54] text-xs font-bold text-[#9C7A54] cursor-pointer disabled:opacity-40"
                           >
                             {isFa ? 'افزودن' : 'Add'}
                           </button>
@@ -2049,8 +2126,8 @@ export function SellerPanel({
                               }}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                  : 'bg-white text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                                  ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                  : 'bg-white text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                               }`}
                             >
                               #{tagVal}
@@ -2072,7 +2149,7 @@ export function SellerPanel({
                               onClick={() =>
                                 setPostBulkTags((prev) => prev.filter((t) => t !== custom))
                               }
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-[#304b3d] text-white border-[#304b3d] flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-[#2B2623] text-white border-[#2B2623] flex items-center gap-1 cursor-pointer"
                             >
                               <span>#{custom}</span>
                               <X className="w-3 h-3" />
@@ -2082,7 +2159,7 @@ export function SellerPanel({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="text-[11px] text-[#4c5e56] tabular-nums">
+                      <span className="text-[11px] text-[#6E675F] tabular-nums">
                         {postBulkTags.length > 0
                           ? isFa
                             ? `${postBulkTags.length} هشتگ انتخاب‌شده`
@@ -2095,7 +2172,7 @@ export function SellerPanel({
                         type="button"
                         disabled={postBulkTagSaving || selectedSellerProductObjects.length === 0}
                         onClick={handleApplyPostBulkTags}
-                        className="min-h-9 px-4 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer tabular-nums"
+                        className="min-h-9 px-4 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer tabular-nums"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>
@@ -2127,12 +2204,12 @@ export function SellerPanel({
                           key={prod.id}
                           className={`p-3.5 rounded-xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors ${
                             isRowSelected
-                              ? 'bg-[#edf5ef]/45 border-[#304b3d]'
+                              ? 'bg-[#EFE5D8]/45 border-[#2B2623]'
                               : stockStatus === 'out_of_stock_permanent' || renewableExpired
-                              ? 'bg-rose-50/35 border-rose-200'
+                              ? 'bg-[#FAEAEA]/55 border-[#9E3333]/30'
                               : stockStatus === 'out_of_stock_renewable'
-                              ? 'bg-amber-50/40 border-amber-200'
-                              : 'bg-[#fbfbf9] border-[#dce4db] hover:border-[#91ad98]'
+                              ? 'bg-[#FAF1E2]/60 border-[#A66E24]/30'
+                              : 'bg-[#FAF8F4] border-[#E2DBD0] hover:border-[#9C7A54]'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
@@ -2141,23 +2218,23 @@ export function SellerPanel({
                               checked={isRowSelected}
                               onChange={() => toggleProductSelection(prod.id)}
                               aria-label={isFa ? `انتخاب ${prod.titleFa}` : `Select ${prod.titleEn}`}
-                              className="w-4 h-4 rounded border-[#91ad98] accent-[#304b3d] shrink-0 cursor-pointer"
+                              className="w-4 h-4 rounded border-[#9C7A54] accent-[#2B2623] shrink-0 cursor-pointer"
                             />
-                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#f7f6f2] border border-[#dce4db] shrink-0 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#F7F4EE] border border-[#E2DBD0] shrink-0 flex items-center justify-center">
                               {prod.imageUrl ? (
-                                <img src={prod.imageUrl} alt="" className="w-full h-full object-cover" />
+                                <img src={prod.imageUrl} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                               ) : (
-                                <ImageIcon className="w-4 h-4 text-[#84958c]" />
+                                <ImageIcon className="w-4 h-4 text-[#8A8177]" />
                               )}
                             </div>
                             <div className="space-y-1 min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-[#25332d]">
+                                <span className="text-xs font-bold text-[#1C1B18]">
                                   {isFa ? prod.titleFa : prod.titleEn}
                                 </span>
                                 <span
                                   className={`text-[11px] font-bold ${
-                                    prod.approved === false ? 'text-amber-700' : 'text-[#285e3c]'
+                                    prod.approved === false ? 'text-[#A66E24]' : 'text-[#2F684E]'
                                   }`}
                                 >
                                   ·{' '}
@@ -2169,24 +2246,33 @@ export function SellerPanel({
                                     ? 'منتشرشده'
                                     : 'Published'}
                                 </span>
+                                {prod.glbFileUrl && (
+                                  <span
+                                    className="inline-flex items-center gap-1 rounded-md bg-[#EFE5D8] border border-[#9C7A54]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#7D5F3E] tabular-nums"
+                                    dir="ltr"
+                                  >
+                                    <Box className="w-3 h-3" />
+                                    GLB{prod.glbFileSizeBytes ? ` · ${formatGlbSizeMb(prod.glbFileSizeBytes)}` : ''}
+                                  </span>
+                                )}
 
                                 {/* Stock Lifecycle Indicator */}
                                 {stockStatus === 'in_stock' && (
-                                  <span className="text-[11px] font-bold text-[#285e3c]">
+                                  <span className="text-[11px] font-bold text-[#2F684E]">
                                     · {isFa ? 'موجود' : 'In Stock'}
                                   </span>
                                 )}
                                 {stockStatus === 'out_of_stock_renewable' && (
                                   <span
                                     className={`inline-flex items-center gap-1 text-[11px] font-bold tabular-nums ${
-                                      renewableExpired ? 'text-rose-700' : 'text-amber-800'
+                                      renewableExpired ? 'text-[#9E3333]' : 'text-[#A66E24]'
                                     }`}
                                   >
                                     <Clock className="w-3 h-3" />
                                     <span>
                                       {renewableExpired
                                         ? isFa
-                                          ? 'ناموجود قابل تمدید · مهلت ۳۰ روزه منقضی‌شده (مخفی از مشتری)'
+                                          ? 'ناموجود قابل تمدید · مهلت ۳۰ روزه منقضی‌شده (مخفی از مجموعه‌دار)'
                                           : 'Renewable OOS · Expired (Hidden)'
                                         : isFa
                                         ? `ناموجود قابل تمدید · ${remainingDays ?? 30} روز فرصت تمدید`
@@ -2195,12 +2281,12 @@ export function SellerPanel({
                                   </span>
                                 )}
                                 {stockStatus === 'out_of_stock_permanent' && (
-                                  <span className="text-[11px] font-bold text-rose-700">
-                                    · {isFa ? 'ناموجود دائمی (مخفی از مشتری)' : 'Permanent OOS (Hidden)'}
+                                  <span className="text-[11px] font-bold text-[#9E3333]">
+                                    · {isFa ? 'ناموجود دائمی (مخفی از مجموعه‌دار)' : 'Permanent OOS (Hidden)'}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#64756d] tabular-nums">
+                              <div className="text-[11px] text-[#6E675F] tabular-nums">
                                 {(() => {
                                   const catDef = resolveCategoryDef(getEffectiveProductCategorySlug(prod, categories), categories);
                                   const colObj = prod.collectionId ? myCollections.find((c) => c.id === prod.collectionId) : undefined;
@@ -2220,13 +2306,13 @@ export function SellerPanel({
                                   {cleanTags.slice(0, 4).map((tag) => (
                                     <span
                                       key={tag}
-                                      className="px-1.5 py-0.5 rounded bg-[#f7f6f2] border border-[#dce4db] text-[10px] font-bold text-[#4c5e56]"
+                                      className="px-1.5 py-0.5 rounded bg-[#F7F4EE] border border-[#E2DBD0] text-[10px] font-bold text-[#6E675F]"
                                     >
                                       #{tag}
                                     </span>
                                   ))}
                                   {cleanTags.length > 4 && (
-                                    <span className="px-1.5 py-0.5 rounded bg-[#edf5ef] text-[10px] font-bold text-[#304b3d] tabular-nums">
+                                    <span className="px-1.5 py-0.5 rounded bg-[#EFE5D8] text-[10px] font-bold text-[#9C7A54] tabular-nums">
                                       +{(cleanTags.length - 4).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                                     </span>
                                   )}
@@ -2238,7 +2324,7 @@ export function SellerPanel({
                           <div className="flex flex-wrap items-center gap-2.5 shrink-0 justify-end">
                             {/* Inline Quick Price Edit */}
                             {isEditingInlinePrice ? (
-                              <div className="flex items-center gap-1.5 rounded-xl border border-[#304b3d] bg-white px-2 py-1">
+                              <div className="flex items-center gap-1.5 rounded-xl border border-[#2B2623] bg-white px-2 py-1">
                                 <input
                                   type="text" inputMode="numeric"
                                   
@@ -2256,14 +2342,14 @@ export function SellerPanel({
                                     }
                                   }}
                                   placeholder={isFa ? 'قیمت (تومان)' : 'Price'}
-                                  className="w-28 bg-transparent text-xs font-bold text-[#25332d] focus:outline-none tabular-nums"
+                                  className="w-28 bg-transparent text-xs font-bold text-[#1C1B18] focus:outline-none tabular-nums"
                                 />
                                 <button
                                   type="button"
                                   disabled={savingInlinePriceId === prod.id}
                                   onClick={() => handleSaveInlinePrice(prod)}
                                   title={isFa ? 'ذخیره فوری قیمت' : 'Save Price'}
-                                  className="p-1.5 rounded-lg bg-[#304b3d] text-white hover:bg-[#24392e] disabled:opacity-50 cursor-pointer"
+                                  className="p-1.5 rounded-lg bg-[#2B2623] text-white hover:bg-[#171412] disabled:opacity-50 cursor-pointer"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                 </button>
@@ -2274,7 +2360,7 @@ export function SellerPanel({
                                     setInlinePriceDraft('');
                                   }}
                                   title={isFa ? 'انصراف' : 'Cancel'}
-                                  className="p-1.5 rounded-lg border border-[#dce4db] text-[#4c5e56] hover:bg-[#f7f6f2] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E2DBD0] text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -2284,22 +2370,22 @@ export function SellerPanel({
                                 type="button"
                                 onClick={() => handleStartInlinePriceEdit(prod)}
                                 title={isFa ? 'ویرایش سریع و لحظه‌ای قیمت' : 'Quick Inline Price Edit'}
-                                className="min-h-9 px-3 py-1.5 rounded-xl border border-[#dce4db] bg-white hover:border-[#304b3d] text-xs font-bold text-[#25332d] flex items-center gap-1.5 cursor-pointer tabular-nums"
+                                className="min-h-9 px-3 py-1.5 rounded-xl border border-[#E2DBD0] bg-white hover:border-[#9C7A54] text-xs font-bold text-[#1C1B18] flex items-center gap-1.5 cursor-pointer tabular-nums"
                               >
                                 {(() => {
                                   const disc = resolveEffectiveDiscount(prod, myCollections);
                                   if (disc.hasDiscount && disc.originalPrice != null && disc.finalPrice != null) {
                                     return (
                                       <span className="flex items-center gap-1.5">
-                                        <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">
+                                        <span className="px-1.5 py-0.5 rounded bg-[#9E3333] text-white text-[10px] font-black">
                                           {isFa
                                             ? `${disc.discountPercent.toLocaleString('fa-IR')}٪`
                                             : `${disc.discountPercent}%`}
                                         </span>
-                                        <span className="line-through text-[#8a998e] text-[11px]">
+                                        <span className="line-through text-[#8A8177] text-[11px]">
                                           {disc.originalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')}
                                         </span>
-                                        <span className="text-rose-700 font-black">
+                                        <span className="text-[#9E3333] font-black">
                                           {disc.finalPrice.toLocaleString(isFa ? 'fa-IR' : 'en-US')} {isFa ? 'تومان' : 'T'}
                                         </span>
                                       </span>
@@ -2315,7 +2401,7 @@ export function SellerPanel({
                                     </span>
                                   );
                                 })()}
-                                <Edit className="w-3 h-3 text-[#526e5c]" />
+                                <Edit className="w-3 h-3 text-[#6E675F]" />
                               </button>
                             )}
 
@@ -2325,7 +2411,7 @@ export function SellerPanel({
                               disabled={stockSavingId === prod.id}
                               onChange={(e) => handleQuickStockChange(prod, e.target.value as ProductStockStatus)}
                               aria-label={isFa ? 'وضعیت موجودی اثر' : 'Artwork stock status'}
-                              className="min-h-9 rounded-xl border border-[#dce4db] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#25332d] cursor-pointer disabled:opacity-50"
+                              className="min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#1C1B18] cursor-pointer disabled:opacity-50"
                             >
                               <option value="in_stock">{isFa ? 'موجود' : 'In Stock'}</option>
                               <option value="out_of_stock_renewable">
@@ -2340,18 +2426,18 @@ export function SellerPanel({
                               <button
                                 type="button"
                                 onClick={() => handleQuickStockChange(prod, 'in_stock')}
-                                className="min-h-9 px-3 py-1.5 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                                className="min-h-9 px-3 py-1.5 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
                               >
                                 {isFa ? 'موجود کردن + قیمت جدید' : 'Restock + New Price'}
                               </button>
                             )}
 
-                            <div className="text-[11px] text-[#4c5e56] flex items-center gap-3 tabular-nums">
+                            <div className="text-[11px] text-[#6E675F] flex items-center gap-3 tabular-nums">
                               <span>
-                                {isFa ? 'بازدید' : 'Views'}: <strong className="text-[#25332d]">{stats.clicks}</strong>
+                                {isFa ? 'بازدید' : 'Views'}: <strong className="text-[#1C1B18]">{stats.clicks}</strong>
                               </span>
                               <span>
-                                {isFa ? 'شبیه‌سازی' : 'AR'}: <strong className="text-[#304b3d]">{stats.sims}</strong>
+                                {isFa ? 'شبیه‌سازی' : 'AR'}: <strong className="text-[#9C7A54]">{stats.sims}</strong>
                               </span>
                             </div>
 
@@ -2360,7 +2446,7 @@ export function SellerPanel({
                                 type="button"
                                 onClick={() => (onOpenProduct ? onOpenProduct(prod) : onLaunch(prod.category, prod.id))}
                                 title={isFa ? 'مشاهده صفحه اثر' : 'View Artwork Details'}
-                                className="p-2 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-[#4c5e56] hover:text-[#304b3d] hover:border-[#304b3d] transition-colors cursor-pointer"
+                                className="p-2 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-[#6E675F] hover:text-[#7D5F3E] hover:border-[#9C7A54] transition-colors cursor-pointer"
                               >
                                 <Eye className="w-4 h-4" />
                               </button>
@@ -2368,7 +2454,7 @@ export function SellerPanel({
                                 type="button"
                                 onClick={() => setEditingProduct(prod)}
                                 title={isFa ? 'ویرایش کامل اثر' : 'Edit Artwork'}
-                                className="p-2 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-[#4c5e56] hover:text-[#304b3d] hover:border-[#304b3d] transition-colors cursor-pointer"
+                                className="p-2 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-[#6E675F] hover:text-[#7D5F3E] hover:border-[#9C7A54] transition-colors cursor-pointer"
                               >
                                 <Edit className="w-4 h-4" />
                               </button>
@@ -2376,7 +2462,7 @@ export function SellerPanel({
                                 type="button"
                                 onClick={() => setDeletingSellerProduct(prod)}
                                 title={isFa ? 'حذف اثر' : 'Delete Artwork'}
-                                className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+                                className="p-2 rounded-lg bg-[#FAEAEA] border border-[#9E3333]/30 text-[#9E3333] hover:bg-[#9E3333]/15 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -2386,7 +2472,7 @@ export function SellerPanel({
                       );
                     })
                   ) : (
-                    <div className="py-12 text-center text-xs text-[#64756d] space-y-3">
+                    <div className="py-12 text-center text-xs text-[#6E675F] space-y-3">
                       <p>
                         {sellerSearch
                           ? isFa
@@ -2400,7 +2486,7 @@ export function SellerPanel({
                         <button
                           type="button"
                           onClick={() => setCatalogSubTab('upload')}
-                          className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] text-white text-xs font-bold hover:bg-[#24392e] transition-colors cursor-pointer"
+                          className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] text-white text-xs font-bold hover:bg-[#171412] transition-colors cursor-pointer"
                         >
                           {isFa ? 'ثبت اولین اثر' : 'Add Your First Artwork'}
                         </button>
@@ -2415,7 +2501,7 @@ export function SellerPanel({
                       type="button"
                       disabled={currentSellerPage === 1}
                       onClick={() => setSellerPage(currentSellerPage - 1)}
-                      className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-4 font-bold disabled:opacity-40 cursor-pointer"
+                      className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-4 font-bold disabled:opacity-40 cursor-pointer"
                     >
                       {isFa ? 'قبلی' : 'Previous'}
                     </button>
@@ -2426,7 +2512,7 @@ export function SellerPanel({
                       type="button"
                       disabled={currentSellerPage === sellerPageCount}
                       onClick={() => setSellerPage(currentSellerPage + 1)}
-                      className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-4 font-bold disabled:opacity-40 cursor-pointer"
+                      className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-4 font-bold disabled:opacity-40 cursor-pointer"
                     >
                       {isFa ? 'بعدی' : 'Next'}
                     </button>
@@ -2439,36 +2525,36 @@ export function SellerPanel({
           {/* SUB-TAB 1A-2: STORE COLLECTIONS MANAGEMENT */}
           {catalogSubTab === 'collections' && (
             <div className="max-w-4xl space-y-5">
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                   <div>
-                    <h3 className="text-sm font-black text-[#25332d] flex items-center gap-2">
-                      <FolderKanban className="w-4 h-4 text-[#304b3d]" />
+                    <h3 className="text-sm font-black text-[#1C1B18] flex items-center gap-2">
+                      <FolderKanban className="w-4 h-4 text-[#9C7A54]" />
                       <span>{isFa ? 'مدیریت کالکشن‌های هنری' : 'Art Collections Manager'}</span>
                     </h3>
-                    <p className="text-xs text-[#64756d] mt-0.5">
+                    <p className="text-xs text-[#6E675F] mt-0.5">
                       {isFa
                         ? 'آثار خود را از دسته‌های مختلف در کالکشن‌های موضوعی گروه‌بندی کنید.'
                         : 'Group artworks from different categories into curated collections.'}
                     </p>
                   </div>
-                  <div className="text-xs font-black text-[#304b3d] tabular-nums">
+                  <div className="text-xs font-black text-[#9C7A54] tabular-nums">
                     {myCollections.length} / {maxCollections} {isFa ? 'کالکشن' : 'collections'}
                   </div>
                 </div>
 
                 {/* Quota Progress Bar */}
                 <div className="space-y-1.5">
-                  <div className="w-full h-2 rounded-full bg-[#edf2eb] overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-[#EFEAE0] overflow-hidden">
                     <div
-                      className="h-full bg-[#304b3d] transition-all"
+                      className="h-full bg-[#2B2623] transition-all"
                       style={{
                         width: `${Math.min(100, (myCollections.length / Math.max(1, maxCollections)) * 100)}%`,
                       }}
                     />
                   </div>
                   {myCollections.length >= maxCollections && (
-                    <p className="text-[11px] font-bold text-amber-700">
+                    <p className="text-[11px] font-bold text-[#A66E24]">
                       {isFa
                         ? `شما به سقف مجاز ${maxCollections} کالکشن رسیده‌اید. برای افزایش سهمیه با مدیر کل تماس بگیرید.`
                         : `You have reached your ${maxCollections}-collection quota. Contact Admin to increase.`}
@@ -2516,11 +2602,11 @@ export function SellerPanel({
                       setCreatingCol(false);
                     }
                   }}
-                  className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-4 space-y-3"
+                  className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-4 space-y-3"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">
+                      <span className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'نام فارسی کالکشن *' : 'Collection Name (FA) *'}
                       </span>
                       <input
@@ -2531,11 +2617,11 @@ export function SellerPanel({
                         value={newColNameFa}
                         onChange={(e) => setNewColNameFa(e.target.value)}
                         placeholder={isFa ? 'مثال: کالکشن پاییزه ونتو' : 'Collection name'}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] disabled:opacity-50"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] disabled:opacity-50"
                       />
                     </label>
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">
+                      <span className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'نام انگلیسی (اختیاری)' : 'English Name (optional)'}
                       </span>
                       <input
@@ -2546,11 +2632,11 @@ export function SellerPanel({
                         value={newColNameEn}
                         onChange={(e) => setNewColNameEn(e.target.value)}
                         placeholder="e.g. Veneto Autumn"
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] disabled:opacity-50"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] disabled:opacity-50"
                       />
                     </label>
                     <label className="space-y-1 block">
-                      <span className="text-xs font-bold text-[#4c5e56]">
+                      <span className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'توضیح کوتاه (اختیاری)' : 'Short Description'}
                       </span>
                       <input
@@ -2560,19 +2646,19 @@ export function SellerPanel({
                         value={newColDesc}
                         onChange={(e) => setNewColDesc(e.target.value)}
                         placeholder={isFa ? 'توضیح درباره تم و کاربرد کالکشن...' : 'Theme or style summary...'}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] disabled:opacity-50"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] disabled:opacity-50"
                       />
                     </label>
                   </div>
 
                   {/* Collection Timed Discount Inputs */}
-                  <div className="rounded-xl border border-[#dce4db] bg-white p-3 space-y-2.5">
+                  <div className="rounded-xl border border-[#E2DBD0] bg-white p-3 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-black text-[#304b3d] flex items-center gap-1.5">
+                      <span className="text-xs font-black text-[#9C7A54] flex items-center gap-1.5">
                         <Percent className="w-3.5 h-3.5" />
                         <span>{isFa ? 'تخفیف زمان‌دار کل کالکشن (اختیاری)' : 'Timed Collection Discount (Optional)'}</span>
                       </span>
-                      <span className="text-[11px] text-[#64756d]">
+                      <span className="text-[11px] text-[#6E675F]">
                         {isFa
                           ? 'اگر روی کالکشن و اثر هر دو تخفیف ثبت شود، فقط آخرین تخفیف اعمال‌شده محاسبه می‌شود.'
                           : 'Last-applied wins if both collection and artwork discounts are active.'}
@@ -2580,7 +2666,7 @@ export function SellerPanel({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <label className="space-y-1 block">
-                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                        <span className="text-[11px] font-bold text-[#6E675F]">
                           {isFa ? 'درصد تخفیف (۰ تا ۹۹٪)' : 'Discount % (0–99)'}
                         </span>
                         <input
@@ -2592,11 +2678,11 @@ export function SellerPanel({
                           value={newColDiscountPct}
                           onChange={(e) => setNewColDiscountPct(e.target.value)}
                           placeholder="0"
-                          className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d] tabular-nums disabled:opacity-50"
+                          className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18] tabular-nums disabled:opacity-50"
                         />
                       </label>
                       <label className="space-y-1 block">
-                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                        <span className="text-[11px] font-bold text-[#6E675F]">
                           {isFa ? 'شروع (اختیاری)' : 'Starts At (Optional)'}
                         </span>
                         <input
@@ -2605,11 +2691,11 @@ export function SellerPanel({
                           disabled={myCollections.length >= maxCollections || normalizeDiscountPercent(newColDiscountPct) <= 0}
                           value={newColDiscountStarts}
                           onChange={(e) => setNewColDiscountStarts(e.target.value)}
-                          className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] text-[#25332d] disabled:opacity-40"
+                          className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] text-[#1C1B18] disabled:opacity-40"
                         />
                       </label>
                       <label className="space-y-1 block">
-                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                        <span className="text-[11px] font-bold text-[#6E675F]">
                           {isFa ? 'پایان (اختیاری)' : 'Ends At (Optional)'}
                         </span>
                         <input
@@ -2618,7 +2704,7 @@ export function SellerPanel({
                           disabled={myCollections.length >= maxCollections || normalizeDiscountPercent(newColDiscountPct) <= 0}
                           value={newColDiscountEnds}
                           onChange={(e) => setNewColDiscountEnds(e.target.value)}
-                          className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] text-[#25332d] disabled:opacity-40"
+                          className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] text-[#1C1B18] disabled:opacity-40"
                         />
                       </label>
                     </div>
@@ -2628,7 +2714,7 @@ export function SellerPanel({
                     <button
                       type="submit"
                       disabled={creatingCol || !newColNameFa.trim() || myCollections.length >= maxCollections}
-                      className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                      className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       <span>{creatingCol ? (isFa ? 'در حال ساخت...' : 'Creating...') : isFa ? 'ایجاد کالکشن جدید' : 'Create Collection'}</span>
@@ -2639,7 +2725,7 @@ export function SellerPanel({
                 {/* Collections List */}
                 <div className="space-y-2.5">
                   {myCollections.length === 0 ? (
-                    <div className="py-10 text-center text-xs text-[#64756d] border border-dashed border-[#dce4db] rounded-2xl">
+                    <div className="py-10 text-center text-xs text-[#6E675F] border border-dashed border-[#E2DBD0] rounded-2xl">
                       {isFa
                         ? 'هنوز هیچ کالکشنی برای گالری خود نساخته‌اید.'
                         : 'No collections created yet.'}
@@ -2660,7 +2746,7 @@ export function SellerPanel({
                       return (
                         <div
                           key={col.id}
-                          className="p-4 rounded-xl border border-[#dce4db] bg-[#fbfbf9] space-y-3"
+                          className="p-4 rounded-xl border border-[#E2DBD0] bg-[#FAF8F4] space-y-3"
                         >
                           {isEditing ? (
                             <div className="space-y-3">
@@ -2669,7 +2755,7 @@ export function SellerPanel({
                                   type="text"
                                   value={editColNameFa}
                                   onChange={(e) => setEditColNameFa(e.target.value)}
-                                  className="min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs font-bold text-[#25332d]"
+                                  className="min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs font-bold text-[#1C1B18]"
                                   placeholder={isFa ? 'نام فارسی' : 'Name FA'}
                                 />
                                 <input
@@ -2677,22 +2763,22 @@ export function SellerPanel({
                                   dir="ltr"
                                   value={editColNameEn}
                                   onChange={(e) => setEditColNameEn(e.target.value)}
-                                  className="min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                                  className="min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                                   placeholder="Name EN"
                                 />
                                 <input
                                   type="text"
                                   value={editColDesc}
                                   onChange={(e) => setEditColDesc(e.target.value)}
-                                  className="min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                                  className="min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                                   placeholder={isFa ? 'توضیحات' : 'Description'}
                                 />
                               </div>
 
                               {/* Edit Collection Timed Discount */}
-                              <div className="rounded-xl border border-[#dce4db] bg-white p-3 space-y-2">
+                              <div className="rounded-xl border border-[#E2DBD0] bg-white p-3 space-y-2">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-[11px] font-bold text-[#304b3d] flex items-center gap-1">
+                                  <span className="text-[11px] font-bold text-[#9C7A54] flex items-center gap-1">
                                     <Percent className="w-3.5 h-3.5" />
                                     <span>{isFa ? 'درصد تخفیف و زمان‌بندی کالکشن' : 'Collection Discount & Schedule'}</span>
                                   </span>
@@ -2704,7 +2790,7 @@ export function SellerPanel({
                                         setEditColDiscountStarts('');
                                         setEditColDiscountEnds('');
                                       }}
-                                      className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
+                                      className="text-[11px] font-bold text-[#9E3333] hover:underline cursor-pointer"
                                     >
                                       {isFa ? 'حذف تخفیف کالکشن' : 'Clear Discount'}
                                     </button>
@@ -2719,7 +2805,7 @@ export function SellerPanel({
                                     value={editColDiscountPct}
                                     onChange={(e) => setEditColDiscountPct(e.target.value)}
                                     placeholder={isFa ? 'درصد تخفیف (۰-۹۹)' : 'Discount %'}
-                                    className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs font-bold text-[#25332d] tabular-nums"
+                                    className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs font-bold text-[#1C1B18] tabular-nums"
                                   />
                                   <input
                                     type="datetime-local"
@@ -2727,7 +2813,7 @@ export function SellerPanel({
                                     value={editColDiscountStarts}
                                     onChange={(e) => setEditColDiscountStarts(e.target.value)}
                                     disabled={normalizeDiscountPercent(editColDiscountPct) <= 0}
-                                    className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] text-[#25332d] disabled:opacity-40"
+                                    className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] text-[#1C1B18] disabled:opacity-40"
                                   />
                                   <input
                                     type="datetime-local"
@@ -2735,7 +2821,7 @@ export function SellerPanel({
                                     value={editColDiscountEnds}
                                     onChange={(e) => setEditColDiscountEnds(e.target.value)}
                                     disabled={normalizeDiscountPercent(editColDiscountPct) <= 0}
-                                    className="min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] text-[#25332d] disabled:opacity-40"
+                                    className="min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] text-[#1C1B18] disabled:opacity-40"
                                   />
                                 </div>
                               </div>
@@ -2744,7 +2830,7 @@ export function SellerPanel({
                                 <button
                                   type="button"
                                   onClick={() => setEditingColId(null)}
-                                  className="px-3 py-1.5 rounded-lg border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
                                 >
                                   {isFa ? 'انصراف' : 'Cancel'}
                                 </button>
@@ -2796,7 +2882,7 @@ export function SellerPanel({
                                       setSavingCol(false);
                                     }
                                   }}
-                                  className="px-4 py-1.5 rounded-lg bg-[#304b3d] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                                  className="px-4 py-1.5 rounded-lg bg-[#2B2623] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                                 >
                                   {isFa ? 'ذخیره' : 'Save'}
                                 </button>
@@ -2806,23 +2892,23 @@ export function SellerPanel({
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                               <div className="space-y-0.5 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                                  <span className="font-black text-[#25332d]">{col.nameFa}</span>
+                                  <span className="font-black text-[#1C1B18]">{col.nameFa}</span>
                                   {col.nameEn && (
-                                    <span className="text-[#64756d] font-mono text-[11px]" dir="ltr">
+                                    <span className="text-[#6E675F] font-mono text-[11px]" dir="ltr">
                                       ({col.nameEn})
                                     </span>
                                   )}
-                                  <span className="text-[#304b3d] font-bold tabular-nums">
+                                  <span className="text-[#9C7A54] font-bold tabular-nums">
                                     · {colProductsCount} {isFa ? 'اثر' : 'items'}
                                   </span>
                                   {colPct > 0 && (
                                     <span
                                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-black tabular-nums ${
                                         colSchedule === 'active'
-                                          ? 'bg-rose-600 text-white'
+                                          ? 'bg-[#9E3333] text-white'
                                           : colSchedule === 'scheduled'
-                                          ? 'bg-amber-100 text-amber-800'
-                                          : 'bg-slate-200 text-slate-600'
+                                          ? 'bg-[#FAF1E2] text-[#A66E24]'
+                                          : 'bg-[#EFEAE0] text-[#6E675F]'
                                       }`}
                                     >
                                       {isFa ? `${colPct.toLocaleString('fa-IR')}٪ تخفیف` : `${colPct}% OFF`}
@@ -2832,10 +2918,10 @@ export function SellerPanel({
                                   )}
                                 </div>
                                 {col.description && (
-                                  <p className="text-[11px] text-[#64756d] truncate">{col.description}</p>
+                                  <p className="text-[11px] text-[#6E675F] truncate">{col.description}</p>
                                 )}
                                 {colPct > 0 && (col.discountStartsAt || col.discountEndsAt) && (
-                                  <p className="text-[10px] text-[#64756d] tabular-nums">
+                                  <p className="text-[10px] text-[#6E675F] tabular-nums">
                                     {col.discountStartsAt && (
                                       <span>
                                         {isFa ? 'شروع' : 'Start'}: {new Date(col.discountStartsAt).toLocaleString(isFa ? 'fa-IR' : 'en-US')}
@@ -2863,7 +2949,7 @@ export function SellerPanel({
                                     setEditColDiscountStarts(toDateTimeLocalInput(col.discountStartsAt));
                                     setEditColDiscountEnds(toDateTimeLocalInput(col.discountEndsAt));
                                   }}
-                                  className="p-2 rounded-lg border border-[#dce4db] bg-white text-[#4c5e56] hover:text-[#304b3d] cursor-pointer"
+                                  className="p-2 rounded-lg border border-[#E2DBD0] bg-white text-[#6E675F] hover:text-[#7D5F3E] cursor-pointer"
                                   title={isFa ? 'ویرایش کالکشن و تخفیف' : 'Edit Collection & Discount'}
                                 >
                                   <Edit className="w-4 h-4" />
@@ -2889,7 +2975,7 @@ export function SellerPanel({
                                       notifyFeedback(err?.message || 'Failed to delete collection', true);
                                     }
                                   }}
-                                  className="p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                  className="p-2 rounded-lg border border-[#9E3333]/30 bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                                   title={isFa ? 'حذف کالکشن' : 'Delete Collection'}
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -2908,16 +2994,16 @@ export function SellerPanel({
 
           {/* SUB-TAB 1B: SINGLE / BULK UPLOAD */}
           {catalogSubTab === 'upload' && (
-            <div className="max-w-4xl rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="max-w-4xl rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
                 <div className="flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-[#304b3d]" />
-                  <h3 className="text-sm font-black text-[#25332d]">
+                  <Upload className="w-5 h-5 text-[#9C7A54]" />
+                  <h3 className="text-sm font-black text-[#1C1B18]">
                     {isFa ? 'ثبت اثر هنری جدید' : 'Register New Artwork'}
                   </h3>
                 </div>
 
-                <div className="flex items-center bg-[#f7f6f2] p-1 rounded-xl border border-[#dce4db]">
+                <div className="flex items-center bg-[#F7F4EE] p-1 rounded-xl border border-[#E2DBD0]">
                   <button
                     type="button"
                     onClick={() => {
@@ -2925,7 +3011,7 @@ export function SellerPanel({
                       clearBulkRows();
                     }}
                     className={`min-h-8 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      uploadMode === 'single' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                      uploadMode === 'single' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
                     }`}
                   >
                     {isFa ? 'ثبت تکی' : 'Single'}
@@ -2934,7 +3020,7 @@ export function SellerPanel({
                     type="button"
                     onClick={() => setUploadMode('bulk')}
                     className={`min-h-8 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      uploadMode === 'bulk' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                      uploadMode === 'bulk' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
                     }`}
                   >
                     {isFa ? 'ثبت گروهی (تا ۱۰ تصویر)' : 'Bulk (Up to 10)'}
@@ -2942,31 +3028,83 @@ export function SellerPanel({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 py-2.5 text-xs">
-                <span className="text-[#4c5e56] tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 py-2.5 text-xs">
+                <span className="text-[#6E675F] tabular-nums">
                   {isFa
                     ? `سقف بهینه‌سازی خودکار تصویر گالری: ${maxImageSizeMb} مگابایت (تصاویر بزرگ‌تر به‌صورت خودکار فشرده می‌شوند)`
                     : `Auto-compression target: ${maxImageSizeMb} MB (larger images are compressed automatically)`}
                 </span>
-                <span className="font-bold text-[#304b3d] tabular-nums">
-                  {isFa
-                    ? `ظرفیت باقی‌مانده: ${remainingSlots} از ${uploadLimit}`
-                    : `Remaining quota: ${remainingSlots} / ${uploadLimit}`}
-                </span>
+                <div className="flex flex-wrap items-center gap-3 tabular-nums">
+                  <button
+                    type="button"
+                    onClick={() => setCatalogSubTab('sculpture-upload')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-bold transition-colors cursor-pointer bg-[#EFE5D8] border-[#9C7A54]/40 text-[#7D5F3E] hover:bg-[#9C7A54] hover:text-white"
+                  >
+                    <Box className="w-3.5 h-3.5" />
+                    <span>
+                      {sculptureArEnabled && sculptureArLimit > 0
+                        ? isFa
+                          ? `آپلود مجسمه AR (${sellerSculptures.length}/${sculptureArLimit}) ←`
+                          : `Go to Upload Sculpture (${sellerSculptures.length}/${sculptureArLimit}) →`
+                        : isFa
+                        ? 'بخش آپلود مجسمه ←'
+                        : 'Upload Sculpture Tab →'}
+                    </span>
+                  </button>
+                  <span className="font-bold text-[#9C7A54]">
+                    {isFa
+                      ? `ظرفیت آثار باقی‌مانده: ${remainingSlots} از ${uploadLimit}`
+                      : `Remaining quota: ${remainingSlots} / ${uploadLimit}`}
+                  </span>
+                </div>
               </div>
 
               {uploadMode === 'single' && (
+                regularAllowedCategoryDefs.length === 0 ? (
+                  <div className="rounded-2xl border border-[#E2DBD0] bg-[#FAF8F4] p-6 text-center space-y-3">
+                    <p className="text-xs font-bold text-[#6E675F]">
+                      {isFa
+                        ? 'در حال حاضر دسته‌بندی آثار دو‌بعدی برای گالری شما فعال نیست.'
+                        : 'No regular 2D artwork category is enabled for your gallery.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCatalogSubTab('sculpture-upload')}
+                      className="min-h-9 px-4 py-2 rounded-xl bg-[#2B2623] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Box className="w-4 h-4" />
+                      <span>{isFa ? 'ورود به بخش آپلود مجسمه' : 'Go to Upload Sculpture'}</span>
+                    </button>
+                  </div>
+                ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {remainingSlots <= 0 && (
+                    <div className="rounded-2xl border border-[#9E3333]/30 bg-[#FAEAEA] p-4 text-xs text-[#9E3333] space-y-1">
+                      <div className="font-black flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <span>
+                          {isFa
+                            ? `سهمیه ثبت آثار عادی گالری شما (${sellerQuota.regularLimit} اثر) تکمیل شده است.`
+                            : `Your regular artwork quota (${sellerQuota.regularLimit} artworks) is full.`}
+                        </span>
+                      </div>
+                      <p>
+                        {isFa
+                          ? 'برای افزودن آثار عادی جدید از ادمین درخواست افزایش سقف دهید. سهمیه مجسمه‌های سه‌بعدی (.glb) مستقل است و در تب «آپلود مجسمه» محاسبه می‌شود.'
+                          : 'Request an artwork quota upgrade from Admin. Your 3D sculpture (.glb) quota in "Upload Sculpture" is tracked independently.'}
+                      </p>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'کالکشن گالری (اختیاری)' : 'Collection (optional)'}
                         </span>
                         <button
                           type="button"
                           onClick={() => setCatalogSubTab('collections')}
-                          className="text-[11px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                         >
                           {isFa ? '+ مدیریت کالکشن‌ها' : '+ Manage'}
                         </button>
@@ -2974,7 +3112,7 @@ export function SellerPanel({
                       <select
                         value={collectionId}
                         onChange={(event) => setCollectionId(event.target.value)}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18] focus:outline-none focus:border-[#2B2623]"
                       >
                         <option value="">{isFa ? 'بدون کالکشن' : 'No Collection'}</option>
                         {myCollections.map((col) => (
@@ -2991,7 +3129,7 @@ export function SellerPanel({
                       );
                       return (
                         <label className="block space-y-1">
-                          <span className="text-xs font-bold text-[#4c5e56]">
+                          <span className="text-xs font-bold text-[#6E675F]">
                             {singleCatRules.priceInquiryOnly
                               ? isFa
                                 ? 'قیمت مرجع (اختیاری — دسته استعلامی)'
@@ -3006,21 +3144,21 @@ export function SellerPanel({
                             value={formatPriceInput(price)}
                             onChange={(event) => setPrice(priceDigits(event.target.value))}
                             placeholder={singleCatRules.priceInquiryOnly ? (isFa ? 'اختیاری' : 'Optional') : undefined}
-                            className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d] tabular-nums focus:outline-none focus:border-[#304b3d]"
+                            className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18] tabular-nums focus:outline-none focus:border-[#2B2623]"
                           />
                         </label>
                       );
                     })()}
                     <label className="block space-y-1">
-                      <span className="text-xs font-bold text-[#4c5e56]">
+                      <span className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'دسته‌بندی اثر' : 'Artwork Category'}
                       </span>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value as ProductType)}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18] focus:outline-none focus:border-[#2B2623]"
                       >
-                        {allowedCategoryDefs.map((catDef) => (
+                        {regularAllowedCategoryDefs.map((catDef) => (
                           <option key={catDef.slug} value={catDef.slug}>
                             {isFa ? catDef.nameFa : catDef.nameEn}
                           </option>
@@ -3032,14 +3170,14 @@ export function SellerPanel({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <div className="flex justify-between items-center">
-                        <label className="text-xs font-bold text-[#4c5e56]">
+                        <label className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'نام اثر (فارسی) *' : 'Artwork Title (Persian) *'}
                         </label>
                         <button
                           type="button"
                           onClick={() => handleTranslateField(titleFa, 'en', setTitleEn)}
                           disabled={isTranslating || !titleFa}
-                          className="text-[11px] font-bold text-[#304b3d] hover:underline disabled:opacity-40 cursor-pointer"
+                          className="text-[11px] font-bold text-[#9C7A54] hover:underline disabled:opacity-40 cursor-pointer"
                         >
                           {isTranslating ? (isFa ? 'در حال ترجمه...' : 'Translating...') : isFa ? 'ترجمه به انگلیسی' : 'Translate to EN'}
                         </button>
@@ -3053,19 +3191,19 @@ export function SellerPanel({
                         }}
                         placeholder={isFa ? 'مثال: تابلوی نقاشی باغ خیال' : 'e.g. Garden of Imagination'}
                         required
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18]"
                       />
                     </div>
                     <div className="space-y-1">
                       <div className="flex justify-between items-center">
-                        <label className="text-xs font-bold text-[#4c5e56]">
+                        <label className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'نام اثر (انگلیسی با حروف لاتین) *' : 'Artwork Title (Latin) *'}
                         </label>
                         <button
                           type="button"
                           onClick={() => handleTranslateField(titleEn, 'fa', setTitleFa)}
                           disabled={isTranslating || !titleEn}
-                          className="text-[11px] font-bold text-[#304b3d] hover:underline disabled:opacity-40 cursor-pointer"
+                          className="text-[11px] font-bold text-[#9C7A54] hover:underline disabled:opacity-40 cursor-pointer"
                         >
                           {isTranslating ? '...' : isFa ? 'ترجمه به فارسی' : 'Translate to FA'}
                         </button>
@@ -3080,14 +3218,14 @@ export function SellerPanel({
                         }}
                         placeholder="e.g. Garden of Imagination"
                         required
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? 'توضیحات (فارسی - اختیاری)' : 'Description (Persian)'}
                       </label>
                       <textarea
@@ -3097,11 +3235,11 @@ export function SellerPanel({
                           if (descFa && !descEn) handleTranslateField(descFa, 'en', setDescEn);
                         }}
                         rows={2}
-                        className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d] resize-none"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18] resize-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? 'توضیحات انگلیسی (اختیاری)' : 'Description (English)'}
                       </label>
                       <textarea
@@ -3112,18 +3250,18 @@ export function SellerPanel({
                           if (descEn && !descFa) handleTranslateField(descEn, 'fa', setDescFa);
                         }}
                         rows={2}
-                        className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d] resize-none"
+                        className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18] resize-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56]">{isFa ? 'جنس / متریال' : 'Material'}</label>
+                      <label className="text-xs font-bold text-[#6E675F]">{isFa ? 'جنس / متریال' : 'Material'}</label>
                       <select
                         value={material}
                         onChange={(e) => setMaterial(e.target.value)}
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d]"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18]"
                       >
                         {getMaterialsForCategory(category, categories).map((m) => (
                           <option key={m.value} value={m.value}>
@@ -3133,37 +3271,37 @@ export function SellerPanel({
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56]">{isFa ? 'رنگ زمینه' : 'Color'}</label>
-                      <div className="flex items-center gap-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-2.5 min-h-10">
+                      <label className="text-xs font-bold text-[#6E675F]">{isFa ? 'رنگ زمینه' : 'Color'}</label>
+                      <div className="flex items-center gap-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 min-h-10">
                         <input
                           type="color"
                           value={color}
                           onChange={(e) => setColor(e.target.value)}
                           className="w-7 h-6 rounded cursor-pointer bg-transparent border-0"
                         />
-                        <span className="text-[11px] font-mono text-[#4c5e56] uppercase">{color}</span>
+                        <span className="text-[11px] font-mono text-[#6E675F] uppercase">{color}</span>
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56]">{isFa ? 'عرض (سانتی‌متر)' : 'Width (cm)'}</label>
+                      <label className="text-xs font-bold text-[#6E675F]">{isFa ? 'عرض (سانتی‌متر)' : 'Width (cm)'}</label>
                       <input
                         type="number"
                         min="1"
                         value={width}
                         onChange={(e) => handleSingleWidthChange(e.target.value)}
                         required
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d] tabular-nums"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18] tabular-nums"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#4c5e56]">{isFa ? 'طول/ارتفاع (سانتی‌متر)' : 'Height (cm)'}</label>
+                      <label className="text-xs font-bold text-[#6E675F]">{isFa ? 'طول/ارتفاع (سانتی‌متر)' : 'Height (cm)'}</label>
                       <input
                         type="number"
                         min="1"
                         value={height}
                         onChange={(e) => handleSingleHeightChange(e.target.value)}
                         required
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs font-bold text-[#25332d] tabular-nums"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs font-bold text-[#1C1B18] tabular-nums"
                       />
                     </div>
                   </div>
@@ -3174,9 +3312,9 @@ export function SellerPanel({
                       categories
                     );
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3">
                         <label className="space-y-1 block">
-                          <span className="text-[11px] font-bold text-[#4c5e56]">
+                          <span className="text-[11px] font-bold text-[#6E675F]">
                             {isFa ? `واحد اختصاصی اثر (پیش‌فرض: ${singleCatRules.unitLabelFa})` : 'Unit Override (FA)'}
                           </span>
                           <input
@@ -3184,11 +3322,11 @@ export function SellerPanel({
                             value={singleUnitLabelFa}
                             onChange={(e) => setSingleUnitLabelFa(e.target.value)}
                             placeholder={singleCatRules.unitLabelFa}
-                            className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                            className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                           />
                         </label>
                         <label className="space-y-1 block">
-                          <span className="text-[11px] font-bold text-[#4c5e56]">
+                          <span className="text-[11px] font-bold text-[#6E675F]">
                             {isFa ? `واحد انگلیسی (پیش‌فرض: ${singleCatRules.unitLabelEn})` : 'Unit Override (EN)'}
                           </span>
                           <input
@@ -3197,13 +3335,13 @@ export function SellerPanel({
                             value={singleUnitLabelEn}
                             onChange={(e) => setSingleUnitLabelEn(e.target.value)}
                             placeholder={singleCatRules.unitLabelEn}
-                            className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d]"
+                            className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18]"
                           />
                         </label>
                         <label className="space-y-1 block">
-                          <span className="text-[11px] font-bold text-[#4c5e56]">
+                          <span className="text-[11px] font-bold text-[#6E675F]">
                             {isFa
-                              ? `سقف خرید در سبد (پیش‌فرض: ${singleCatRules.maxOrderQty ?? 'نامحدود'})`
+                              ? `سقف انتخاب اثر (پیش‌فرض: ${singleCatRules.maxOrderQty ?? 'نامحدود'})`
                               : 'Max Order Qty Override'}
                           </span>
                           <input
@@ -3213,7 +3351,7 @@ export function SellerPanel({
                             value={singleMaxOrderQty}
                             onChange={(e) => setSingleMaxOrderQty(e.target.value)}
                             placeholder={singleCatRules.maxOrderQty != null ? String(singleCatRules.maxOrderQty) : (isFa ? 'نامحدود' : 'Unlimited')}
-                            className="w-full min-h-9 rounded-lg border border-[#dce4db] bg-white px-3 text-xs text-[#25332d] tabular-nums"
+                            className="w-full min-h-9 rounded-lg border border-[#E2DBD0] bg-white px-3 text-xs text-[#1C1B18] tabular-nums"
                           />
                         </label>
                       </div>
@@ -3221,10 +3359,10 @@ export function SellerPanel({
                   })()}
 
                   {(categories.find((c) => c.slug === category)?.hasSizeVariants || singleSizeVariants.length > 0) && (
-                    <div className="rounded-xl border border-[#bdd1c3] bg-[#edf5ef]/60 p-3.5 space-y-3">
+                    <div className="rounded-xl border border-[#E2DBD0] bg-[#EFE5D8]/60 p-3.5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-black text-[#25332d] flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-[#304b3d]" />
+                        <span className="text-xs font-black text-[#1C1B18] flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5 text-[#9C7A54]" />
                           <span>
                             {isFa
                               ? 'سایزها و قیمت‌های متنوع اثر (اختیاری)'
@@ -3245,7 +3383,7 @@ export function SellerPanel({
                               },
                             ])
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-[#304b3d] hover:bg-[#24392e] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#2B2623] hover:bg-[#171412] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>{isFa ? 'افزودن سایز و قیمت جدید' : 'Add Size Variant'}</span>
@@ -3253,7 +3391,7 @@ export function SellerPanel({
                       </div>
 
                       {singleSizeVariants.length === 0 ? (
-                        <p className="text-[11px] text-[#4c5e56]">
+                        <p className="text-[11px] text-[#6E675F]">
                           {isFa
                             ? 'می‌توانید اندازه‌های مختلف اثر و قیمت هر اندازه را اضافه کنید.'
                             : 'This category supports multiple size/price variants. Click above to add rows.'}
@@ -3263,10 +3401,10 @@ export function SellerPanel({
                           {singleSizeVariants.map((variant, idx) => (
                             <div
                               key={variant.id}
-                              className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-[#dce4db] bg-white p-2.5"
+                              className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end rounded-xl border border-[#E2DBD0] bg-white p-2.5"
                             >
                               <label className="sm:col-span-4 space-y-1 block">
-                                <span className="text-[10px] font-bold text-[#4c5e56]">
+                                <span className="text-[10px] font-bold text-[#6E675F]">
                                   {isFa ? 'نام اندازه (مثلاً ۵۰ × ۷۰ سانتی‌متر)' : 'Size Label'}
                                 </span>
                                 <input
@@ -3278,11 +3416,11 @@ export function SellerPanel({
                                     )
                                   }
                                   placeholder={isFa ? 'مثلاً ۵۰ × ۷۰ سانتی‌متر' : 'e.g. 50 × 70 cm'}
-                                  className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-xs text-[#25332d]"
+                                  className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-xs text-[#1C1B18]"
                                 />
                               </label>
                               <label className="sm:col-span-2 space-y-1 block">
-                                <span className="text-[10px] font-bold text-[#4c5e56]">
+                                <span className="text-[10px] font-bold text-[#6E675F]">
                                   {isFa ? 'عرض (cm)' : 'W (cm)'}
                                 </span>
                                 <input
@@ -3296,11 +3434,11 @@ export function SellerPanel({
                                       )
                                     )
                                   }
-                                  className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-xs text-[#25332d] tabular-nums"
+                                  className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-xs text-[#1C1B18] tabular-nums"
                                 />
                               </label>
                               <label className="sm:col-span-2 space-y-1 block">
-                                <span className="text-[10px] font-bold text-[#4c5e56]">
+                                <span className="text-[10px] font-bold text-[#6E675F]">
                                   {isFa ? 'طول (cm)' : 'H (cm)'}
                                 </span>
                                 <input
@@ -3314,11 +3452,11 @@ export function SellerPanel({
                                       )
                                     )
                                   }
-                                  className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2 text-xs text-[#25332d] tabular-nums"
+                                  className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2 text-xs text-[#1C1B18] tabular-nums"
                                 />
                               </label>
                               <label className="sm:col-span-3 space-y-1 block">
-                                <span className="text-[10px] font-bold text-[#4c5e56]">
+                                <span className="text-[10px] font-bold text-[#6E675F]">
                                   {isFa ? 'قیمت (تومان)' : 'Price'}
                                 </span>
                                 <input
@@ -3333,7 +3471,7 @@ export function SellerPanel({
                                       )
                                     );
                                   }}
-                                  className="w-full min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-xs text-[#25332d] tabular-nums"
+                                  className="w-full min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-xs text-[#1C1B18] tabular-nums"
                                 />
                               </label>
                               <div className="sm:col-span-1 flex justify-end">
@@ -3341,7 +3479,7 @@ export function SellerPanel({
                                   type="button"
                                   onClick={() => setSingleSizeVariants((prev) => prev.filter((_, i) => i !== idx))}
                                   title={isFa ? 'حذف سایز' : 'Remove size'}
-                                  className="p-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                  className="p-2 rounded-lg bg-[#FAEAEA] text-[#9E3333] hover:bg-[#9E3333]/15 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -3354,30 +3492,30 @@ export function SellerPanel({
                   )}
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-[#4c5e56]">
+                    <label className="text-xs font-bold text-[#6E675F]">
                       {isFa ? 'تصویر اثر' : 'Design Image'}
                     </label>
                     <div
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-[#bdd1c3] hover:border-[#304b3d] rounded-2xl p-5 text-center cursor-pointer bg-[#f7f6f2] transition-colors space-y-2 relative"
+                      className="border-2 border-dashed border-[#E2DBD0] hover:border-[#9C7A54] rounded-2xl p-5 text-center cursor-pointer bg-[#F7F4EE] transition-colors space-y-2 relative"
                     >
                       {uploadedImage ? (
                         <div className="space-y-2">
-                          <div className="relative aspect-video max-h-56 mx-auto rounded-xl overflow-hidden border border-[#dce4db]">
-                            <img src={uploadedImage} alt="Preview" className="w-full h-full object-cover" />
+                          <div className="relative aspect-video max-h-56 mx-auto rounded-xl overflow-hidden border border-[#E2DBD0]">
+                            <img src={uploadedImage} alt="Preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/35 flex items-center justify-center text-xs font-bold text-white opacity-0 hover:opacity-100 transition-opacity">
                               {isFa ? 'تغییر تصویر' : 'Change Image'}
                             </div>
                           </div>
                           {selectedFile && (
-                            <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#4c5e56] tabular-nums">
+                            <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#6E675F] tabular-nums">
                               <span>{selectedFile.name}</span>
                               <span>·</span>
                               <span>{formatFileSize(selectedFile.size)}</span>
                               {selectedFile.size > maxImageSizeBytes && (
-                                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">
+                                <span className="px-2 py-0.5 rounded-md bg-[#FAF1E2] text-[#A66E24] font-bold">
                                   {isFa
                                     ? `بزرگ‌تر از ${maxImageSizeMb}MB (فشرده‌سازی خودکار هنگام ثبت)`
                                     : `Exceeds ${maxImageSizeMb}MB (auto-compressed on submit)`}
@@ -3388,8 +3526,8 @@ export function SellerPanel({
                         </div>
                       ) : (
                         <>
-                          <Upload className="w-7 h-7 text-[#526e5c] mx-auto" />
-                          <p className="text-xs text-[#4c5e56]">
+                          <Upload className="w-7 h-7 text-[#6E675F] mx-auto" />
+                          <p className="text-xs text-[#6E675F]">
                             {isFa ? 'تصویر اثر را بکشید یا برای انتخاب کلیک کنید.' : 'Drag & drop or click to choose image.'}
                           </p>
                         </>
@@ -3404,8 +3542,8 @@ export function SellerPanel({
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] space-y-2">
-                    <span className="text-xs font-bold text-[#25332d] block">
+                  <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-2">
+                    <span className="text-xs font-bold text-[#1C1B18] block">
                       {isFa ? 'انتخاب برچسب‌های متریال و سبک:' : 'Select style hashtags:'}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -3424,8 +3562,8 @@ export function SellerPanel({
                             }}
                             className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                               isSelected
-                                ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                : 'bg-white text-[#4c5e56] border-[#dce4db] hover:text-[#25332d]'
+                                ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                : 'bg-white text-[#6E675F] border-[#E2DBD0] hover:text-[#1C1B18]'
                             }`}
                           >
                             #{tagVal}
@@ -3437,8 +3575,12 @@ export function SellerPanel({
 
                   <button
                     type="submit"
-                    disabled={submitting || (!selectedFile && !imageUrl) || remainingSlots <= 0}
-                    className="w-full min-h-11 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer tabular-nums"
+                    disabled={
+                      submitting ||
+                      (!selectedFile && !imageUrl) ||
+                      remainingSlots <= 0
+                    }
+                    className="w-full min-h-11 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer tabular-nums"
                   >
                     {submitting ? (
                       <span>
@@ -3454,13 +3596,14 @@ export function SellerPanel({
                     )}
                   </button>
                 </form>
+                )
               )}
 
               {uploadMode === 'bulk' && (
                 <div className="space-y-4">
                   {/* Quota status notice before/during bulk upload */}
                   {remainingSlots <= 0 ? (
-                    <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 space-y-1">
+                    <div className="rounded-2xl border border-[#9E3333]/30 bg-[#FAEAEA] p-4 text-xs text-[#9E3333] space-y-1">
                       <div className="font-black flex items-center gap-1.5">
                         <AlertTriangle className="w-4 h-4 shrink-0" />
                         <span>
@@ -3476,15 +3619,15 @@ export function SellerPanel({
                       </p>
                     </div>
                   ) : remainingSlots < 10 ? (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                    <div className="rounded-2xl border border-[#A66E24]/30 bg-[#FAF1E2] p-3.5 text-xs text-[#7A4E16] flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#A66E24]" />
                       <div className="space-y-0.5 tabular-nums">
                         <div className="font-bold">
                           {isFa
-                            ? `از سقف ${uploadLimit} اثر شما، تاکنون ${sellerProducts.length} اثر ثبت شده و تنها ${remainingSlots} ظرفیت باقی مانده است.`
-                            : `${sellerProducts.length} of ${uploadLimit} artworks used; ${remainingSlots} slot(s) remaining.`}
+                            ? `از سقف ${sellerQuota.regularLimit} اثر عادی شما، تاکنون ${sellerQuota.regularCount} اثر ثبت شده و تنها ${remainingSlots} ظرفیت باقی مانده است.`
+                            : `${sellerQuota.regularCount} of ${sellerQuota.regularLimit} regular artworks used; ${remainingSlots} slot(s) remaining.`}
                         </div>
-                        <div className="text-[11px] text-amber-800">
+                        <div className="text-[11px] text-[#A66E24]">
                           {isFa
                             ? `در این ثبت گروهی حداکثر ${maxBulkAllowed} تصویر قابل انتخاب است. برای ظرفیت بیشتر از ادمین درخواست افزایش سقف دهید.`
                             : `Up to ${maxBulkAllowed} images can be added in this batch. Contact Admin to request a higher limit.`}
@@ -3494,38 +3637,54 @@ export function SellerPanel({
                   ) : null}
 
                   {/* Shared top controls: Category & Collection */}
-                  <div className="rounded-2xl border border-[#dce4db] bg-[#f7f6f2] p-4 space-y-3">
-                    <div className="text-xs font-black text-[#25332d]">
+                  <div className="rounded-2xl border border-[#E2DBD0] bg-[#F7F4EE] p-4 space-y-3">
+                    <div className="text-xs font-black text-[#1C1B18]">
                       {isFa ? 'تنظیمات مشترک لیست گروهی' : 'Shared Bulk Settings'}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <label className="block space-y-1">
-                        <span className="text-xs font-bold text-[#4c5e56]">
+                        <span className="text-xs font-bold text-[#6E675F]">
                           {isFa ? 'دسته‌بندی مشترک همه ردیف‌ها *' : 'Shared Category *'}
                         </span>
                         <select
                           value={bulkSharedCategory}
                           onChange={(e) => handleBulkSharedCategoryChange(e.target.value as ProductType)}
-                          disabled={submitting}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 py-2 text-xs font-bold text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                          disabled={submitting || bulkAllowedCategoryDefs.length === 0}
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 py-2 text-xs font-bold text-[#1C1B18] focus:outline-none focus:border-[#2B2623]"
                         >
-                          {allowedCategoryDefs.map((catDef) => (
+                          {bulkAllowedCategoryDefs.map((catDef) => (
                             <option key={catDef.slug} value={catDef.slug}>
                               {isFa ? catDef.nameFa : catDef.nameEn}
                             </option>
                           ))}
                         </select>
+                        {(allowedCategoryDefs.some((c) => resolveBaseType(c.slug, categories) === 'sculpture') || Boolean(user?.sculptureArEnabled)) && (
+                          <span className="text-[11px] text-[#6E675F] flex flex-wrap items-center gap-1.5 pt-1">
+                            <span>
+                              {isFa
+                                ? 'توجه: آثار مجسمه به دلیل نیاز به فایل .glb در بخش اختصاصی آپلود می‌شوند:'
+                                : 'Note: Sculptures require a .glb 3D file and are uploaded in the dedicated section:'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setCatalogSubTab('sculpture-upload')}
+                              className="font-bold text-[#9C7A54] hover:underline cursor-pointer"
+                            >
+                              {isFa ? 'رفتن به آپلود مجسمه' : 'Go to Upload Sculpture'}
+                            </button>
+                          </span>
+                        )}
                       </label>
 
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#4c5e56]">
+                          <span className="text-xs font-bold text-[#6E675F]">
                             {isFa ? 'کالکشن مشترک گالری (اختیاری)' : 'Shared Gallery Collection (optional)'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setCatalogSubTab('collections')}
-                            className="text-[11px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                           >
                             {isFa ? '+ مدیریت کالکشن‌ها' : '+ Manage'}
                           </button>
@@ -3534,7 +3693,7 @@ export function SellerPanel({
                           value={bulkSharedCollectionId}
                           onChange={(e) => setBulkSharedCollectionId(e.target.value)}
                           disabled={submitting}
-                          className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-white px-3 py-2 text-xs font-bold text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                          className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3 py-2 text-xs font-bold text-[#1C1B18] focus:outline-none focus:border-[#2B2623]"
                         >
                           <option value="">{isFa ? 'بدون کالکشن' : 'No Collection'}</option>
                           {myCollections.map((col) => (
@@ -3547,33 +3706,33 @@ export function SellerPanel({
                     </div>
 
                     {/* Bulk vs Individual Hashtagging Question & Controls */}
-                    <div className="rounded-xl border border-[#dce4db] bg-white p-3.5 space-y-3">
+                    <div className="rounded-xl border border-[#E2DBD0] bg-white p-3.5 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="space-y-0.5">
-                          <div className="text-xs font-black text-[#25332d] flex items-center gap-1.5">
-                            <Hash className="w-3.5 h-3.5 text-[#304b3d]" />
+                          <div className="text-xs font-black text-[#1C1B18] flex items-center gap-1.5">
+                            <Hash className="w-3.5 h-3.5 text-[#9C7A54]" />
                             <span>
                               {isFa
                                 ? 'روش هشتگ‌گذاری این لیست چگونه باشد؟'
                                 : 'How should hashtags be applied to this batch?'}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#64756d]">
+                          <p className="text-[11px] text-[#6E675F]">
                             {isFa
                               ? 'می‌توانید برای کل لیست ۱۰تایی یک مجموعه هشتگ یکسان ثبت کنید یا برای هر اثر به صورت تکی و فردی هشتگ بزنید.'
                               : 'Apply the same hashtags across all rows, or customize hashtags individually per artwork.'}
                           </p>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] p-1 shrink-0">
+                        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] p-1 shrink-0">
                           <button
                             type="button"
                             disabled={submitting}
                             onClick={() => handleBulkHashtagModeChange('shared')}
                             className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                               bulkHashtagMode === 'shared'
-                                ? 'bg-[#304b3d] text-white'
-                                : 'text-[#4c5e56] hover:text-[#25332d]'
+                                ? 'bg-[#2B2623] text-white'
+                                : 'text-[#6E675F] hover:text-[#1C1B18]'
                             }`}
                           >
                             {isFa ? 'همه یکسان (مشترک)' : 'Same for All'}
@@ -3584,8 +3743,8 @@ export function SellerPanel({
                             onClick={() => handleBulkHashtagModeChange('individual')}
                             className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                               bulkHashtagMode === 'individual'
-                                ? 'bg-[#304b3d] text-white'
-                                : 'text-[#4c5e56] hover:text-[#25332d]'
+                                ? 'bg-[#2B2623] text-white'
+                                : 'text-[#6E675F] hover:text-[#1C1B18]'
                             }`}
                           >
                             {isFa ? 'تکی و فردی (هر ردیف جدا)' : 'Individual per Row'}
@@ -3594,7 +3753,7 @@ export function SellerPanel({
                       </div>
 
                       {bulkHashtagMode === 'shared' ? (
-                        <div className="space-y-2.5 pt-1 border-t border-[#eceee9]">
+                        <div className="space-y-2.5 pt-1 border-t border-[#E2DBD0]">
                           <div className="flex flex-wrap gap-1.5">
                             {bulkSuggestedTags.map((tag, idx) => {
                               const tagVal = resolveHashtagLabel(tag);
@@ -3616,8 +3775,8 @@ export function SellerPanel({
                                   }
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                                     isSelected
-                                      ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                      : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                                      ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                      : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                                   }`}
                                 >
                                   #{tagVal}
@@ -3639,7 +3798,7 @@ export function SellerPanel({
                                   onClick={() =>
                                     handleBulkSharedTagsUpdate((prev) => prev.filter((t) => t !== custom))
                                   }
-                                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-[#304b3d] text-white border-[#304b3d] flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-[#2B2623] text-white border-[#2B2623] flex items-center gap-1 cursor-pointer"
                                 >
                                   <span>#{custom}</span>
                                   <X className="w-3 h-3" />
@@ -3666,7 +3825,7 @@ export function SellerPanel({
                               placeholder={
                                 isFa ? 'افزودن هشتگ دلخواه برای کل لیست (با ویرگول)...' : 'Add custom shared hashtag...'
                               }
-                              className="flex-1 min-w-52 min-h-9 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-3 text-xs text-[#25332d]"
+                              className="flex-1 min-w-52 min-h-9 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-3 text-xs text-[#1C1B18]"
                             />
                             <button
                               type="button"
@@ -3678,14 +3837,14 @@ export function SellerPanel({
                                   setBulkSharedTagInput('');
                                 }
                               }}
-                              className="px-3 min-h-9 rounded-lg border border-[#dce4db] bg-white hover:border-[#304b3d] text-xs font-bold text-[#304b3d] cursor-pointer disabled:opacity-40"
+                              className="px-3 min-h-9 rounded-lg border border-[#E2DBD0] bg-white hover:border-[#9C7A54] text-xs font-bold text-[#9C7A54] cursor-pointer disabled:opacity-40"
                             >
                               {isFa ? '+ افزودن به همه' : '+ Add to All'}
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="pt-1 border-t border-[#eceee9] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4c5e56]">
+                        <div className="pt-1 border-t border-[#E2DBD0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E675F]">
                           <span>
                             {isFa
                               ? 'حالت هشتگ‌گذاری تکی فعال است؛ در بخش هشتگ زیر هر ردیف می‌توانید هشتگ‌های اختصاصی همان اثر را انتخاب یا تایپ کنید.'
@@ -3696,7 +3855,7 @@ export function SellerPanel({
                               type="button"
                               disabled={submitting}
                               onClick={() => handleCopyTagsToAllRows(bulkSharedTags)}
-                              className="font-bold text-[#304b3d] hover:underline cursor-pointer"
+                              className="font-bold text-[#9C7A54] hover:underline cursor-pointer"
                             >
                               {isFa ? 'بازنشانی همه به هشتگ‌های پایه دسته' : 'Reset pending rows to category defaults'}
                             </button>
@@ -3731,17 +3890,17 @@ export function SellerPanel({
                       }}
                       className={`border-2 border-dashed rounded-2xl p-10 text-center space-y-2 transition-colors ${
                         remainingSlots > 0
-                          ? 'border-[#bdd1c3] hover:border-[#304b3d] cursor-pointer bg-[#f7f6f2]'
-                          : 'border-rose-200 bg-rose-50/40 opacity-60 cursor-not-allowed'
+                          ? 'border-[#E2DBD0] hover:border-[#9C7A54] cursor-pointer bg-[#F7F4EE]'
+                          : 'border-[#9E3333]/30 bg-[#FAEAEA]/55 opacity-60 cursor-not-allowed'
                       }`}
                     >
-                      <Layers className="w-9 h-9 text-[#304b3d] mx-auto" />
-                      <h4 className="text-sm font-black text-[#25332d] tabular-nums">
+                      <Layers className="w-9 h-9 text-[#9C7A54] mx-auto" />
+                      <h4 className="text-sm font-black text-[#1C1B18] tabular-nums">
                         {isFa
                           ? `انتخاب همزمان تا ${maxBulkAllowed} تصویر اثر`
                           : `Select up to ${maxBulkAllowed} artwork images`}
                       </h4>
-                      <p className="text-xs text-[#64756d]">
+                      <p className="text-xs text-[#6E675F]">
                         {isFa
                           ? 'تمام تصاویر به‌صورت یک لیست یکپارچه نمایش داده می‌شوند؛ تصاویر حجیم هنگام ثبت خودکار فشرده می‌شوند.'
                           : 'All selected images appear in one simultaneous list; oversized images are auto-compressed on submit.'}
@@ -3787,14 +3946,14 @@ export function SellerPanel({
                         return (
                           <>
                             {/* Toolbar */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce4db] bg-white px-3.5 py-2.5 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2DBD0] bg-white px-3.5 py-2.5 text-xs">
                               <div className="flex flex-wrap items-center gap-2.5">
-                                <span className="font-black text-[#304b3d] tabular-nums">
+                                <span className="font-black text-[#9C7A54] tabular-nums">
                                   {isFa
                                     ? `${completedCount} از ${bulkRows.length} اثر آپلود کامل شد (${totalBatchPct}٪)`
                                     : `${completedCount} of ${bulkRows.length} completed (${totalBatchPct}%)`}
                                 </span>
-                                <span className="text-[11px] text-[#64756d]">
+                                <span className="text-[11px] text-[#6E675F]">
                                   {isFa ? '(برای بزرگ‌نمایی روی تصویر هر ردیف کلیک کنید)' : '(Click any thumbnail to zoom)'}
                                 </span>
                               </div>
@@ -3805,7 +3964,7 @@ export function SellerPanel({
                                     type="button"
                                     onClick={handleFixDuplicateBulkTitles}
                                     disabled={submitting}
-                                    className="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-800 cursor-pointer disabled:opacity-50"
+                                    className="px-2.5 py-1.5 rounded-lg border border-[#A66E24]/35 bg-[#FAF1E2] hover:bg-[#EFE5D8] text-[11px] font-bold text-[#A66E24] cursor-pointer disabled:opacity-50"
                                   >
                                     {isFa ? `اصلاح خودکار نام‌های تکراری (${duplicateRowIds.size})` : `Fix Duplicate Names (${duplicateRowIds.size})`}
                                   </button>
@@ -3815,7 +3974,7 @@ export function SellerPanel({
                                     type="button"
                                     onClick={handleApplyFirstRowDefaultsToAll}
                                     disabled={submitting}
-                                    className="px-2.5 py-1.5 rounded-lg border border-[#dce4db] bg-[#f7f6f2] hover:bg-[#edf5ef] text-[11px] font-bold text-[#304b3d] cursor-pointer disabled:opacity-50"
+                                    className="px-2.5 py-1.5 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] hover:bg-[#EFE5D8] text-[11px] font-bold text-[#9C7A54] cursor-pointer disabled:opacity-50"
                                   >
                                     {isFa ? 'کپی قیمت و متریال ردیف ۱ به همه' : 'Copy Row 1 Price & Material'}
                                   </button>
@@ -3824,7 +3983,7 @@ export function SellerPanel({
                                   <button
                                     type="button"
                                     onClick={handleClearCompletedBulkRows}
-                                    className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-lg border border-[#2F684E]/30 bg-[#E8F2EC] text-[11px] font-bold text-[#2F684E] hover:bg-[#2F684E]/15 cursor-pointer"
                                   >
                                     {isFa ? 'حذف ردیف‌های کامل‌شده' : 'Clear Completed'}
                                   </button>
@@ -3834,7 +3993,7 @@ export function SellerPanel({
                                     type="button"
                                     onClick={() => bulkFileInputRef.current?.click()}
                                     disabled={submitting}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#edf5ef] border border-[#bdd1c3] text-[11px] font-bold text-[#285e3c] hover:bg-[#dfeee4] flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                    className="px-2.5 py-1.5 rounded-lg bg-[#EFE5D8] border border-[#E2DBD0] text-[11px] font-bold text-[#2F684E] hover:bg-[#EFE5D8] flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                   >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>{isFa ? 'افزودن تصویر' : 'Add Images'}</span>
@@ -3844,7 +4003,7 @@ export function SellerPanel({
                                   type="button"
                                   onClick={clearBulkRows}
                                   disabled={submitting}
-                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-rose-50 cursor-pointer disabled:opacity-50"
+                                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#9E3333] hover:bg-[#FAEAEA] cursor-pointer disabled:opacity-50"
                                 >
                                   {isFa ? 'پاک‌سازی لیست' : 'Clear All'}
                                 </button>
@@ -3867,12 +4026,12 @@ export function SellerPanel({
                                     key={row.id}
                                     className={`rounded-2xl border p-3.5 space-y-3 transition-colors ${
                                       isCompleted
-                                        ? 'border-emerald-300 bg-emerald-50/45'
+                                        ? 'border-[#2F684E]/35 bg-[#E8F2EC]/60'
                                         : isError
-                                        ? 'border-rose-300 bg-rose-50/50'
+                                        ? 'border-[#9E3333]/35 bg-[#FAEAEA]/60'
                                         : isUploading
-                                        ? 'border-[#304b3d] bg-white shadow-xs'
-                                        : 'border-[#dce4db] bg-[#f7f6f2]'
+                                        ? 'border-[#2B2623] bg-white shadow-xs'
+                                        : 'border-[#E2DBD0] bg-[#F7F4EE]'
                                     }`}
                                   >
                                     <div className="flex items-start justify-between gap-3">
@@ -3881,11 +4040,12 @@ export function SellerPanel({
                                           type="button"
                                           onClick={() => setBulkPreviewRowId(row.id)}
                                           title={isFa ? 'بزرگ‌نمایی و بررسی تصویر پیش از ثبت' : 'Click to enlarge preview'}
-                                          className="group relative w-20 h-20 rounded-xl overflow-hidden border border-[#dce4db] bg-white shrink-0 cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#304b3d]"
+                                          className="group relative w-20 h-20 rounded-xl overflow-hidden border border-[#E2DBD0] bg-white shrink-0 cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#2B2623]"
                                         >
                                           <img
                                             src={row.previewUrl}
                                             alt={row.titleFa || `Row ${index + 1}`}
+                                            referrerPolicy="no-referrer"
                                             className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                                           />
                                           <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-black text-white tabular-nums">
@@ -3896,25 +4056,25 @@ export function SellerPanel({
                                           </span>
                                         </button>
                                         <div className="min-w-0 space-y-1">
-                                          <div className="text-xs font-bold text-[#25332d] truncate" dir="ltr">
+                                          <div className="text-xs font-bold text-[#1C1B18] truncate" dir="ltr">
                                             {row.file.name}
                                           </div>
-                                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#64756d] tabular-nums">
+                                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E675F] tabular-nums">
                                             <span>{formatFileSize(row.file.size)}</span>
                                             {isOversized && (
-                                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
+                                              <span className="px-1.5 py-0.5 rounded bg-[#FAF1E2] text-[#A66E24] font-bold">
                                                 {isFa ? 'فشرده‌سازی خودکار' : 'Auto-compress'}
                                               </span>
                                             )}
                                             {isDuplicateTitle && (
-                                              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
+                                              <span className="px-1.5 py-0.5 rounded bg-[#FAEAEA] text-[#9E3333] font-bold">
                                                 {isFa ? 'نام تکراری در گالری/لیست' : 'Duplicate Title'}
                                               </span>
                                             )}
                                             <button
                                               type="button"
                                               onClick={() => setBulkPreviewRowId(row.id)}
-                                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#dce4db] text-[#304b3d] font-bold hover:border-[#304b3d] cursor-pointer"
+                                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E2DBD0] text-[#9C7A54] font-bold hover:border-[#9C7A54] cursor-pointer"
                                             >
                                               <ZoomIn className="w-3 h-3" />
                                               <span>{isFa ? 'بزرگ‌نمایی تصویر' : 'Zoom'}</span>
@@ -3927,7 +4087,7 @@ export function SellerPanel({
                                         type="button"
                                         onClick={() => removeBulkRow(row.id)}
                                         disabled={submitting}
-                                        className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100/70 transition-colors cursor-pointer disabled:opacity-40"
+                                        className="p-1.5 rounded-lg text-[#9E3333] hover:bg-[#9E3333]/15 transition-colors cursor-pointer disabled:opacity-40"
                                         title={isFa ? 'حذف ردیف' : 'Remove row'}
                                       >
                                         <Trash2 className="w-4 h-4" />
@@ -3937,14 +4097,14 @@ export function SellerPanel({
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                       <div className="space-y-1">
                                         <div className="flex items-center justify-between">
-                                          <label className="text-[11px] font-bold text-[#4c5e56]">
+                                          <label className="text-[11px] font-bold text-[#6E675F]">
                                             {isFa ? 'عنوان فارسی *' : 'Persian Title *'}
                                           </label>
                                           <button
                                             type="button"
                                             onClick={() => handleTranslateBulkRowField(row.id, row.titleFa, 'en')}
                                             disabled={isTranslatingThisRow || !row.titleFa.trim() || lockRowInputs}
-                                            className="text-[11px] font-bold text-[#304b3d] hover:underline disabled:opacity-40 cursor-pointer"
+                                            className="text-[11px] font-bold text-[#9C7A54] hover:underline disabled:opacity-40 cursor-pointer"
                                           >
                                             {isTranslatingThisRow ? '...' : isFa ? 'ترجمه به انگلیسی' : 'To EN'}
                                           </button>
@@ -3955,20 +4115,20 @@ export function SellerPanel({
                                           disabled={lockRowInputs}
                                           onChange={(e) => updateBulkRow(row.id, { titleFa: e.target.value })}
                                           placeholder={isFa ? 'مثال: طرح مدرن شماره ۱' : 'Persian artwork title'}
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs text-[#25332d] disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs text-[#1C1B18] disabled:opacity-65"
                                         />
                                       </div>
 
                                       <div className="space-y-1">
                                         <div className="flex items-center justify-between">
-                                          <label className="text-[11px] font-bold text-[#4c5e56]">
+                                          <label className="text-[11px] font-bold text-[#6E675F]">
                                             {isFa ? 'عنوان انگلیسی (لاتین) *' : 'English Title (Latin) *'}
                                           </label>
                                           <button
                                             type="button"
                                             onClick={() => handleTranslateBulkRowField(row.id, row.titleEn, 'fa')}
                                             disabled={isTranslatingThisRow || !row.titleEn.trim() || lockRowInputs}
-                                            className="text-[11px] font-bold text-[#304b3d] hover:underline disabled:opacity-40 cursor-pointer"
+                                            className="text-[11px] font-bold text-[#9C7A54] hover:underline disabled:opacity-40 cursor-pointer"
                                           >
                                             {isTranslatingThisRow ? '...' : isFa ? 'ترجمه به فارسی' : 'To FA'}
                                           </button>
@@ -3980,7 +4140,7 @@ export function SellerPanel({
                                           disabled={lockRowInputs}
                                           onChange={(e) => updateBulkRow(row.id, { titleEn: e.target.value })}
                                           placeholder="e.g. Modern Design 1"
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs text-[#25332d] disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs text-[#1C1B18] disabled:opacity-65"
                                         />
                                       </div>
                                     </div>
@@ -3991,12 +4151,12 @@ export function SellerPanel({
                                       disabled={lockRowInputs}
                                       onChange={(e) => updateBulkRow(row.id, { descriptionFa: e.target.value })}
                                       placeholder={isFa ? 'توضیحات کوتاه اثر (اختیاری)' : 'Short artwork description (optional)'}
-                                      className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs text-[#25332d] disabled:opacity-65"
+                                      className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs text-[#1C1B18] disabled:opacity-65"
                                     />
 
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                                       <label className="space-y-1 block">
-                                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                                        <span className="text-[11px] font-bold text-[#6E675F]">
                                           {resolveProductOrderingRules(
                                             { categorySlug: bulkSharedCategory, category: resolveBaseType(bulkSharedCategory, categories) as ProductType },
                                             categories
@@ -4014,19 +4174,19 @@ export function SellerPanel({
                                           disabled={lockRowInputs}
                                           onChange={(e) => updateBulkRow(row.id, { price: priceDigits(e.target.value) })}
                                           placeholder="0"
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs text-[#25332d] tabular-nums disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs text-[#1C1B18] tabular-nums disabled:opacity-65"
                                         />
                                       </label>
 
                                       <label className="space-y-1 block">
-                                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                                        <span className="text-[11px] font-bold text-[#6E675F]">
                                           {isFa ? 'متریال' : 'Material'}
                                         </span>
                                         <select
                                           value={row.material}
                                           disabled={lockRowInputs}
                                           onChange={(e) => updateBulkRow(row.id, { material: e.target.value })}
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-2.5 py-1.5 text-xs font-bold text-[#25332d] disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#1C1B18] disabled:opacity-65"
                                         >
                                           {getMaterialsForCategory(bulkSharedCategory, categories).map((m) => (
                                             <option key={m.value} value={m.value}>
@@ -4037,7 +4197,7 @@ export function SellerPanel({
                                       </label>
 
                                       <label className="space-y-1 block">
-                                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                                        <span className="text-[11px] font-bold text-[#6E675F]">
                                           {isFa ? 'عرض (cm)' : 'Width (cm)'}
                                         </span>
                                         <input
@@ -4046,12 +4206,12 @@ export function SellerPanel({
                                           value={row.width}
                                           disabled={lockRowInputs}
                                           onChange={(e) => handleBulkRowWidthChange(row, e.target.value)}
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs font-bold text-[#25332d] tabular-nums disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs font-bold text-[#1C1B18] tabular-nums disabled:opacity-65"
                                         />
                                       </label>
 
                                       <label className="space-y-1 block">
-                                        <span className="text-[11px] font-bold text-[#4c5e56]">
+                                        <span className="text-[11px] font-bold text-[#6E675F]">
                                           {isFa ? 'ارتفاع (cm)' : 'Height (cm)'}
                                         </span>
                                         <input
@@ -4060,16 +4220,16 @@ export function SellerPanel({
                                           value={row.height}
                                           disabled={lockRowInputs}
                                           onChange={(e) => handleBulkRowHeightChange(row, e.target.value)}
-                                          className="w-full min-h-9 rounded-xl border border-[#dce4db] bg-white px-3 py-1.5 text-xs font-bold text-[#25332d] tabular-nums disabled:opacity-65"
+                                          className="w-full min-h-9 rounded-xl border border-[#E2DBD0] bg-white px-3 py-1.5 text-xs font-bold text-[#1C1B18] tabular-nums disabled:opacity-65"
                                         />
                                       </label>
                                     </div>
 
                                     {/* Per-Row Individual or Shared Hashtags */}
-                                    <div className="rounded-xl border border-[#dce4db]/80 bg-white/85 p-2.5 space-y-2">
+                                    <div className="rounded-xl border border-[#E2DBD0]/80 bg-white/85 p-2.5 space-y-2">
                                       <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span className="text-[11px] font-bold text-[#4c5e56] flex items-center gap-1">
-                                          <Hash className="w-3 h-3 text-[#304b3d]" />
+                                        <span className="text-[11px] font-bold text-[#6E675F] flex items-center gap-1">
+                                          <Hash className="w-3 h-3 text-[#9C7A54]" />
                                           <span>
                                             {bulkHashtagMode === 'individual'
                                               ? isFa
@@ -4085,7 +4245,7 @@ export function SellerPanel({
                                             type="button"
                                             disabled={lockRowInputs}
                                             onClick={() => setBulkHashtagMode('individual')}
-                                            className="text-[10px] font-bold text-[#304b3d] hover:underline cursor-pointer disabled:opacity-40"
+                                            className="text-[10px] font-bold text-[#9C7A54] hover:underline cursor-pointer disabled:opacity-40"
                                           >
                                             {isFa ? 'شخصی‌سازی تکی این ردیف' : 'Customize Individually'}
                                           </button>
@@ -4094,7 +4254,7 @@ export function SellerPanel({
                                             <button
                                               type="button"
                                               onClick={() => handleCopyTagsToAllRows(row.tags)}
-                                              className="text-[10px] font-bold text-[#304b3d] hover:underline cursor-pointer"
+                                              className="text-[10px] font-bold text-[#9C7A54] hover:underline cursor-pointer"
                                             >
                                               {isFa ? 'کپی این هشتگ‌ها به همه ردیف‌ها' : 'Apply row tags to all'}
                                             </button>
@@ -4108,13 +4268,13 @@ export function SellerPanel({
                                             bulkSharedTags.map((tag) => (
                                               <span
                                                 key={tag}
-                                                className="px-2 py-0.5 rounded-md bg-[#edf5ef] border border-[#bdd1c3] text-[10px] font-bold text-[#285e3c]"
+                                                className="px-2 py-0.5 rounded-md bg-[#EFE5D8] border border-[#E2DBD0] text-[10px] font-bold text-[#2F684E]"
                                               >
                                                 #{tag}
                                               </span>
                                             ))
                                           ) : (
-                                            <span className="text-[10px] text-[#84958c]">
+                                            <span className="text-[10px] text-[#8A8177]">
                                               {isFa ? 'بدون هشتگ مشترک (از تنظیمات بالا انتخاب کنید)' : 'No shared hashtags'}
                                             </span>
                                           )}
@@ -4155,8 +4315,8 @@ export function SellerPanel({
                                                         }}
                                                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
                                                           isSelected
-                                                            ? 'bg-[#304b3d] text-white border-[#304b3d]'
-                                                            : 'bg-[#f7f6f2] text-[#4c5e56] border-[#dce4db] hover:border-[#304b3d]'
+                                                            ? 'bg-[#2B2623] text-white border-[#2B2623]'
+                                                            : 'bg-[#F7F4EE] text-[#6E675F] border-[#E2DBD0] hover:border-[#9C7A54]'
                                                         }`}
                                                       >
                                                         #{tagVal}
@@ -4173,7 +4333,7 @@ export function SellerPanel({
                                                           tags: row.tags.filter((t) => t !== custom),
                                                         })
                                                       }
-                                                      className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-[#304b3d] text-white border-[#304b3d] flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                                      className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-[#2B2623] text-white border-[#2B2623] flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                                     >
                                                       <span>#{custom}</span>
                                                       {!lockRowInputs && <X className="w-2.5 h-2.5" />}
@@ -4210,7 +4370,7 @@ export function SellerPanel({
                                                 placeholder={
                                                   isFa ? 'افزودن هشتگ اختصاصی برای این ردیف...' : 'Add custom tag...'
                                                 }
-                                                className="flex-1 min-h-8 rounded-lg border border-[#dce4db] bg-[#f7f6f2] px-2.5 text-[11px] text-[#25332d]"
+                                                className="flex-1 min-h-8 rounded-lg border border-[#E2DBD0] bg-[#F7F4EE] px-2.5 text-[11px] text-[#1C1B18]"
                                               />
                                               <button
                                                 type="button"
@@ -4224,7 +4384,7 @@ export function SellerPanel({
                                                     setBulkRowTagDrafts((prev) => ({ ...prev, [row.id]: '' }));
                                                   }
                                                 }}
-                                                className="px-2.5 min-h-8 rounded-lg border border-[#dce4db] bg-white hover:border-[#304b3d] text-[11px] font-bold text-[#304b3d] cursor-pointer disabled:opacity-40"
+                                                className="px-2.5 min-h-8 rounded-lg border border-[#E2DBD0] bg-white hover:border-[#9C7A54] text-[11px] font-bold text-[#9C7A54] cursor-pointer disabled:opacity-40"
                                               >
                                                 {isFa ? '+ افزودن' : '+ Add'}
                                               </button>
@@ -4236,17 +4396,17 @@ export function SellerPanel({
 
                                     {/* Per-Row Upload Progress & Completion Strip (Directly Below Each Product Row) */}
                                     {(isUploading || isCompleted || isError || submitting) && (
-                                      <div className="pt-2 border-t border-[#dce4db]/70 space-y-1.5">
+                                      <div className="pt-2 border-t border-[#E2DBD0]/70 space-y-1.5">
                                         <div className="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
                                           <span
                                             className={`flex items-center gap-1.5 ${
                                               isCompleted
-                                                ? 'text-emerald-700'
+                                                ? 'text-[#2F684E]'
                                                 : isError
-                                                ? 'text-rose-700'
+                                                ? 'text-[#9E3333]'
                                                 : isUploading
-                                                ? 'text-[#304b3d]'
-                                                : 'text-[#64756d]'
+                                                ? 'text-[#9C7A54]'
+                                                : 'text-[#6E675F]'
                                             }`}
                                           >
                                             {isCompleted ? (
@@ -4277,10 +4437,10 @@ export function SellerPanel({
                                           <span
                                             className={`font-black ${
                                               isCompleted
-                                                ? 'text-emerald-700'
+                                                ? 'text-[#2F684E]'
                                                 : isError
-                                                ? 'text-rose-700'
-                                                : 'text-[#304b3d]'
+                                                ? 'text-[#9E3333]'
+                                                : 'text-[#9C7A54]'
                                             }`}
                                           >
                                             {isCompleted
@@ -4293,14 +4453,14 @@ export function SellerPanel({
                                           </span>
                                         </div>
 
-                                        <div className="w-full h-2 rounded-full bg-[#e3eae1] overflow-hidden">
+                                        <div className="w-full h-2 rounded-full bg-[#E2DBD0] overflow-hidden">
                                           <div
                                             className={`h-full transition-all duration-200 ${
                                               isCompleted
-                                                ? 'bg-emerald-600'
+                                                ? 'bg-[#2F684E]'
                                                 : isError
-                                                ? 'bg-rose-600'
-                                                : 'bg-[#304b3d]'
+                                                ? 'bg-[#9E3333]'
+                                                : 'bg-[#2B2623]'
                                             }`}
                                             style={{ width: `${isCompleted ? 100 : Math.max(isUploading ? 6 : 0, row.progress)}%` }}
                                           />
@@ -4320,8 +4480,8 @@ export function SellerPanel({
                                 disabled={submitting || pendingCount === 0 || remainingSlots <= 0}
                                 className={`w-full min-h-12 rounded-xl text-white font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer tabular-nums ${
                                   hasErrors
-                                    ? 'bg-amber-600 hover:bg-amber-700'
-                                    : 'bg-[#304b3d] hover:bg-[#24392e]'
+                                    ? 'bg-[#A66E24] hover:bg-[#8A5A1C]'
+                                    : 'bg-[#2B2623] hover:bg-[#171412]'
                                 }`}
                               >
                                 {bulkSubmitProgress ? (
@@ -4351,8 +4511,8 @@ export function SellerPanel({
                                 )}
                               </button>
                             ) : (
-                              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-center gap-2 text-xs font-black text-emerald-800">
+                              <div className="rounded-xl border border-[#2F684E]/30 bg-[#E8F2EC] p-4 flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-2 text-xs font-black text-[#2F684E]">
                                   <CheckCircle2 className="w-5 h-5 shrink-0" />
                                   <span>
                                     {isFa
@@ -4364,14 +4524,14 @@ export function SellerPanel({
                                   <button
                                     type="button"
                                     onClick={clearBulkRows}
-                                    className="px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-[#2F684E]/35 bg-white text-xs font-bold text-[#2F684E] hover:bg-[#2F684E]/15 cursor-pointer"
                                   >
                                     {isFa ? 'شروع دسته جدید' : 'Start New Batch'}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setCatalogSubTab('products')}
-                                    className="px-4 py-1.5 rounded-lg bg-[#304b3d] text-white text-xs font-bold hover:bg-[#24392e] cursor-pointer"
+                                    className="px-4 py-1.5 rounded-lg bg-[#2B2623] text-white text-xs font-bold hover:bg-[#171412] cursor-pointer"
                                   >
                                     {isFa ? 'مشاهده آثار گالری' : 'Go to My Artworks'}
                                   </button>
@@ -4396,12 +4556,12 @@ export function SellerPanel({
       {activeSection === 'comms' && (
         <div className="space-y-5">
           {/* Sub-navigation inside Section 2 */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#dce4db] bg-white p-2 w-full sm:w-fit">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#E2DBD0] bg-white p-2 w-full sm:w-fit">
             <button
               type="button"
               onClick={() => setCommsSubTab('brand')}
               className={`min-h-9 px-4 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                commsSubTab === 'brand' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                commsSubTab === 'brand' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
               <Building2 className="w-4 h-4" />
@@ -4412,12 +4572,12 @@ export function SellerPanel({
               type="button"
               onClick={() => setCommsSubTab('chat')}
               className={`min-h-9 px-4 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums ${
-                commsSubTab === 'chat' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                commsSubTab === 'chat' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
               <MessageSquare className="w-4 h-4" />
               <span>
-                {isFa ? 'گفتگو با مشتریان و اطلاعیه‌ها' : 'Customer Chat & Notices'}
+                {isFa ? 'گفتگو با مجموعه‌داران و اطلاعیه‌ها' : 'Collector Chat & Notices'}
                 {unreadSellerChatCount + unreadBroadcastCount > 0 &&
                   ` (${unreadSellerChatCount + unreadBroadcastCount})`}
               </span>
@@ -4427,22 +4587,22 @@ export function SellerPanel({
               type="button"
               onClick={() => setCommsSubTab('reviews')}
               className={`min-h-9 px-4 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                commsSubTab === 'reviews' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                commsSubTab === 'reviews' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>{isFa ? 'نظرات خریداران گالری' : 'Gallery Reviews'}</span>
+              <span>{isFa ? 'دیدگاه‌های مجموعه‌داران گالری' : 'Gallery Reviews'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setCommsSubTab('questions')}
               className={`min-h-9 px-4 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                commsSubTab === 'questions' ? 'bg-[#304b3d] text-white' : 'text-[#4c5e56] hover:text-[#25332d]'
+                commsSubTab === 'questions' ? 'bg-[#2B2623] text-white' : 'text-[#6E675F] hover:text-[#1C1B18]'
               }`}
             >
               <HelpCircle className="w-4 h-4" />
-              <span>{isFa ? 'پرسش و پاسخ مشتریان' : 'Customer Q&A'}</span>
+              <span>{isFa ? 'پرسش و پاسخ مجموعه‌داران' : 'Collector Q&A'}</span>
             </button>
           </div>
 
@@ -4450,9 +4610,9 @@ export function SellerPanel({
           {commsSubTab === 'brand' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Current Registered Profile Summary */}
-              <div className="lg:col-span-5 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#eceee9] pb-3">
-                  <div className="flex items-center gap-2 text-[#304b3d]">
+              <div className="lg:col-span-5 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-3">
+                  <div className="flex items-center gap-2 text-[#9C7A54]">
                     <ShieldCheck className="w-4 h-4" />
                     <span className="text-xs font-black">{isFa ? 'کارت هویت رسمی گالری' : 'Official Gallery Identity'}</span>
                   </div>
@@ -4460,17 +4620,17 @@ export function SellerPanel({
                     <button
                       type="button"
                       onClick={handleCopyBrandLink}
-                      className="px-2.5 py-1 rounded-lg bg-[#f7f6f2] border border-[#dce4db] text-[11px] font-bold text-[#25332d] hover:bg-[#edf2eb] flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#E2DBD0] text-[11px] font-bold text-[#1C1B18] hover:bg-[#EFEAE0] flex items-center gap-1 cursor-pointer"
                     >
-                      {copiedBrandUrl ? <Check className="w-3 h-3 text-[#285e3c]" /> : <Copy className="w-3 h-3" />}
+                      {copiedBrandUrl ? <Check className="w-3 h-3 text-[#2F684E]" /> : <Copy className="w-3 h-3" />}
                       <span>{isFa ? 'کپی لینک' : 'Copy'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        if (user?.uid) window.location.assign(`/store/${encodeURIComponent(user.uid)}`);
+                        if (user?.uid) window.location.assign(storePath(user, allUserProfiles));
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#304b3d] text-[11px] font-bold text-white hover:bg-[#24392e] flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#2B2623] text-[11px] font-bold text-white hover:bg-[#171412] flex items-center gap-1 cursor-pointer"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>{isFa ? 'مشاهده گالری' : 'Visit'}</span>
@@ -4479,63 +4639,63 @@ export function SellerPanel({
                 </div>
 
                 <div className="flex items-center gap-3.5">
-                  <div className="h-16 min-w-[64px] max-w-[140px] px-2 rounded-xl bg-[#f7f6f2] border border-[#dce4db] flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="h-16 min-w-[64px] max-w-[140px] px-2 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] flex items-center justify-center shrink-0 overflow-hidden">
                     {user?.companyLogo ? (
                       user.companyLogo.startsWith('data:image') || user.companyLogo.startsWith('http') ? (
-                        <img src={user.companyLogo} alt="Logo" className="max-h-full max-w-full object-contain" />
+                        <img src={user.companyLogo} alt="Logo" referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain" />
                       ) : (
                         <span className="text-2xl">{user.companyLogo}</span>
                       )
                     ) : (
-                      <Building2 className="w-7 h-7 text-[#91ad98]" />
+                      <Building2 className="w-7 h-7 text-[#9C7A54]" />
                     )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="text-sm font-black text-[#25332d] truncate">
+                      <h4 className="text-sm font-black text-[#1C1B18] truncate">
                         {user?.displayName || (isFa ? 'نام گالری ثبت نشده' : 'Gallery Name Not Set')}
                       </h4>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#304b3d] shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#9C7A54] shrink-0" />
                     </div>
-                    <div className="text-[11px] text-[#64756d] font-mono mt-0.5 truncate" dir="ltr">
-                      /{user?.displayNameEn || 'store'}
+                    <div className="text-[11px] text-[#6E675F] font-mono mt-0.5 truncate" dir="ltr">
+                      {user ? storePath(user, allUserProfiles) : '/dotgallery/artist'}
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#f7f6f2] border border-[#eceee9] space-y-1">
-                  <div className="text-[11px] font-bold text-[#64756d] flex items-center gap-1">
-                    <Tag className="w-3.5 h-3.5 text-[#304b3d]" />
+                <div className="p-3 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-1">
+                  <div className="text-[11px] font-bold text-[#6E675F] flex items-center gap-1">
+                    <Tag className="w-3.5 h-3.5 text-[#9C7A54]" />
                     <span>{isFa ? 'شعار برند:' : 'Slogan:'}</span>
                   </div>
-                  <p className="text-xs text-[#25332d]">
+                  <p className="text-xs text-[#1C1B18]">
                     {user?.companySlogan ? `«${user.companySlogan}»` : isFa ? 'شعاری ثبت نشده است.' : 'No slogan yet.'}
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#f7f6f2] border border-[#eceee9] space-y-1">
-                  <div className="text-[11px] font-bold text-[#64756d] flex items-center gap-1">
-                    <FileText className="w-3.5 h-3.5 text-[#304b3d]" />
+                <div className="p-3 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-1">
+                  <div className="text-[11px] font-bold text-[#6E675F] flex items-center gap-1">
+                    <FileText className="w-3.5 h-3.5 text-[#9C7A54]" />
                     <span>{isFa ? 'معرفی گالری:' : 'Description:'}</span>
                   </div>
-                  <p className="text-xs text-[#4c5e56] leading-relaxed">
+                  <p className="text-xs text-[#6E675F] leading-relaxed">
                     {user?.companyDescription || (isFa ? 'توضیحاتی ثبت نشده است.' : 'No description yet.')}
                   </p>
                 </div>
               </div>
 
               {/* Edit Form */}
-              <div className="lg:col-span-7 rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#eceee9] pb-3">
-                  <h3 className="text-sm font-black text-[#25332d]">
+              <div className="lg:col-span-7 rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-3">
+                  <h3 className="text-sm font-black text-[#1C1B18]">
                     {isFa ? 'ویرایش مشخصات نمایشی گالری' : 'Edit Brand Presentation'}
                   </h3>
                 </div>
 
                 {/* Locked Store Name Notice & Readonly Inputs */}
-                <div className="p-3.5 rounded-xl bg-[#f7f6f2] border border-[#dce4db] space-y-3">
-                  <div className="flex items-start gap-2 text-xs text-[#4c5e56]">
-                    <Lock className="w-4 h-4 text-[#304b3d] shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] space-y-3">
+                  <div className="flex items-start gap-2 text-xs text-[#6E675F]">
+                    <Lock className="w-4 h-4 text-[#9C7A54] shrink-0 mt-0.5" />
                     <span>
                       {isFa
                         ? 'نام فارسی و انگلیسی گالری پس از ایجاد حساب کاربری غیرقابل تغییر توسط هنرمند است و فقط توسط مدیر کل سیستم ویرایش می‌شود.'
@@ -4545,7 +4705,7 @@ export function SellerPanel({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#64756d] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? 'نام گالری (فارسی - قفل‌شده)' : 'Gallery Name (Locked)'}
                       </label>
                       <input
@@ -4553,11 +4713,11 @@ export function SellerPanel({
                         value={user?.displayName || ''}
                         readOnly
                         disabled
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#eceee9] px-3 py-2 text-xs text-[#4c5e56] cursor-not-allowed"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#E2DBD0] px-3 py-2 text-xs text-[#6E675F] cursor-not-allowed"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-[#64756d] block">
+                      <label className="text-xs font-bold text-[#6E675F] block">
                         {isFa ? 'شناسه انگلیسی گالری (قفل‌شده)' : 'English Slug (Locked)'}
                       </label>
                       <input
@@ -4566,7 +4726,7 @@ export function SellerPanel({
                         value={user?.displayNameEn || ''}
                         readOnly
                         disabled
-                        className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#eceee9] px-3 py-2 text-xs text-[#4c5e56] font-mono cursor-not-allowed"
+                        className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#E2DBD0] px-3 py-2 text-xs text-[#6E675F] font-mono cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -4574,7 +4734,7 @@ export function SellerPanel({
 
                 <form onSubmit={handleSaveProfile} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-[#4c5e56] block">
+                    <label className="text-xs font-bold text-[#6E675F] block">
                       {isFa ? 'شعار تبلیغاتی برند:' : 'Brand Slogan:'}
                     </label>
                     <input
@@ -4582,16 +4742,16 @@ export function SellerPanel({
                       value={compSlogan}
                       onChange={(e) => setCompSlogan(e.target.value)}
                       placeholder={isFa ? 'مثال: روایت هنر از نگاه من' : 'Your artistic statement...'}
-                      className="w-full min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 py-2 text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d]"
+                      className="w-full min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 py-2 text-xs text-[#1C1B18] focus:outline-none focus:border-[#2B2623]"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-[#4c5e56]">
+                      <label className="text-xs font-bold text-[#6E675F]">
                         {isFa ? 'توضیحات و معرفی گالری:' : 'About Your Gallery:'}
                       </label>
-                      <span className="text-[11px] text-[#73847b] tabular-nums">
+                      <span className="text-[11px] text-[#8A8177] tabular-nums">
                         {compDesc.length} {isFa ? 'کاراکتر' : 'chars'}
                       </span>
                     </div>
@@ -4600,24 +4760,24 @@ export function SellerPanel({
                       onChange={(e) => setCompDesc(e.target.value)}
                       rows={4}
                       placeholder={isFa ? 'معرفی کوتاهی از سابقه و ویژگی آثار گالری خود بنویسید...' : 'Describe your gallery...'}
-                      className="w-full rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 py-2.5 text-xs text-[#25332d] focus:outline-none focus:border-[#304b3d] resize-none leading-relaxed"
+                      className="w-full rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 py-2.5 text-xs text-[#1C1B18] focus:outline-none focus:border-[#2B2623] resize-none leading-relaxed"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#4c5e56] block">
+                    <label className="text-xs font-bold text-[#6E675F] block">
                       {isFa ? 'لوگوی گالری (تصویر یا لینک):' : 'Gallery Logo (Upload or URL):'}
                     </label>
                     <div className="flex items-center gap-2.5">
-                      <div className="h-11 min-w-[44px] max-w-[100px] px-2 rounded-xl bg-[#f7f6f2] border border-[#dce4db] flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="h-11 min-w-[44px] max-w-[100px] px-2 rounded-xl bg-[#F7F4EE] border border-[#E2DBD0] flex items-center justify-center shrink-0 overflow-hidden">
                         {compLogo ? (
                           compLogo.startsWith('data:image') || compLogo.startsWith('http') ? (
-                            <img src={compLogo} alt="Preview" className="max-h-full max-w-full object-contain" />
+                            <img src={compLogo} alt="Preview" referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain" />
                           ) : (
                             <span className="text-lg">{compLogo}</span>
                           )
                         ) : (
-                          <ImageIcon className="w-4 h-4 text-[#84958c]" />
+                          <ImageIcon className="w-4 h-4 text-[#8A8177]" />
                         )}
                       </div>
 
@@ -4626,7 +4786,7 @@ export function SellerPanel({
                         value={compLogo}
                         onChange={(e) => setCompLogo(e.target.value)}
                         placeholder={isFa ? 'لینک لوگو یا ایموجی...' : 'Logo URL or emoji...'}
-                        className="flex-1 min-h-10 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3 py-2 text-xs text-[#25332d]"
+                        className="flex-1 min-h-10 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3 py-2 text-xs text-[#1C1B18]"
                       />
 
                       <input
@@ -4640,7 +4800,7 @@ export function SellerPanel({
                       <button
                         type="button"
                         onClick={() => compLogoFileInputRef.current?.click()}
-                        className="min-h-10 px-3.5 py-2 rounded-xl bg-[#edf2eb] border border-[#dce4db] text-xs font-bold text-[#304b3d] hover:bg-[#dceade] flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        className="min-h-10 px-3.5 py-2 rounded-xl bg-[#EFEAE0] border border-[#E2DBD0] text-xs font-bold text-[#9C7A54] hover:bg-[#EFE5D8] flex items-center gap-1.5 shrink-0 cursor-pointer"
                       >
                         <Upload className="w-4 h-4" />
                         <span>{isFa ? 'آپلود' : 'Upload'}</span>
@@ -4650,7 +4810,7 @@ export function SellerPanel({
                         <button
                           type="button"
                           onClick={() => setCompLogo('')}
-                          className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 shrink-0 cursor-pointer"
+                          className="p-2.5 rounded-xl bg-[#FAEAEA] border border-[#9E3333]/30 text-[#9E3333] hover:bg-[#9E3333]/15 shrink-0 cursor-pointer"
                           title={isFa ? 'حذف لوگو' : 'Remove logo'}
                         >
                           <X className="w-4 h-4" />
@@ -4659,11 +4819,11 @@ export function SellerPanel({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#eceee9]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2DBD0]">
                     <button
                       type="button"
                       onClick={handleResetBrandForm}
-                      className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-[#f7f6f2] text-xs font-bold text-[#4c5e56] hover:text-[#25332d] flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] text-xs font-bold text-[#6E675F] hover:text-[#1C1B18] flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
@@ -4672,7 +4832,7 @@ export function SellerPanel({
                     <button
                       type="submit"
                       disabled={savingProfile}
-                      className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                      className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       <Check className="w-4 h-4" />
                       <span>
@@ -4695,21 +4855,21 @@ export function SellerPanel({
           {commsSubTab === 'chat' && (
             <div className="space-y-4">
               {/* Admin Broadcasts / Announcements for Sellers */}
-              <div className="rounded-2xl border border-[#dce4db] bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[#eceee9] pb-2.5">
+              <div className="rounded-2xl border border-[#E2DBD0] bg-white p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-[#E2DBD0] pb-2.5">
                   <div className="flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-[#304b3d]" />
-                    <h4 className="text-xs font-black text-[#25332d]">
+                    <Megaphone className="w-4 h-4 text-[#9C7A54]" />
+                    <h4 className="text-xs font-black text-[#1C1B18]">
                       {isFa ? 'اطلاعیه‌ها و پیام‌های مدیریت' : 'Admin Announcements'}
                     </h4>
                   </div>
-                  <span className="text-[11px] font-bold text-[#64756d] tabular-nums">
+                  <span className="text-[11px] font-bold text-[#6E675F] tabular-nums">
                     {sellerBroadcasts.length} {isFa ? 'اطلاعیه' : 'notices'}
                   </span>
                 </div>
 
                 {sellerBroadcasts.length === 0 ? (
-                  <p className="text-xs text-[#64756d] py-2">
+                  <p className="text-xs text-[#6E675F] py-2">
                     {isFa ? 'در حال حاضر اطلاعیه جدیدی از طرف مدیریت ثبت نشده است.' : 'No announcements from Admin yet.'}
                   </p>
                 ) : (
@@ -4717,18 +4877,18 @@ export function SellerPanel({
                     {sellerBroadcasts.map((notice) => (
                       <div
                         key={notice.id}
-                        className="rounded-xl border border-[#dce4db] bg-[#f7f6f2] p-3 space-y-1"
+                        className="rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] p-3 space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-black text-[#304b3d]">
+                          <span className="text-xs font-black text-[#9C7A54]">
                             {notice.broadcastTitle || (isFa ? 'اطلاعیه رسمی مدیریت' : 'Official Admin Notice')}
                           </span>
-                          <span className="text-[10px] text-[#73847b] tabular-nums shrink-0">
+                          <span className="text-[10px] text-[#8A8177] tabular-nums shrink-0">
                             {new Date(notice.createdAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US')}
                           </span>
                         </div>
-                        <p className="text-xs text-[#25332d] leading-relaxed whitespace-pre-wrap">{notice.text}</p>
-                        <div className="text-[10px] text-[#64756d]">
+                        <p className="text-xs text-[#1C1B18] leading-relaxed whitespace-pre-wrap">{notice.text}</p>
+                        <div className="text-[10px] text-[#6E675F]">
                           {notice.senderName || (isFa ? 'مدیریت سامانه' : 'System Admin')}
                         </div>
                       </div>
@@ -4739,34 +4899,34 @@ export function SellerPanel({
 
               {/* Direct Chat Status Banner */}
               {!canDirectChat && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
-                  <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="rounded-2xl border border-[#A66E24]/30 bg-[#FAF1E2] p-4 flex items-start gap-3">
+                  <Lock className="w-5 h-5 text-[#A66E24] shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <h4 className="text-xs font-black text-amber-900">
+                    <h4 className="text-xs font-black text-[#7A4E16]">
                       {isFa
                         ? 'دسترسی گفتگوی مستقیم این گالری توسط مدیر کل غیرفعال است'
-                        : 'Direct Customer Chat is Disabled for This Gallery'}
+                        : 'Direct Collector Chat is Disabled for This Gallery'}
                     </h4>
-                    <p className="text-xs text-amber-800 leading-relaxed">
+                    <p className="text-xs text-[#A66E24] leading-relaxed">
                       {isFa
-                        ? 'در حال حاضر پیام‌ها و استعلام‌های جدید مشتریان به پشتیبانی مرکزی هدایت می‌شوند و امکان ارسال پاسخ جدید در این بخش بسته است؛ اما تاریخچه گفتگوهای قبلی شما همچنان قابل مشاهده است.'
-                        : 'New customer inquiries are routed to central support and replying is disabled, while your historical threads remain viewable below.'}
+                        ? 'در حال حاضر پیام‌ها و استعلام‌های جدید مجموعه‌داران به پشتیبانی مرکزی هدایت می‌شوند و امکان ارسال پاسخ جدید در این بخش بسته است؛ اما تاریخچه گفتگوهای قبلی شما همچنان قابل مشاهده است.'
+                        : 'New collector inquiries are routed to central support and replying is disabled, while your historical threads remain viewable below.'}
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Historical & Live Customer Conversations */}
+              {/* Historical & Live Collector Conversations */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-[#dce4db] bg-white p-3 space-y-2 h-[500px] overflow-y-auto">
-                  <div className="flex items-center justify-between px-2 py-1.5 text-xs font-bold text-[#64756d] border-b border-[#eceee9]">
-                    <span>{isFa ? 'گفتگوهای مشتریان با گالری' : 'Customer Conversations'}</span>
+                <div className="rounded-2xl border border-[#E2DBD0] bg-white p-3 space-y-2 h-[500px] overflow-y-auto">
+                  <div className="flex items-center justify-between px-2 py-1.5 text-xs font-bold text-[#6E675F] border-b border-[#E2DBD0]">
+                    <span>{isFa ? 'گفتگوهای مجموعه‌داران با گالری' : 'Collector Conversations'}</span>
                     <span className="tabular-nums">{sellerConversations.length}</span>
                   </div>
 
                   {sellerConversations.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-[#64756d]">
-                      {isFa ? 'هنوز پیامی از مشتریان برای گالری شما ارسال نشده است.' : 'No customer chats yet.'}
+                    <div className="p-8 text-center text-xs text-[#6E675F]">
+                      {isFa ? 'هنوز پیامی از مجموعه‌داران برای گالری شما ارسال نشده است.' : 'No collector chats yet.'}
                     </div>
                   ) : (
                     sellerConversations.map((conv) => {
@@ -4778,22 +4938,22 @@ export function SellerPanel({
                           onClick={() => setSelectedChatThreadId(conv.threadId)}
                           className={`w-full text-start p-3 rounded-xl border transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-[#edf2eb] border-[#304b3d] text-[#25332d]'
-                              : 'bg-[#f7f6f2] border-[#eceee9] text-[#25332d] hover:border-[#bdd1c3]'
+                              ? 'bg-[#EFEAE0] border-[#2B2623] text-[#1C1B18]'
+                              : 'bg-[#F7F4EE] border-[#E2DBD0] text-[#1C1B18] hover:border-[#E2DBD0]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-xs truncate">{conv.userName}</span>
                             {conv.unreadBySellerCount > 0 && (
-                              <span className="text-[11px] font-black text-rose-700 tabular-nums shrink-0">
+                              <span className="text-[11px] font-black text-[#9E3333] tabular-nums shrink-0">
                                 {conv.unreadBySellerCount} {isFa ? 'جدید' : 'new'}
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-[11px] text-[#4c5e56] truncate">
+                          <p className="mt-1 text-[11px] text-[#6E675F] truncate">
                             {conv.lastMessage?.text || '...'}
                           </p>
-                          <span className="mt-1 block text-[10px] text-[#73847b] tabular-nums">
+                          <span className="mt-1 block text-[10px] text-[#8A8177] tabular-nums">
                             {new Date(conv.lastMessage.createdAt).toLocaleTimeString(isFa ? 'fa-IR' : 'en-US', {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -4805,27 +4965,27 @@ export function SellerPanel({
                   )}
                 </div>
 
-                <div className="md:col-span-2 rounded-2xl border border-[#dce4db] bg-white flex flex-col h-[500px] overflow-hidden">
+                <div className="md:col-span-2 rounded-2xl border border-[#E2DBD0] bg-white flex flex-col h-[500px] overflow-hidden">
                   {selectedChatThreadId ? (
                     <>
-                      <div className="px-4 py-3 border-b border-[#eceee9] bg-[#f7f6f2] flex items-center justify-between">
-                        <h4 className="text-xs font-black text-[#25332d]">
-                          {selectedChatConversation?.userName || (isFa ? 'مشتری' : 'Customer')}
+                      <div className="px-4 py-3 border-b border-[#E2DBD0] bg-[#F7F4EE] flex items-center justify-between">
+                        <h4 className="text-xs font-black text-[#1C1B18]">
+                          {selectedChatConversation?.userName || (isFa ? 'مجموعه‌دار' : 'Collector')}
                         </h4>
                         {!canDirectChat && (
-                          <span className="text-[11px] font-bold text-amber-700">
+                          <span className="text-[11px] font-bold text-[#A66E24]">
                             {isFa ? 'فقط خواندنی' : 'Read-only'}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex-1 p-4 space-y-3 overflow-y-auto text-xs bg-[#fbfbf9]">
+                      <div className="flex-1 p-4 space-y-3 overflow-y-auto text-xs bg-[#FAF8F4]">
                         {chatThreadLoading ? (
-                          <div className="text-center text-[#64756d] py-8">
+                          <div className="text-center text-[#6E675F] py-8">
                             {isFa ? 'در حال دریافت پیام‌ها...' : 'Loading messages...'}
                           </div>
                         ) : chatThreadMessages.length === 0 ? (
-                          <div className="text-center text-[#64756d] py-8">
+                          <div className="text-center text-[#6E675F] py-8">
                             {isFa ? 'پیامی یافت نشد.' : 'No messages found.'}
                           </div>
                         ) : (
@@ -4839,8 +4999,8 @@ export function SellerPanel({
                                 <div
                                   className={`max-w-[82%] rounded-2xl p-3 border ${
                                     isFromStore
-                                      ? 'bg-[#304b3d] border-[#304b3d] text-white'
-                                      : 'bg-white border-[#dce4db] text-[#25332d]'
+                                      ? 'bg-[#2B2623] border-[#2B2623] text-white'
+                                      : 'bg-white border-[#E2DBD0] text-[#1C1B18]'
                                   }`}
                                 >
                                   {msg.productRef && (
@@ -4859,7 +5019,7 @@ export function SellerPanel({
                                       className={`mb-2 w-full text-start p-2 rounded-xl text-[11px] flex items-center gap-2 transition-opacity hover:opacity-90 cursor-pointer ${
                                         isFromStore
                                           ? 'bg-white/15 text-white'
-                                          : 'bg-[#f7f6f2] border border-[#dce4db] text-[#25332d] hover:border-[#304b3d]'
+                                          : 'bg-[#F7F4EE] border border-[#E2DBD0] text-[#1C1B18] hover:border-[#9C7A54]'
                                       }`}
                                     >
                                       <Package className="w-4 h-4 shrink-0" />
@@ -4878,7 +5038,7 @@ export function SellerPanel({
                                   <p className="leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                                   <span
                                     className={`mt-1 block text-[10px] tabular-nums ${
-                                      isFromStore ? 'text-white/75' : 'text-[#73847b]'
+                                      isFromStore ? 'text-white/75' : 'text-[#8A8177]'
                                     }`}
                                   >
                                     {new Date(msg.createdAt).toLocaleTimeString(isFa ? 'fa-IR' : 'en-US', {
@@ -4896,26 +5056,26 @@ export function SellerPanel({
                       {canDirectChat ? (
                         <form
                           onSubmit={handleSendSellerChatReply}
-                          className="p-3 border-t border-[#eceee9] bg-[#f7f6f2] flex items-center gap-2"
+                          className="p-3 border-t border-[#E2DBD0] bg-[#F7F4EE] flex items-center gap-2"
                         >
                           <input
                             type="text"
                             value={sellerChatInput}
                             onChange={(e) => setSellerChatInput(e.target.value)}
-                            placeholder={isFa ? 'پاسخ خود به مشتری را بنویسید...' : 'Reply to customer...'}
-                            className="flex-1 min-h-10 rounded-xl border border-[#dce4db] bg-white px-3.5 py-2 text-xs text-[#25332d] placeholder:text-[#84958c] focus:outline-none focus:border-[#304b3d]"
+                            placeholder={isFa ? 'پاسخ خود به مجموعه‌دار را بنویسید...' : 'Reply to collector...'}
+                            className="flex-1 min-h-10 rounded-xl border border-[#E2DBD0] bg-white px-3.5 py-2 text-xs text-[#1C1B18] placeholder:text-[#8A8177] focus:outline-none focus:border-[#2B2623]"
                           />
                           <button
                             type="submit"
                             disabled={!sellerChatInput.trim() || sendingSellerReply}
-                            className="min-h-10 px-4 py-2 rounded-xl bg-[#304b3d] text-white text-xs font-bold hover:bg-[#24392e] disabled:opacity-40 transition-colors flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-10 px-4 py-2 rounded-xl bg-[#2B2623] text-white text-xs font-bold hover:bg-[#171412] disabled:opacity-40 transition-colors flex items-center gap-1.5 cursor-pointer"
                           >
                             <Send className={`w-3.5 h-3.5 ${isFa ? '-scale-x-100' : ''}`} />
                             <span>{isFa ? 'ارسال' : 'Send'}</span>
                           </button>
                         </form>
                       ) : (
-                        <div className="p-3 border-t border-[#eceee9] bg-[#f7f6f2] text-center text-[11px] font-bold text-amber-800">
+                        <div className="p-3 border-t border-[#E2DBD0] bg-[#F7F4EE] text-center text-[11px] font-bold text-[#A66E24]">
                           {isFa
                             ? 'امکان ارسال پاسخ جدید غیرفعال است؛ دسترسی گفتگوی مستقیم این گالری توسط مدیرکل بسته شده است.'
                             : 'Replying is disabled because direct chat for this gallery is turned off by Admin.'}
@@ -4923,8 +5083,8 @@ export function SellerPanel({
                       )}
                     </>
                   ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-xs text-[#64756d] space-y-2">
-                      <MessageSquare className="w-10 h-10 text-[#91ad98]" />
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-xs text-[#6E675F] space-y-2">
+                      <MessageSquare className="w-10 h-10 text-[#9C7A54]" />
                       <p>{isFa ? 'یک گفتگو را برای مشاهده انتخاب کنید.' : 'Select a conversation to view.'}</p>
                     </div>
                   )}
@@ -5021,11 +5181,11 @@ export function SellerPanel({
         >
           <form
             onSubmit={handleConfirmRestock}
-            className="w-full max-w-md rounded-2xl border border-[#dce4db] bg-white p-5 space-y-4 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-[#E2DBD0] bg-white p-5 space-y-4 shadow-xl"
           >
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#eceee9]">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2DBD0]">
               <div>
-                <h3 className="text-sm font-black text-[#25332d]">
+                <h3 className="text-sm font-black text-[#1C1B18]">
                   {isRestockInquiry
                     ? isFa
                       ? 'تمدید موجودی (دسته استعلام قیمت)'
@@ -5034,7 +5194,7 @@ export function SellerPanel({
                     ? 'تمدید موجودی و ثبت قیمت جدید (الزامی)'
                     : 'Restock & Confirm New Price (Required)'}
                 </h3>
-                <p className="text-xs text-[#64756d] mt-1">
+                <p className="text-xs text-[#6E675F] mt-1">
                   {isRestockInquiry
                     ? isFa
                       ? `دسته‌بندی «${restockTargetProduct.titleFa}» روی استعلام قیمت تنظیم شده است؛ وارد کردن قیمت مرجع اختیاری است.`
@@ -5050,14 +5210,14 @@ export function SellerPanel({
                   setRestockTargetProduct(null);
                   setRestockPriceDraft('');
                 }}
-                className="p-1.5 rounded-lg text-[#64756d] hover:bg-[#f7f6f2] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6E675F] hover:bg-[#F7F4EE] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-[#25332d]">
+              <span className="text-xs font-bold text-[#1C1B18]">
                 {isRestockInquiry
                   ? isFa
                     ? 'آخرین قیمت / قیمت مرجع (تومان - اختیاری)'
@@ -5073,7 +5233,7 @@ export function SellerPanel({
                 value={formatPriceInput(restockPriceDraft)}
                 onChange={(e) => setRestockPriceDraft(priceDigits(e.target.value))}
                 placeholder={isFa ? 'مثلاً ۲۵۰۰۰۰۰۰' : 'e.g. 25000000'}
-                className="w-full min-h-11 rounded-xl border border-[#dce4db] bg-[#f7f6f2] px-3.5 text-sm font-bold text-[#25332d] tabular-nums focus:outline-none focus:border-[#304b3d]"
+                className="w-full min-h-11 rounded-xl border border-[#E2DBD0] bg-[#F7F4EE] px-3.5 text-sm font-bold text-[#1C1B18] tabular-nums focus:outline-none focus:border-[#2B2623]"
               />
             </label>
 
@@ -5084,14 +5244,14 @@ export function SellerPanel({
                   setRestockTargetProduct(null);
                   setRestockPriceDraft('');
                 }}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#dce4db] bg-white text-xs font-bold text-[#4c5e56] cursor-pointer"
+                className="min-h-10 px-4 py-2 rounded-xl border border-[#E2DBD0] bg-white text-xs font-bold text-[#6E675F] cursor-pointer"
               >
                 {isFa ? 'انصراف' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={restockingSubmitting}
-                className="min-h-10 px-5 py-2 rounded-xl bg-[#304b3d] hover:bg-[#24392e] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="min-h-10 px-5 py-2 rounded-xl bg-[#2B2623] hover:bg-[#171412] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>
@@ -5124,15 +5284,15 @@ export function SellerPanel({
             onClick={() => setBulkPreviewRowId(null)}
           >
             <div
-              className="w-full max-w-3xl rounded-2xl bg-white border border-[#dce4db] overflow-hidden shadow-2xl"
+              className="w-full max-w-3xl rounded-2xl bg-white border border-[#E2DBD0] overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="px-4 py-3 border-b border-[#eceee9] bg-[#f7f6f2] flex items-center justify-between gap-3">
+              <div className="px-4 py-3 border-b border-[#E2DBD0] bg-[#F7F4EE] flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-[#25332d] truncate">
+                  <div className="text-xs font-black text-[#1C1B18] truncate">
                     #{previewIdx + 1} · {previewRow.titleFa || previewRow.file.name}
                   </div>
-                  <div className="text-[11px] text-[#64756d] font-mono truncate" dir="ltr">
+                  <div className="text-[11px] text-[#6E675F] font-mono truncate" dir="ltr">
                     {previewRow.file.name} · {formatFileSize(previewRow.file.size)} · {previewRow.width}×{previewRow.height} cm
                   </div>
                 </div>
@@ -5141,7 +5301,7 @@ export function SellerPanel({
                     type="button"
                     disabled={!canPrev}
                     onClick={() => canPrev && setBulkPreviewRowId(bulkRows[previewIdx - 1].id)}
-                    className="p-2 rounded-xl border border-[#dce4db] bg-white text-[#25332d] hover:bg-[#edf2eb] disabled:opacity-35 cursor-pointer"
+                    className="p-2 rounded-xl border border-[#E2DBD0] bg-white text-[#1C1B18] hover:bg-[#EFEAE0] disabled:opacity-35 cursor-pointer"
                     title={isFa ? 'تصویر قبلی' : 'Previous'}
                   >
                     {isFa ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -5150,7 +5310,7 @@ export function SellerPanel({
                     type="button"
                     disabled={!canNext}
                     onClick={() => canNext && setBulkPreviewRowId(bulkRows[previewIdx + 1].id)}
-                    className="p-2 rounded-xl border border-[#dce4db] bg-white text-[#25332d] hover:bg-[#edf2eb] disabled:opacity-35 cursor-pointer"
+                    className="p-2 rounded-xl border border-[#E2DBD0] bg-white text-[#1C1B18] hover:bg-[#EFEAE0] disabled:opacity-35 cursor-pointer"
                     title={isFa ? 'تصویر بعدی' : 'Next'}
                   >
                     {isFa ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -5158,7 +5318,7 @@ export function SellerPanel({
                   <button
                     type="button"
                     onClick={() => setBulkPreviewRowId(null)}
-                    className="p-2 rounded-xl border border-[#dce4db] bg-white text-[#4c5e56] hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                    className="p-2 rounded-xl border border-[#E2DBD0] bg-white text-[#6E675F] hover:bg-[#FAEAEA] hover:text-[#9E3333] cursor-pointer"
                     title={isFa ? 'بستن' : 'Close'}
                   >
                     <X className="w-4 h-4" />
@@ -5166,10 +5326,11 @@ export function SellerPanel({
                 </div>
               </div>
 
-              <div className="bg-slate-950 flex items-center justify-center max-h-[75vh] overflow-hidden p-3">
+              <div className="bg-[#1C1B18] flex items-center justify-center max-h-[75vh] overflow-hidden p-3">
                 <img
                   src={previewRow.previewUrl}
                   alt={previewRow.titleFa || previewRow.file.name}
+                  referrerPolicy="no-referrer"
                   className="max-h-[70vh] w-auto max-w-full object-contain rounded-lg"
                 />
               </div>
